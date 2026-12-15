@@ -1,0 +1,56 @@
+# Setempat
+
+Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana pelayan.
+
+![Tiga skrin Setempat: buang latar, video ke gambar, teks ke .txt](docs/skrin.png)
+
+## Apa yang boleh dibuat
+
+- **Buang latar** daripada gambar, atau video hingga 20 saat. Latar boleh jadi lutsinar atau satu warna.
+- **Video ke gambar.** Ambil gambar setiap 0,5, 1 atau 2 saat daripada video hingga 20 saat, dalam JPG, PNG atau WebP.
+- **Teks ke .txt.** Tampal teks, beri nama dan simpan.
+
+## Had yang perlu tahu
+
+- Kali pertama buang latar, pelayar memuat turun enjin dan model. Selepas itu alat ini boleh digunakan tanpa internet.
+- Model yang digunakan kecil supaya laju di telefon. Rambut halus dan objek yang sama warna dengan latar mungkin tak terpotong kemas.
+- Video lutsinar disimpan sebagai WebM dan tak disokong di Safari. Pilih warna latar untuk video yang nak dikongsi.
+- Video diproses satu bingkai demi satu bingkai, kemudian disimpan pada kelajuan main biasa. Biarkan halaman terbuka.
+
+## Privasi
+
+Tiada pelayan, akaun atau penjejak. Content Security Policy dalam `index.html` hanya membenarkan sambungan ke laman ini sendiri dan ke jsDelivr, tempat enjin ONNX Runtime Web dimuat turun.
+
+## Jalankan sendiri
+
+Tiada langkah binaan. Hidangkan folder ini dengan mana-mana pelayan fail statik:
+
+```
+python3 -m http.server 8000
+```
+
+Untuk GitHub Pages: **Settings > Pages > Deploy from a branch > main > / (root)**.
+
+Setiap kali mengemas kini app, naikkan nombor versi `APP` dalam `sw.js`.
+
+---
+
+## English
+
+Setempat ("local" in Malay) is a set of file tools that run in your browser. Files are never uploaded.
+
+- **Remove backgrounds** from images, or videos up to 20 seconds.
+- **Turn video into images**, one every 0.5, 1 or 2 seconds.
+- **Save pasted text** as a `.txt` file.
+
+There is no build step: serve the folder with any static file server. The first background removal downloads the engine and model; after that it works offline. Transparent video is saved as WebM and is not supported in Safari.
+
+## Lesen / Licences
+
+Kod app: [MIT](LICENSE).
+
+| Bahagian | Lesen |
+|---|---|
+| Model [U²-Netp](https://github.com/xuebinqin/U-2-Net), format ONNX daripada [rembg](https://github.com/danielgatis/rembg) | Apache 2.0 (`model/LICENSE`) |
+| [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), dimuat dari jsDelivr | MIT |
+| Fon [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) | SIL OFL 1.1 (`font/OFL.txt`) |
