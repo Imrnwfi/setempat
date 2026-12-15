@@ -31,7 +31,7 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:env(safe-area-inse
 
 #utama{flex:1;display:flex;flex-direction:column}
 @media (max-width:859px){[data-alat=utama]{height:100svh;min-height:520px!important}[data-alat=utama] main,[data-alat=utama] #utama,.petak-petak{min-height:0}}
-#utama>p{padding:10px 14px 12px;font-size:15px}
+#utama>p{padding:8px 14px 10px;font-size:12px;text-align:center}
 .petak-petak{flex:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(4,minmax(112px,1fr));gap:6px;padding:0 6px}
 .petak-petak a{overflow:hidden;min-height:0;display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;padding:14px;color:#000;font-size:15px;line-height:1.35;text-decoration:none}
 .petak-petak b{display:block;margin-bottom:2px;font-size:21px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
