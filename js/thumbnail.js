@@ -23,6 +23,14 @@ const MOD = {
     teks: (n) => ({ x: 540, y: n ? 620 : 430, saiz: n ? 96 : 150 }), pilihApp: 'Pilih gambar', outline: 'Stroke',
   },
 };
+// Ikon langkah bagi poster. Nama langkah semasa ditunjukkan dalam bar tajuk.
+const IKON_LANGKAH = {
+  latar: '<path d="M3 4H21V20H3Z"/><path d="M3 17L9 11L13 15L16 12L21 17"/><circle cx="15.5" cy="8.5" r="1.5"/>',
+  teks: '<path d="M5 8V5H19V8M12 5V19M9 19H15"/>',
+  app: '<path d="M7 3H21V16H7Z"/><path d="M17 20H3V8"/><path d="M14 6.5V12.5M11 9.5H17"/>',
+  ikon: '<path d="M9 13V6.5A1.5 1.5 0 0 1 12 6.5V11L17.5 12.2A2 2 0 0 1 19 14.5L18 21H11L6.5 16.5A1.4 1.4 0 0 1 9 14.6"/><path d="M6 6.5H4M10.5 2.5V1.5M15 6.5H17M7.3 3.3L6.3 2.3M13.7 3.3L14.7 2.3"/>',
+  simpan: '<path d="M12 3V15M7 10.5L12 15.5L17 10.5M4 20H20"/>',
+};
 let M = MOD.thumbnail, { W, H } = M, LANGKAH = Object.keys(M.langkah);
 const iaPoster = () => M === MOD.poster;
 const had = (v, a, b) => Math.min(b, Math.max(a, v));
@@ -174,6 +182,7 @@ function segar() {
   const i = LANGKAH.indexOf(langkah);
   for (const b of seksyen.querySelectorAll('[data-l]')) { if (b.dataset.l === langkah) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.disabled = b.dataset.l !== 'latar' && !s.latar; }
   for (const p of seksyen.querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== (padam ? 'padam' : langkah);
+  $('langkah-kini').textContent = iaPoster() && s.latar ? (padam ? 'Eraser' : M.langkah[langkah]) : '';
   $('n-tiada').hidden = !!s.latar; $('n-ada').hidden = !s.latar; $('n-ajak').hidden = !!s.latar;
   $('n-balik').hidden = !i || padam; $('n-terus').hidden = langkah === 'simpan' || padam;
   $('n-undurpadam').hidden = $('n-siappadam').hidden = !padam; $('n-berus').hidden = !padam;
@@ -644,7 +653,7 @@ export function modPenyunting(id) {
   ({ s, pilih, langkah, dipilih, jenisAkhir } = M.kini || { s: awal(), pilih: null, langkah: 'latar', dipilih: {}, jenisAkhir: lalai.app?.[1]?.[0]?.jenis || 'kiri' });
   Object.assign(kanvas, { width: W, height: H }); kanvas.setAttribute('aria-label', `Pratonton ${M.benda}`);
   for (const k of seksyen.querySelectorAll('[data-kecil]')) [k.width, k.height] = M.kecil;
-  for (const b of seksyen.querySelectorAll('[data-l]')) { b.hidden = !M.langkah[b.dataset.l]; b.textContent = M.langkah[b.dataset.l] || ''; }
+  for (const b of seksyen.querySelectorAll('[data-l]')) { b.hidden = !M.langkah[b.dataset.l]; const n = M.langkah[b.dataset.l] || ''; if (iaPoster()) { b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${IKON_LANGKAH[b.dataset.l]}</svg>`; b.setAttribute('aria-label', n); b.title = n; } else { b.textContent = n; b.removeAttribute('aria-label'); b.removeAttribute('title'); } }
   for (const e of seksyen.querySelectorAll('[data-hanya]')) e.hidden = e.dataset.hanya !== id;
   $('n-namastroke').textContent = M.outline; $('n-saizapp').min = M.minApp; $('n-baharu').textContent = `${Benda()} baharu`; $('n-nota').textContent = ''; salah('');
   seksyen.dataset.keadaan = s.latar ? 'edit' : 'mula';
