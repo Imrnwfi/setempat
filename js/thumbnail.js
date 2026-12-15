@@ -561,7 +561,42 @@ const pasang = () => { const [a, b] = [...jari.values()]; return { d: Math.hypot
 const ambilSaiz = (i) => (i.img ? i.t : i.saiz);
 function tetapSaiz(i, v) { if (i.img) i.t = had(v, (i.ikon ? 3 : M.minApp) / 100 * H, (i.ikon ? 0.6 : 1.8) * H); else i.saiz = had(v, 30, 320); }
 const putar = (r) => { const x = ((r + 180) % 360 + 360) % 360 - 180; return Math.abs(x) < 3 ? 0 : had(x, -90, 90); };
-function garisan(x, y, seret) { $('n-grid').hidden = !(seret && iaPoster()); $('n-gx').hidden = !x; $('n-gy').hidden = !y; }
+/* Panduan jajaran: item yang diseret melekat pada tepi dan tengah item lain, atau pada gambar. */
+/** Kotak yang nampak pada mata: teks tanpa ruang kosong di keliling huruf, dan putaran diambil kira. */
+function kotakNampak(i) {
+  let [w, h] = saizItem(i);
+  if (!i.img) { const b = baris(i); w = b.lebar * i.saiz; h = ((b.baris.length - 1) * jarakBaris(i) + 0.7) * i.saiz; }
+  const a = i.r * Math.PI / 180, c = Math.abs(Math.cos(a)), d = Math.abs(Math.sin(a));
+  return { x: i.x, y: i.y, w: w * c + h * d, h: w * d + h * c };
+}
+const tigaGaris = (k, p, s) => [k[p] - k[s] / 2, k[p], k[p] + k[s] / 2];
+/** Alihkan item ke jajaran terdekat dan pulangkan garisan untuk dilukis. */
+function jajar(item) {
+  const lain = [...s.app, ...s.teks, ...s.ikon].filter((i) => i !== item).map(kotakNampak), dekat = 5 * W / pentas.clientWidth, garis = [];
+  for (const [p, sz, P, SZ, had2] of [['x', 'w', 'y', 'h', W], ['y', 'h', 'x', 'w', H]]) {
+    const sasar = [0, had2 / 2, had2].map((v) => ({ v })); // tepi dan tengah gambar
+    if (p === 'y' && iaPoster()) sasar.push({ v: H / 8 }, { v: H * 7 / 8 }); // tepi grid profil TikTok
+    for (const k of lain) for (const v of tigaGaris(k, p, sz)) sasar.push({ v, k });
+    let beza = null;
+    for (const g of tigaGaris(kotakNampak(item), p, sz)) for (const t of sasar) { const d = t.v - g; if (Math.abs(d) <= dekat && (beza === null || Math.abs(d) < Math.abs(beza))) beza = d; }
+    if (beza === null) continue;
+    item[p] += beza;
+    const kini = kotakNampak(item);
+    for (const g of tigaGaris(kini, p, sz)) {
+      const kena2 = sasar.filter((t) => Math.abs(t.v - g) < 0.6); if (!kena2.length) continue;
+      const penuh = kena2.some((t) => !t.k), semuaK = [kini, ...kena2.filter((t) => t.k).map((t) => t.k)], L = p === 'x' ? H : W; // L: panjang sepanjang garisan
+      garis.push({ p, v: g, a: penuh ? 0 : Math.min(...semuaK.map((k) => k[P] - k[SZ] / 2)) / L, b: penuh ? 1 : Math.max(...semuaK.map((k) => k[P] + k[SZ] / 2)) / L });
+    }
+  }
+  return garis;
+}
+function garisan(garis = [], seret) {
+  $('n-grid').hidden = !(seret && iaPoster());
+  $('n-panduan').replaceChildren(...garis.map(({ p, v, a, b }) => {
+    const e = document.createElement('i'), pc = (n) => n * 100 + '%'; e.className = p;
+    Object.assign(e.style, p === 'x' ? { left: pc(v / W), top: pc(a), height: pc(b - a) } : { top: pc(v / H), left: pc(a), width: pc(b - a) }); return e;
+  }));
+}
 
 pentas.onpointerdown = (e) => {
   if (padam) { padamTurun(e); return; }
@@ -588,14 +623,14 @@ pentas.onpointermove = (e) => {
     const dx = p.x - gerak.mula.x, dy = p.y - gerak.mula.y;
     if (!gerak.jalan && Math.hypot(dx, dy) < 8) return;
     gerak.jalan = true;
-    if (i) { i.x = had(gerak.x + dx, 0, W); i.y = had(gerak.y + dy, 0, H); const gx = Math.abs(i.x - W / 2) < 12, gy = Math.abs(i.y - H / 2) < 12; if (gx) i.x = W / 2; if (gy) i.y = H / 2; garisan(gx, gy, true); } else { s.px = gerak.x + dx; s.py = gerak.y + dy; }
+    if (i) { i.x = had(gerak.x + dx, 0, W); i.y = had(gerak.y + dy, 0, H); garisan(jajar(i), true); } else { s.px = gerak.x + dx; s.py = gerak.y + dy; }
   }
   lukis();
 };
 pentas.onpointerup = pentas.onpointercancel = (e) => {
   if (padam) { padamNaik(e); return; }
   if (!jari.delete(e.pointerId)) return;
-  if (!jari.size) { if (gerak) { garisan(false, false); if (langkah !== 'latar' || gerak.cubit) segar(); } gerak = null; } else if (gerak?.cubit) gerak = { cubit: null, mula: null, item: null, habis: true };
+  if (!jari.size) { if (gerak) { garisan(); if (langkah !== 'latar' || gerak.cubit) segar(); } gerak = null; } else if (gerak?.cubit) gerak = { cubit: null, mula: null, item: null, habis: true };
 };
 
 for (const b of seksyen.querySelectorAll('[data-l]')) b.onclick = () => pergi(b.dataset.l);
