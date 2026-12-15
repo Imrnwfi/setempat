@@ -137,9 +137,17 @@ $('g-tambah').onsubmit = (e) => {
   e.preventDefault();
   const ada = new Set(tag.map((t) => t.toLowerCase())), baru = pecah($('g-baru').value).filter((t) => !ada.has(t.toLowerCase()));
   if (!baru.length) { if ($('g-baru').value.trim()) beritahu('Tag itu sudah ada.'); return; }
-  if (jumlah(tag) + jumlah(baru) > HAD) { beritahu(`Tak muat. Buang beberapa tag dahulu, hadnya ${HAD} aksara.`); return; }
-  tag.splice(tag.filter((t) => tetap.includes(t)).length, 0, ...baru);
-  papar(); $('g-baru').value = ''; beritahu(baru.length > 1 ? `${baru.length} tag ditambah.` : `"${baru[0]}" ditambah.`);
+  const muat = [];
+  for (const t of baru) if (jumlah(tag) + jumlah(muat) + kos(t) <= HAD) muat.push(t);
+  if (!muat.length) { beritahu(`Tak muat. Buang beberapa tag dahulu, hadnya ${HAD} aksara.`); return; }
+  tag.splice(tag.filter((t) => tetap.includes(t)).length, 0, ...muat);
+  papar(); const lebih = baru.filter((t) => !muat.includes(t)); $('g-baru').value = lebih.join(', ');
+  beritahu(lebih.length ? `${muat.length} tag ditambah, ${lebih.length} lagi tak muat.` : muat.length > 1 ? `${muat.length} tag ditambah.` : `"${muat[0]}" ditambah.`);
+};
+$('g-baru').onpaste = (e) => { // senarai satu tag sebaris: kekalkan pemisahnya
+  const t = e.clipboardData.getData('text');
+  if (!/[\r\n]/.test(t.trim())) return;
+  e.preventDefault(); e.target.setRangeText(t.trim().replace(/\s*[\r\n]+\s*/g, ', '), e.target.selectionStart, e.target.selectionEnd, 'end');
 };
 
 // Tag saluran: diisi sekali, masuk dalam setiap video.
