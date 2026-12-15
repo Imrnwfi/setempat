@@ -3,6 +3,7 @@
 import { $, keBlob, muatTurun } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { TEMPLAT, TEMPLAT_POSTER } from './templat.js';
+import { potong } from './crop.js';
 import { semua, letakRekod, buangRekod } from './simpanan.js';
 
 const MAKS_APP = 3, MAKS_TEKS = 8, MAKS_IKON = 6;
@@ -286,7 +287,7 @@ function segarApp() {
   const n = s.app.length;
   cip(s.app, (_, i) => `Gambar ${i + 1}`, $('n-cipapp'));
   $('n-tambahapp').hidden = n >= MAKS_APP; $('n-tambahapp').firstChild.textContent = n ? 'Tambah' : M.pilihApp; $('n-tambahapp').classList.toggle('btn', !n);
-  $('n-appada').hidden = !n;
+  $('n-appada').hidden = !n; $('n-ajakgambar').hidden = !iaPoster() || n > 0;
   const senarai = [...M.susunan, ...sendiri].filter((t) => t.slot.length === Math.max(1, n));
   segarJenis();
   $('n-templat').replaceChildren(...senarai.map((t) => {
@@ -306,14 +307,15 @@ $('n-app').onchange = async (e) => {
   const ada = s.app.length;
   const fail = [...e.target.files].slice(0, MAKS_APP - s.app.length); e.target.value = '';
   for (const f of fail) {
-    const img = await buka(f); if (!img) continue;
-    salah(''); pilih = { img, x: W / 2, y: H / 2, t: H * 0.8, r: 0, jenis: /png|webp/.test(f.type) && lutsinar(img) ? 'asal' : jenisAkhir, bayang: true }; pilih.lutsinar = pilih.jenis === 'asal'; if (iaPoster() && img.height / img.width < 1.6) pilih.jenis = 'asal'; s.app.push(pilih);
+    const milik = s; let img = await buka(f), asal = null, kotak = null; if (!img) continue;
+    if (iaPoster()) { const h = await potong(img); if (!h || s !== milik) continue; asal = img; ({ img, kotak } = h); }
+    salah(''); pilih = { img, x: W / 2, y: H / 2, t: H * 0.8, r: 0, jenis: /png|webp/.test(f.type) && lutsinar(img) ? 'asal' : jenisAkhir, bayang: true }; pilih.lutsinar = pilih.jenis === 'asal'; if (iaPoster()) Object.assign(pilih, { jenis: 'asal', asal, kotak }); s.app.push(pilih);
   }
-  if (!s.app.length) return;
+  if (s.app.length === ada) return;
   const n = s.app.length, d = lalai.app?.[n];
   if (d && !dipilih[n]) {
     const baru = n - ada;
-    s.app.forEach((a, i) => { const { jenis, ...o } = d[i]; Object.assign(a, o); if (i >= n - baru && !a.lutsinar && jenis !== 'asal') a.jenis = jenis; });
+    s.app.forEach((a, i) => { const { jenis, ...o } = d[i]; Object.assign(a, o); if (i >= n - baru && !a.lutsinar && jenis !== 'asal' && !iaPoster()) a.jenis = jenis; a.t = muatLebar(a, a.t); });
     segar(); return;
   }
   guna(dipilih[n] || [...M.susunan, ...sendiri].find((t) => t.slot.length === s.app.length)); segar();
@@ -332,9 +334,12 @@ $('n-simpantemplat').onclick = () => {
 $('n-tukarapp').onchange = async (e) => {
   const f = e.target.files[0], a = pilih; e.target.value = ''; if (!f) return;
   const img = await buka(f); if (!img) return;
-  const [w, t] = saizItem(a);
-  if (a.jenis === 'asal') a.t = Math.min(t, w * img.height / img.width);
-  a.img = img; a.lutsinar = false; salah(''); segar();
+  const [w, t] = saizItem(a), h = await potong(img, { nisbahSama: w / t }); if (!h) return;
+  a.t = Math.min(t, w * h.img.height / h.img.width); Object.assign(a, { jenis: 'asal', asal: img, kotak: h.kotak, img: h.img }); salah(''); segar();
+};
+$('n-cropapp').onclick = async () => {
+  const a = pilih, penuh = a.asal || a.img, lama = a.kotak || { x: 0, y: 0, w: penuh.width, h: penuh.height }, h = await potong(penuh, { kotak: lama }); if (!h) return;
+  a.t = had(a.t * h.kotak.h / lama.h, M.minApp / 100 * H, 1.8 * H); Object.assign(a, { jenis: 'asal', asal: penuh, kotak: h.kotak, img: h.img }); segar(); // skala kekal, hanya bahagian yang dipotong berubah
 };
 
 /* ---------- Ikon (poster sahaja) ---------- */
@@ -472,7 +477,7 @@ const Benda = () => M.benda[0].toUpperCase() + M.benda.slice(1);
 const adaLalai = () => (langkah === 'app' ? !!lalai.app?.[s.app.length] : !!lalai[langkah]);
 function segarLalai(mesej) {
   $('n-lalai').hidden = !s.latar || padam || (langkah === 'app' && !s.app.length) || (langkah === 'ikon' && !s.ikon.length) || (iaPoster() && langkah === 'simpan');
-  $('n-lalaiisi').textContent = mesej || `${ISI_LALAI[langkah]}${langkah === 'app' && s.app.length > 1 ? ` bagi ${s.app.length} gambar` : ''}. ${adaLalai() ? 'Default awak sudah disimpan.' : `Simpan untuk ${M.benda} seterusnya.`}`;
+  $('n-lalaiisi').textContent = mesej || `${langkah === 'app' && iaPoster() ? 'Saiz dan kedudukan gambar' : ISI_LALAI[langkah]}${langkah === 'app' && s.app.length > 1 ? ` bagi ${s.app.length} gambar` : ''}. ${adaLalai() ? 'Default awak sudah disimpan.' : `Simpan untuk ${M.benda} seterusnya.`}`;
   $('n-tetaplalai').textContent = adaLalai() ? 'Kemas kini default' : 'Jadikan default';
   $('n-buanglalai').hidden = !adaLalai();
 }

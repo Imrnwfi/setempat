@@ -212,11 +212,12 @@
     </div>
     <div data-p="app" class="n-susun" hidden>
       <div class="n-cip"><div id="n-cipapp"></div><label class="n-tambah" id="n-tambahapp">Pilih screenshot app<input id="n-app" type="file" accept="image/*" multiple></label></div>
-      <div><p class="tebal">Jenis gambar</p><div id="n-jenis" class="n-jenis" role="group" aria-label="Jenis gambar"></div></div>
+      <p class="malap" id="n-ajakgambar" hidden>Crop gambar dahulu, kemudian letak dalam poster.</p>
+      <div data-hanya="thumbnail"><p class="tebal">Jenis gambar</p><div id="n-jenis" class="n-jenis" role="group" aria-label="Jenis gambar"></div></div>
       <div id="n-appada" class="n-susun" hidden><div class="luncur"><span><span>Saiz</span><output>80</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Saiz">−</button><input id="n-saizapp" type="range" min="15" max="180" value="80" aria-label="Saiz"><button type="button" data-langkah="1" aria-label="Tambah Saiz">+</button></div></div><div class="luncur"><span><span>Putar</span><output>0</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Putar">−</button><input id="n-putarapp" type="range" min="-90" max="90" value="0" aria-label="Putar"><button type="button" data-langkah="1" aria-label="Tambah Putar">+</button></div></div>
         <div class="n-tanda"><label><input type="checkbox" id="n-bayangapp">Bayang</label></div>
         <details><summary>Kedudukan siap</summary><div id="n-templat" class="n-templat"></div><div class="baris"><button type="button" class="pautan" id="n-simpantemplat">Simpan kedudukan ini</button><button type="button" class="pautan kanan" id="n-buangtemplat" hidden>Buang</button></div></details>
-        <div class="baris"><label class="n-tambah" data-hanya="poster" hidden>Tukar gambar<input id="n-tukarapp" type="file" accept="image/*"></label><button type="button" class="pautan" id="n-buangapp">Buang gambar ini</button></div></div>
+        <div class="baris"><button type="button" class="pautan" id="n-cropapp" data-hanya="poster" hidden>Crop</button><label class="n-tambah" data-hanya="poster" hidden>Tukar gambar<input id="n-tukarapp" type="file" accept="image/*"></label><button type="button" class="pautan" id="n-buangapp">Buang</button></div></div>
     </div>
     <div data-p="ikon" class="n-susun" hidden>
       <div><p class="tebal">Tekan untuk tambah ikon</p><div id="n-pustaka" class="n-pustaka"><label class="n-muatikon">Ikon sendiri<input id="n-ikon" type="file" accept="image/*"></label></div></div>
@@ -240,6 +241,12 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
+<dialog id="crop" aria-labelledby="c-tajuk">
+  <h2 id="c-tajuk">Crop gambar</h2>
+  <div id="c-ruang"><div id="c-isi"><canvas id="c-kanvas" role="img" aria-label="Gambar untuk dicrop"></canvas><div id="c-kotak"><i></i><i></i><i></i><i></i></div></div></div>
+  <div class="c-nisbah" role="group" aria-label="Bentuk crop"><label id="c-sama" hidden><input type="radio" name="cnisbah" value="sama"><span>Saiz tadi</span></label><label><input type="radio" name="cnisbah" value="0" checked><span>Bebas</span></label><label><input type="radio" name="cnisbah" value="1"><span>1:1</span></label><label><input type="radio" name="cnisbah" value="0.8"><span>4:5</span></label><label><input type="radio" name="cnisbah" value="0.5625"><span>9:16</span></label><label><input type="radio" name="cnisbah" value="1.77778"><span>16:9</span></label></div>
+  <div class="berdua"><button type="button" class="btn dua kongsi" id="c-batal">Batal</button><button type="button" class="btn" id="c-guna">Guna gambar ini</button></div>
+</dialog>
 <noscript><p class="besar">App ini perlukan JavaScript.</p></noscript>
 <script type="module" src="js/app.js"></script>
 </body>
