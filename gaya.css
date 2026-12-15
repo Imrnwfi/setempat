@@ -179,11 +179,11 @@ body[data-alat=poster]:has(.pilih-warna){--tinggi:42svh}
 [data-alat=poster] .n-langkah button[hidden]{display:none}
 .n-langkah svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 [data-alat=poster] .n-langkah [aria-current]{background:var(--jambu);color:#000}
-#bahasa{display:none;margin-left:auto;border:2px solid var(--dakwat);border-radius:10px;overflow:hidden}
+#bahasa{display:none;margin-left:auto;border:1.5px solid var(--dakwat);border-radius:7px;overflow:hidden}
 [data-alat=utama] #bahasa{display:flex}
-#bahasa button{min-width:46px;min-height:40px;padding:0 8px;border:0;background:none;color:var(--dakwat);font:inherit;font-weight:700;cursor:pointer}
+#bahasa button{min-width:34px;min-height:28px;padding:0 6px;border:0;background:none;color:var(--dakwat);font:700 13px/1 Schibsted,system-ui,sans-serif;cursor:pointer}
 #bahasa [aria-pressed=true]{background:var(--dakwat);color:var(--kertas)}
-#bahasa button:focus-visible{outline-offset:-5px;outline-color:var(--kuning)}
+#bahasa button:focus-visible{outline-offset:-4px;outline-color:var(--kuning)}
 :lang(en) .cip.disalin .salin::before{content:"Copied: "}
 #langkah-kini{display:none;margin-left:auto;font-weight:600}
 [data-alat=poster] #langkah-kini{display:block}
