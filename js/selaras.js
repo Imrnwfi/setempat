@@ -30,9 +30,18 @@ async function bukaKunci(f, k) {
 }
 
 /* ---------- GitHub ---------- */
+let disekat = false; // index.html versi lama belum membenarkan sambungan ke GitHub
+document.addEventListener('securitypolicyviolation', (e) => { if (String(e.blockedURI).startsWith(API)) disekat = true; });
+async function sebab(e) {
+  await new Promise((ok) => setTimeout(ok, 50));
+  if (disekat) return new RalatPengguna(tr('App ini masih versi lama. Tutup Setempat sepenuhnya, buka semula dan cuba lagi.'));
+  if (!navigator.onLine) return new RalatPengguna(tr('Tak dapat hubungi GitHub. Semak internet.'));
+  const sampai = await fetch(`${API}/zen`, { mode: 'no-cors', cache: 'no-store' }).then(() => true, () => false);
+  return new RalatPengguna(sampai ? tr('GitHub dapat dihubungi, tetapi sambungan terputus. Cuba lagi. ({0})', e?.message || e) : tr('api.github.com disekat di device atau rangkaian ini. Matikan ad blocker atau Private DNS, atau tukar WiFi, kemudian cuba lagi.'));
+}
 async function minta(token, laluan, { kaedah = 'GET', badan, boleh = [] } = {}) {
   let r;
-  try { r = await fetch(API + laluan, { method: kaedah, cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...(badan && { 'Content-Type': 'application/json' }) }, body: badan && JSON.stringify(badan) }); } catch { throw new RalatPengguna(tr('Tak dapat hubungi GitHub. Semak internet.')); }
+  try { r = await fetch(API + laluan, { method: kaedah, cache: 'no-store', headers: { Authorization: `Bearer ${token}`, Accept: 'application/vnd.github+json', ...(badan && { 'Content-Type': 'application/json' }) }, body: badan && JSON.stringify(badan) }); } catch (e) { throw await sebab(e); }
   if (r.ok || boleh.includes(r.status)) return { status: r.status, isi: await r.json().catch(() => ({})) };
   if (r.status === 401) throw new RalatPengguna(tr('Token tak sah atau sudah tamat tempoh. Buat token baharu dan sambung semula.'));
   if (r.status === 404) throw new RalatPengguna(tr('Repo tak dijumpai. Pastikan token diberi akses kepada repo itu.'));
@@ -67,7 +76,8 @@ async function jalan(x, gabung, kata) {
   throw new RalatPengguna(tr('GitHub sibuk. Cuba lagi sebentar.'));
 }
 export async function sambung({ token, repo, kata }, gabung) {
-  token = token.trim(); repo = repo.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$|\/$/g, '');
+  token = token.replace(/\W/g, ''); // salin di telefon boleh membawa ruang atau aksara halimunan
+  repo = repo.trim().replace(/^https:\/\/github\.com\//, '').replace(/\.git$|\/$/g, '');
   if (!token.startsWith('github_pat_')) throw new RalatPengguna(tr('Token mesti bermula dengan github_pat_. Token jenis lama memberi akses kepada semua repo awak.'));
   if (!/^([\w.-]+\/)?[\w.-]+$/.test(repo)) throw new RalatPengguna(tr('Isi nama repo, contohnya setempat-data.'));
   if (kata.length < 8) throw new RalatPengguna(tr('Kata laluan perlu sekurang-kurangnya 8 aksara.'));

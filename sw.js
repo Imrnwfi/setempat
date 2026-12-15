@@ -1,27 +1,41 @@
 // Fail app sentiasa disemak terus dengan pelayan bila ada internet (simpanan HTTP tidak dipercayai).
 // Salinan simpanan hanya digunakan bila tiada internet atau pelayan terlalu lambat.
-const APP = 'setempat-v17', ENJIN = 'setempat-enjin-1.23.0', SABAR = 8000;
+const APP = 'setempat-v18', ENJIN = 'setempat-enjin-1.23.0', SABAR = 8000;
 const FAIL = ['./', 'gaya.css', 'versi.json', 'manifest.webmanifest', 'font/schibsted.woff', 'font/luckiest.woff', 'gambar/tangan.webp', 'ikon/ikon.svg', 'ikon/ikon-192.png', 'ikon/contoh.svg',
   'ikon/petak-video.svg', 'ikon/petak-gambar.svg', 'ikon/petak-teks.svg', 'ikon/petak-tag.svg', 'ikon/petak-thumbnail.svg', 'ikon/petak-latar.svg', 'ikon/petak-huraian.svg', 'ikon/petak-poster.svg', 'ikon/petak-sensor.svg', 'ikon/petak-noise.svg', 'ikon/petak-invois.svg', 'ikon/klik-jari.webp', 'ikon/klik-kursor.svg', 'ikon/klik-bulat.svg',
   'js/app.js', 'js/bahasa.js', 'js/util.js', 'js/model.js', 'js/enjin.js', 'js/pekerja.js', 'js/kunci.js', 'js/latar.js', 'js/video.js', 'js/teks.js', 'js/tag.js', 'js/huraian.js', 'js/thumbnail.js', 'js/templat.js', 'js/simpanan.js', 'js/crop.js', 'js/warna.js', 'js/sensor.js', 'js/noise.js', 'js/invois.js', 'js/invois-pdf.js', 'js/selaras.js', 'js/kesan.js', 'js/pekerja-ocr.js', 'js/kongsi.js', 'js/terima.js', 'js/kemaskini.js', 'js/zip.js'];
 
+// Pelayan GitHub Pages boleh memberi fail lama hingga 10 minit selepas deploy, dan setiap fail lapuk pada masa berbeza.
+// versi.json diambil dengan alamat unik, kemudian semua fail diminta dengan versi itu supaya fail lama dan baharu tak bercampur.
+let versi = '';
+async function semakVersi(signal) {
+  const r = await fetch(`versi.json?t=${Date.now()}`, { cache: 'no-store', signal });
+  if (r.ok) versi = encodeURIComponent((await r.clone().json()).versi);
+  return r;
+}
+
 self.addEventListener('install', (e) => e.waitUntil(caches.open(APP)
-  .then((c) => c.addAll(FAIL.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+  .then(async (c) => { await semakVersi(); await Promise.all(FAIL.map(async (f) => { const r = await fetch(`${f}?v=${versi}`, { cache: 'reload' }); if (!r.ok) throw new Error(f); await c.put(f, r); })); }).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
   .then((k) => Promise.all(k.filter((n) => n.startsWith('setempat-') && n !== APP && n !== ENJIN).map((n) => caches.delete(n))))
   .then(() => self.clients.claim())));
 
+/** Pelayar tak boleh guna salinan dalam ingatannya tanpa bertanya di sini dahulu. */
+function segar(r) { const h = new Headers(r.headers); h.set('Cache-Control', 'no-cache'); return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h }); }
+
 async function terbaru(e, kunci) {
   const c = await caches.open(APP), henti = new AbortController(), t = setTimeout(() => henti.abort(), SABAR);
   try {
-    const r = await fetch(kunci, { cache: 'no-cache', signal: henti.signal });
+    const json = kunci.endsWith('/versi.json');
+    let r; if (json || e.request.mode === 'navigate' || !versi) r = await semakVersi(henti.signal);
+    if (!json) r = await fetch(`${kunci}?v=${versi}`, { cache: 'no-cache', signal: henti.signal });
     clearTimeout(t);
     if (r.ok) e.waitUntil(c.put(kunci, r.clone()));
-    return r;
+    return segar(r);
   } catch (ralat) {
     clearTimeout(t);
     const ada = await c.match(kunci) || (e.request.mode === 'navigate' && await c.match(self.registration.scope));
-    if (ada) return ada;
+    if (ada) return segar(ada);
     throw ralat;
   }
 }

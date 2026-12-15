@@ -1,6 +1,9 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'App ini masih versi lama. Tutup Setempat sepenuhnya, buka semula dan cuba lagi.': 'This is still the old version of the app. Close Setempat completely, reopen it and try again.',
+  'GitHub dapat dihubungi, tetapi sambungan terputus. Cuba lagi. ({0})': 'GitHub can be reached, but the connection dropped. Try again. ({0})',
+  'api.github.com disekat di device atau rangkaian ini. Matikan ad blocker atau Private DNS, atau tukar WiFi, kemudian cuba lagi.': 'api.github.com is blocked on this device or network. Turn off your ad blocker or Private DNS, or switch Wi-Fi, then try again.',
   'Kata laluan tak sama dengan device pertama.': 'The password doesn\'t match the first device.',
   'Tak dapat hubungi GitHub. Semak internet.': 'Can\'t reach GitHub. Check your internet.',
   'Token tak sah atau sudah tamat tempoh. Buat token baharu dan sambung semula.': 'The token is invalid or has expired. Create a new token and connect again.',
