@@ -27,7 +27,7 @@ Di Android, pasang app ini (**Install app**), kemudian kongsi gambar atau video 
 
 ## Privasi
 
-Setempat tiada pelayan, akaun atau penjejak sendiri. Content Security Policy dalam `index.html` hanya membenarkan sambungan ke laman ini sendiri, ke jsDelivr (tempat enjin ONNX Runtime Web dimuat turun) dan ke Auphonic. Auphonic hanya dihubungi dalam alat Buang Noise selepas anda memasukkan API key.
+Setempat tiada pelayan, akaun atau penjejak sendiri. Content Security Policy dalam `index.html` hanya membenarkan sambungan ke laman ini sendiri, ke jsDelivr (tempat enjin ONNX Runtime Web dimuat turun) dan ke Auphonic, yang menyimpan hasil audio di Amazon S3. Auphonic hanya dihubungi dalam alat Buang Noise selepas anda memasukkan API key.
 
 ## Jalankan sendiri
 

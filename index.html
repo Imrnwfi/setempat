@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Polisi ini menghalang app daripada menghantar data ke pelayan lain. Satu pengecualian: Auphonic, untuk alat Buang Noise. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' blob: https://auphonic.com https://*.auphonic.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob: https://auphonic.com https://*.auphonic.com; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<!-- Polisi ini menghalang app daripada menghantar data ke pelayan lain. Satu pengecualian: Auphonic, untuk alat Buang Noise, yang menghala hasilnya ke Amazon S3. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' blob: https://auphonic.com https://*.auphonic.com https://*.amazonaws.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
 <title>Setempat: alat fail dalam pelayar</title>
 <meta name="description" content="Buang latar gambar dan video, tukar video kepada gambar, simpan teks sebagai .txt dan jana tag YouTube. Fail diproses dalam pelayar; hanya audio untuk Buang Noise dihantar ke Auphonic.">
 <meta name="color-scheme" content="light dark">
@@ -233,7 +233,7 @@
       <button type="button" class="pautan kiri" data-semula>Pilih audio lain</button>
       <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="a-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="a-turun">Muat turun</button></div>
     </div>
-    <div class="bila-luar timbun"><p class="besar">Hasil sudah siap di Auphonic.</p><p>Pelayar menyekat muat turun terus. Buka laman Auphonic untuk mengambilnya.</p><a class="btn" id="a-laman" target="_blank" rel="noopener noreferrer">Buka hasil</a><button type="button" class="pautan kiri" data-semula>Pilih audio lain</button></div>
+    <div class="bila-luar timbun"><p class="besar">Hasil sudah siap di Auphonic.</p><p>Audio tak dapat dimainkan di sini, tapi masih boleh dimuat turun. Kalau ia terbuka dalam tab baharu, tekan menu tiga titik dan pilih muat turun.</p><button type="button" class="btn" id="a-turun2">Muat turun</button><a class="pautan kiri" id="a-laman" target="_blank" rel="noopener noreferrer">Buka laman Auphonic</a><button type="button" class="pautan kiri" data-semula>Pilih audio lain</button></div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih audio lain</button></div>
   </div>
 </section>

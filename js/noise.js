@@ -110,7 +110,8 @@ async function tungguHasil(uuid, nama, isyarat) {
   const o = d.output_files?.find((x) => x.download_url); if (!o) throw new RalatPengguna(tr('Auphonic tak dapat memproses audio ini.'), '');
   status(tr('Memuat turun hasil'), '', null);
   const laman = iaAuphonic(d.status_page) ? d.status_page : 'https://auphonic.com/engine/'; $('a-laman').href = laman;
-  if (!iaAuphonic(o.download_url)) { tulis(TUNGGU, ''); keadaan(seksyen, 'luar'); return; } // key hanya dihantar kepada Auphonic
+  if (!iaAuphonic(o.download_url)) { tulis(TUNGGU, ''); hasil = { f: null, url: o.download_url, nama }; keadaan(seksyen, 'luar'); return; } // key hanya dihantar kepada Auphonic
+  // Auphonic menghala fail ini ke Amazon S3, jadi CSP dalam index.html perlu membenarkan kedua-duanya.
   // Cara kedua dan ketiga meletakkan key dalam alamat, seperti dalam dokumen Auphonic, sebab sesetengah pelayar menyekat muat turun yang menggunakan header.
   const alamat = new URL(o.download_url); alamat.searchParams.set('bearer_token', kunci);
   const ambil = async (url, headers) => { const r = await fetch(url, { headers, signal: isyarat, credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status); return r.blob(); };
@@ -163,7 +164,7 @@ const mainan = (() => {
   };
 })();
 const kongsi = pasangKongsi($('a-kongsi'), async () => [{ blob: hasil.f, nama: hasil.nama }]);
-$('a-turun').onclick = () => {
+$('a-turun').onclick = $('a-turun2').onclick = () => {
   if (hasil.f) { muatTurun(hasil.f, hasil.nama); return; }
   const a = Object.assign(document.createElement('a'), { href: hasil.url, download: hasil.nama, target: '_blank', rel: 'noopener noreferrer' }); document.body.append(a); a.click(); a.remove();
 };

@@ -1,6 +1,8 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Audio tak dapat dimainkan di sini, tapi masih boleh dimuat turun. Kalau ia terbuka dalam tab baharu, tekan menu tiga titik dan pilih muat turun.': 'The audio can\'t be played here, but you can still download it. If it opens in a new tab, tap the three-dot menu and choose download.',
+  'Buka laman Auphonic': 'Open the Auphonic site',
   'Muat turun terus dari pelayan Auphonic. Kalau audio terbuka dalam tab baharu, tekan menu tiga titik dan pilih muat turun.': 'Downloads straight from Auphonic. If the audio opens in a new tab, tap the three-dot menu and choose download.',
   'Memuat turun hasil': 'Downloading result',
   'Status Auphonic: {0}': 'Auphonic status: {0}',
@@ -17,8 +19,6 @@ const KAMUS = {
   'Auphonic tak dapat dihubungi.': 'Auphonic can\'t be reached.',
   'Salin semula key dari akaun Auphonic, kemudian tampal di sini.': 'Copy the key again from your Auphonic account, then paste it here.',
   'API key ini tak diterima.': 'This API key was not accepted.',
-  'Buka hasil': 'Open result',
-  'Pelayar menyekat muat turun terus. Buka laman Auphonic untuk mengambilnya.': 'Your browser blocks the direct download. Open the Auphonic site to get it.',
   'Hasil sudah siap di Auphonic.': 'The result is ready at Auphonic.',
   'Dengar': 'Listen',
   'Hantar dan buang noise': 'Send and remove noise',
