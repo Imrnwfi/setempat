@@ -14,15 +14,19 @@ const ALAT = {
   tag: { tajuk: 'Tag YouTube', seksyen: 'tag', warna: '#C9352A' },
 };
 
+const GELAP = matchMedia('(prefers-color-scheme: dark)');
+GELAP.addEventListener('change', () => laluan());
+
 function laluan() {
   const n = location.hash.slice(1), id = Object.hasOwn(ALAT, n) ? n : 'utama', a = ALAT[id];
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== a.seksyen;
   document.body.dataset.alat = id;
   $('tajuk').textContent = a.tajuk;
   document.title = id === 'utama' ? 'Setempat: alat fail dalam pelayar' : `${a.tajuk}, Setempat`;
-  document.querySelector('meta[name=theme-color]').content = a.warna;
+  document.querySelector('meta[name=theme-color]').content = id === 'utama' && GELAP.matches ? '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
-  scrollTo(0, 0);
+  if (id !== laluan.akhir) scrollTo(0, 0);
+  laluan.akhir = id;
 }
 addEventListener('hashchange', laluan);
 laluan();

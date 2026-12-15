@@ -1,8 +1,9 @@
 import { $, RalatPengguna, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, namaAsas, nombor, tunjukRalat } from './util.js';
 import { buatZip } from './zip.js';
+import { pasangKongsi } from './kongsi.js';
 
 const seksyen = $('video'), v = $('v-papar'), jalur = $('v-jalur');
-let kerja, nama = '', tempoh = 0, bingkai = [];
+let kongsi, kerja, nama = '', tempoh = 0, bingkai = [];
 
 const nilai = (n) => seksyen.querySelector(`input[name=${n}]:checked`).value;
 const terpilih = () => bingkai.filter((b) => b.ya);
@@ -13,7 +14,8 @@ function segar() {
   $('v-kira').textContent = n ? `${n} daripada ${bingkai.length} dipilih` : 'Tanda gambar yang awak nak';
   $('v-semua').textContent = n === bingkai.length ? 'Nyahpilih semua' : 'Pilih semua';
   $('v-turun').textContent = n ? `Muat turun ${n} gambar ${f}` : 'Belum ada gambar dipilih';
-  $('v-turun').disabled = !n;
+  $('v-turun').disabled = $('v-kongsi').disabled = !n;
+  kongsi?.semula();
 }
 function kini(b) {
   for (const x of bingkai) x.el.classList.toggle('kini', x === b);
@@ -61,7 +63,7 @@ export function bukaKeGambar(fail) {
   });
 }
 
-async function simpan() {
+async function hasilkan() {
   const ini = kerja = new AbortController(), jenis = nilai('format'), ext = jenis === 'jpeg' ? 'jpg' : jenis;
   const pilihan = terpilih(), hasil = [], k = document.createElement('canvas');
   k.width = v.videoWidth; k.height = v.videoHeight;
@@ -72,10 +74,16 @@ async function simpan() {
     k.getContext('2d').drawImage(v, 0, 0);
     hasil.push({ nama: `${nama}-${b.t.toFixed(1).padStart(4, '0').replace('.', '_')}s.${ext}`, blob: await keBlob(k, 'image/' + jenis, 0.92) });
   }
+  keadaan(seksyen, 'hasil');
+  return hasil;
+}
+async function simpan() {
+  const hasil = await hasilkan();
   if (hasil.length === 1) muatTurun(hasil[0].blob, hasil[0].nama);
   else muatTurun(await buatZip(hasil), `${nama}-gambar.zip`);
-  keadaan(seksyen, 'hasil');
 }
+// Kongsi menghantar gambar terus, bukan ZIP, supaya boleh masuk galeri atau WhatsApp.
+kongsi = pasangKongsi($('v-kongsi'), async () => { let h = null; await jalankan(async () => { h = await hasilkan(); }); return h; });
 
 $('v-fail').onchange = (e) => e.target.files[0] && bukaKeGambar(e.target.files[0]);
 $('v-semua').onclick = () => { const ya = terpilih().length < bingkai.length; bingkai.forEach((b) => b.tanda(ya)); segar(); };

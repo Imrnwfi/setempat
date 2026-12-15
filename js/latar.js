@@ -1,5 +1,6 @@
 import { $, RalatPengguna, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, nafas, namaAsas, nombor, tunjukRalat } from './util.js';
 import { topeng } from './model.js';
+import { pasangKongsi } from './kongsi.js';
 import { bersihPantulan, kesanWarna, kunciVideo, topengWarna } from './kunci.js';
 
 const seksyen = $('latar'), asal = $('l-asal'), potong = $('l-potong'), banding = $('l-banding'), berus = $('l-berus');
@@ -91,7 +92,7 @@ async function bukaGambar(fail) {
     tambah(s) { calit.push(s); terap(s); },
     sambung(s) { terap({ ...s, titik: s.titik.slice(-2) }); },
     undur() { if (calit.pop()?.pulih) binaDepan(); semula(); },
-    async simpan() { const p = kanvas(w, h); gubah(p, depan || bmp, kerjaK, warna); muatTurun(await keBlob(p, 'image/png'), `${g.nama}-tanpa-latar.png`); },
+    async simpan() { const p = kanvas(w, h); gubah(p, depan || bmp, kerjaK, warna); return { blob: await keBlob(p, 'image/png'), nama: `${g.nama}-tanpa-latar.png` }; },
     tutup: () => bmp.close(),
   };
   return g;
@@ -166,7 +167,7 @@ async function bukaVid(fail, isyarat) {
       aliran.getVideoTracks().forEach((t) => t.stop());
       if (semasa === g) main();
     }
-    muatTurun(new Blob(cebis, { type: mime.split(';')[0] }), `${g.nama}-tanpa-latar.${mime.includes('mp4') ? 'mp4' : 'webm'}`);
+    return { blob: new Blob(cebis, { type: mime.split(';')[0] }), nama: `${g.nama}-tanpa-latar.${mime.includes('mp4') ? 'mp4' : 'webm'}` };
   }
 
   const g = {
@@ -194,6 +195,7 @@ function pilihMime(lutsinar) {
 
 /* ---------- Paparan hasil ---------- */
 function segar() {
+  kongsi.semula();
   semasa.lukis();
   const vid = semasa.jenis === 'video', mime = vid && pilihMime(!warna);
   $('l-info').textContent = semasa.info;
@@ -203,7 +205,7 @@ function segar() {
   $('l-undur').disabled = !semasa.calit?.length;
   const jenis = vid ? (mime ? (mime.includes('mp4') ? 'video MP4' : 'video WebM') : 'video') : 'PNG';
   $('l-turun').textContent = `Muat turun ${jenis}`;
-  $('l-turun').disabled = vid && !mime;
+  $('l-turun').disabled = $('l-kongsi').disabled = vid && !mime;
   const a = $('l-amaran');
   a.hidden = !vid || (!!mime && !!warna);
   a.textContent = mime ? 'Video lutsinar disimpan sebagai WebM dan tak semua app boleh membukanya. Pilih warna latar jika video nak terus dikongsi.'
@@ -217,7 +219,7 @@ function tetapkanWarna(w, lain) {
   if (semasa) segar();
 }
 
-function tutup() { kerja?.abort(); kerja = undefined; semasa?.tutup(); semasa = undefined; $('l-fail').value = ''; }
+function tutup() { jari.clear(); kini = cubit = null; kerja?.abort(); kerja = undefined; semasa?.tutup(); semasa = undefined; $('l-fail').value = ''; }
 function mula() { tutup(); keadaan(seksyen, 'mula'); }
 
 async function jalankan(fn) {
@@ -270,31 +272,71 @@ for (const r of seksyen.querySelectorAll('input[name=cara]')) r.onchange = () =>
 };
 let tangguh;
 $('l-peka').oninput = () => { clearTimeout(tangguh); tangguh = setTimeout(async () => { if (semasa?.jenis === 'gambar') await semasa.bina(); if (semasa) segar(); }, 60); };
-$('l-turun').onclick = async () => {
-  const g = semasa; $('l-turun').disabled = true; g.sedangSimpan = true;
-  await jalankan(async (isy) => { if (g.jenis === 'video') { status('Menyimpan video', 0); keadaan(seksyen, 'kerja'); } await g.simpan(isy); });
-  g.sedangSimpan = false; if (semasa === g) $('l-turun').disabled = false;
-};
+async function hasilkan() {
+  if (kongsi.ada()) return kongsi.ada(); // video yang sudah siap tak perlu dirakam semula
+  const g = semasa; let f = null;
+  g.sedangSimpan = true;
+  await jalankan(async (isy) => { if (g.jenis === 'video') { status('Menyimpan video', 0); keadaan(seksyen, 'kerja'); } f = await g.simpan(isy); });
+  g.sedangSimpan = false;
+  return f && semasa === g ? [f] : null;
+}
+const kongsi = pasangKongsi($('l-kongsi'), hasilkan);
+$('l-turun').onclick = async () => { const h = await hasilkan(); if (h) muatTurun(h[0].blob, h[0].nama); };
 
 /* ---------- Kemaskan dengan jari ---------- */
-let kini = null, lukisNanti = 0;
-const saiz = () => $('l-saiz').value / 100;
-const titik = (e) => { const r = banding.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+const isi = $('l-isi'), jari = new Map();
+let kini = null, cubit = null, lukisNanti = 0, zum = { s: 1, x: 0, y: 0 };
+const kemas = () => seksyen.dataset.keadaan === 'kemas';
+const saiz = () => $('l-saiz').value / 100 / zum.s; // berus kekal sama besar pada skrin, jadi lebih halus bila dizum
+const titik = (e) => { const r = isi.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
 function gerakBerus([x, y]) { berus.style.left = x * 100 + '%'; berus.style.top = y * 100 + '%'; berus.style.width = saiz() * 100 + '%'; }
 function lukisSemula() { lukisNanti ||= requestAnimationFrame(() => { lukisNanti = 0; semasa?.lukis(); }); }
-$('l-kemas').onclick = () => { keadaan(seksyen, 'kemas'); gerakBerus([0.5, 0.5]); scrollTo(0, 0); };
-$('l-siap').onclick = () => { segar(); geser(0); keadaan(seksyen, 'hasil'); };
-$('l-undur').onclick = () => { semasa.undur(); $('l-undur').disabled = !semasa.calit.length; semasa.lukis(); };
-$('l-saiz').oninput = () => gerakBerus([0.5, 0.5]);
+/** Tetapkan zum dan kedudukan; gambar tak boleh ditarik keluar bingkai. */
+function tetapZum(s, x, y) {
+  const w = banding.clientWidth, h = banding.clientHeight;
+  s = Math.min(8, Math.max(1, s));
+  zum = { s, x: Math.min(0, Math.max(w * (1 - s), x)), y: Math.min(0, Math.max(h * (1 - s), y)) };
+  isi.style.transform = s === 1 ? '' : `translate(${zum.x}px,${zum.y}px) scale(${s})`;
+  isi.style.setProperty('--z', s);
+  $('l-zumteks').textContent = Math.round(s * 100) + '%';
+  $('l-zumkurang').disabled = s <= 1; $('l-zumtambah').disabled = s >= 8;
+  berus.style.width = saiz() * 100 + '%';
+}
+function zumPada(s, px, py) { const n = Math.min(8, Math.max(1, s)), k = n / zum.s; tetapZum(n, px - (px - zum.x) * k, py - (py - zum.y) * k); }
+const tengah = () => { const r = banding.getBoundingClientRect(), [a, b] = [...jari.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }; };
+function undurSatu() { semasa.undur(); $('l-undur').disabled = !semasa.calit.length; semasa.lukis(); }
+
+$('l-kemas').onclick = () => { keadaan(seksyen, 'kemas'); tetapZum(1, 0, 0); gerakBerus([0.5, 0.5]); scrollTo(0, 0); };
+$('l-siap').onclick = () => { tetapZum(1, 0, 0); segar(); geser(0); keadaan(seksyen, 'hasil'); };
+$('l-undur').onclick = undurSatu;
+$('l-saiz').oninput = () => { berus.style.width = saiz() * 100 + '%'; };
+$('l-zumtambah').onclick = () => zumPada(zum.s * 1.5, banding.clientWidth / 2, banding.clientHeight / 2);
+$('l-zumkurang').onclick = () => zumPada(zum.s / 1.5, banding.clientWidth / 2, banding.clientHeight / 2);
+banding.addEventListener('wheel', (e) => {
+  if (!kemas()) return;
+  e.preventDefault(); const r = banding.getBoundingClientRect(); zumPada(zum.s * Math.exp(-e.deltaY * 0.002), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
 banding.onpointerdown = (e) => {
-  if (seksyen.dataset.keadaan !== 'kemas' || !e.isPrimary) return;
-  e.preventDefault(); banding.setPointerCapture(e.pointerId);
+  if (!kemas() || e.button > 0) return;
+  e.preventDefault(); try { banding.setPointerCapture(e.pointerId); } catch { /* penunjuk sudah tiada */ }
+  jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (jari.size === 2) { // jari kedua bermaksud zum: buang calitan yang tak sengaja
+    if (kini && kini.titik.length < 8) undurSatu();
+    kini = null; cubit = { ...tengah(), zum: { ...zum } };
+  }
+  if (jari.size > 1) return;
   kini = { pulih: seksyen.querySelector('input[name=berus]:checked').value === 'pulih', saiz: saiz(), titik: [titik(e)] };
   semasa.tambah(kini); $('l-undur').disabled = false; gerakBerus(kini.titik[0]); lukisSemula();
 };
 banding.onpointermove = (e) => {
-  if (seksyen.dataset.keadaan !== 'kemas' || !e.isPrimary) return;
+  if (!kemas()) return;
+  if (jari.has(e.pointerId)) jari.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (cubit && jari.size === 2) {
+    const t = tengah(), s = Math.min(8, Math.max(1, cubit.zum.s * t.d / cubit.d)), k = s / cubit.zum.s;
+    tetapZum(s, t.x - (cubit.x - cubit.zum.x) * k, t.y - (cubit.y - cubit.zum.y) * k); return;
+  }
+  if (jari.size > 1) return;
   const t = titik(e); gerakBerus(t);
   if (kini) { kini.titik.push(t); semasa.sambung(kini); lukisSemula(); }
 };
-banding.onpointerup = banding.onpointercancel = () => { kini = null; };
+banding.onpointerup = banding.onpointercancel = (e) => { jari.delete(e.pointerId); if (jari.size < 2) cubit = null; kini = null; };

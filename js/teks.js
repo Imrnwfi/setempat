@@ -1,11 +1,14 @@
 import { $, bersihNama, muatTurun } from './util.js';
+import { pasangKongsi } from './kongsi.js';
 
 const isi = $('t-isi'), namaEl = $('t-nama'), mesej = $('t-mesej');
 
+let kongsi;
 function beritahu(teks) { mesej.textContent = teks; mesej.hidden = !teks; }
 function segar() {
   $('t-kira').textContent = `${(isi.value.match(/\S+/g) || []).length} perkataan`;
-  $('t-simpan').disabled = !isi.value;
+  $('t-simpan').disabled = $('t-kongsi').disabled = !isi.value;
+  kongsi?.semula();
 }
 isi.oninput = () => { beritahu(''); segar(); };
 $('t-tampal').onclick = async () => {
@@ -20,9 +23,12 @@ $('t-tampal').onclick = async () => {
   }
 };
 $('t-kosong').onclick = () => { isi.value = ''; beritahu(''); segar(); isi.focus(); };
+const fail = () => ({ blob: new Blob([isi.value], { type: 'text/plain' }), nama: (bersihNama(namaEl.value.replace(/\.txt$/i, '')) || 'teks') + '.txt' });
+kongsi = pasangKongsi($('t-kongsi'), async () => [fail()]);
+namaEl.oninput = () => kongsi.semula();
 $('t-simpan').onclick = () => {
-  const nama = (bersihNama(namaEl.value.replace(/\.txt$/i, '')) || 'teks') + '.txt';
-  muatTurun(new Blob([isi.value], { type: 'text/plain;charset=utf-8' }), nama);
+  const { blob, nama } = fail();
+  muatTurun(blob, nama);
   beritahu(`${nama} disimpan.`);
 };
 segar();
