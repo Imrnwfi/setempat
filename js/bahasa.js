@@ -1,6 +1,7 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Muat turun terus dari pelayan Auphonic. Kalau audio terbuka dalam tab baharu, tekan menu tiga titik dan pilih muat turun.': 'Downloads straight from Auphonic. If the audio opens in a new tab, tap the three-dot menu and choose download.',
   'Memuat turun hasil': 'Downloading result',
   'Status Auphonic: {0}': 'Auphonic status: {0}',
   'Auphonic tak dapat memproses audio ini.': 'Auphonic couldn\'t process this audio.',

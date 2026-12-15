@@ -2,7 +2,7 @@
 // Dokumen API: https://auphonic.com/help/api/
 import { t as tr } from './bahasa.js';
 import { $, RalatPengguna, keadaan, tunjukRalat, namaAsas, bersihNama, muatTurun, nombor } from './util.js';
-import { pasangKongsi } from './kongsi.js';
+import { bolehKongsi, pasangKongsi } from './kongsi.js';
 
 const API = 'https://auphonic.com/api/', KUNCI = 'setempat-auphonic-key', TUNGGU = 'setempat-auphonic-kerja', TETAPAN = 'setempat-auphonic-tetapan';
 const seksyen = $('noise');
@@ -33,6 +33,7 @@ function hantarFail(uuid, f, isyarat, maju) {
     isyarat.addEventListener('abort', () => x.abort(), { once: true }); x.send(isi);
   });
 }
+const iaAuphonic = (u) => /^https:\/\/(?:[\w-]+\.)*auphonic\.com\//.test(u || '');
 const rehat = (ms, isyarat) => new Promise((ok, gagal) => { const t = setTimeout(ok, ms); isyarat.addEventListener('abort', () => { clearTimeout(t); gagal(isyarat.reason); }, { once: true }); });
 
 /* ---------- Akaun ---------- */
@@ -72,7 +73,7 @@ async function bukaAudio(f) {
     keadaan(seksyen, 'kemas'); scrollTo(0, 0);
   } catch (e) { URL.revokeObjectURL(url); tunjukRalat(seksyen, e); }
 }
-function lepas() { henti?.abort(); henti = null; mainan.berhenti(); for (const x of [fail, hasil]) if (x) URL.revokeObjectURL(x.url); fail = hasil = null; }
+function lepas() { henti?.abort(); henti = null; mainan.berhenti(); for (const x of [fail, hasil]) if (x?.f) URL.revokeObjectURL(x.url); fail = hasil = null; }
 $('a-fail').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) bukaAudio(f); };
 for (const b of seksyen.querySelectorAll('[data-semula]')) b.onclick = () => $('a-fail').click();
 
@@ -108,17 +109,17 @@ async function tungguHasil(uuid, nama, isyarat) {
   }
   const o = d.output_files?.find((x) => x.download_url); if (!o) throw new RalatPengguna(tr('Auphonic tak dapat memproses audio ini.'), '');
   status(tr('Memuat turun hasil'), '', null);
-  let blob;
-  try {
-    const r = await fetch(o.download_url, { headers: { Authorization: `Bearer ${kunci}` }, signal: isyarat }); if (!r.ok) throw new Error(r.status); blob = await r.blob();
-  } catch (e) { // pelayar menyekat muat turun terus: hasil masih boleh diambil di laman Auphonic
-    isyarat.throwIfAborted(); console.warn(e); tulis(TUNGGU, '');
-    $('a-laman').href = /^https:\/\/([\w-]+\.)*auphonic\.com\//.test(d.status_page || '') ? d.status_page : 'https://auphonic.com/engine/'; keadaan(seksyen, 'luar'); return;
-  }
+  const laman = iaAuphonic(d.status_page) ? d.status_page : 'https://auphonic.com/engine/'; $('a-laman').href = laman;
+  if (!iaAuphonic(o.download_url)) { tulis(TUNGGU, ''); keadaan(seksyen, 'luar'); return; } // key hanya dihantar kepada Auphonic
+  // Cara kedua dan ketiga meletakkan key dalam alamat, seperti dalam dokumen Auphonic, sebab sesetengah pelayar menyekat muat turun yang menggunakan header.
+  const alamat = new URL(o.download_url); alamat.searchParams.set('bearer_token', kunci);
+  const ambil = async (url, headers) => { const r = await fetch(url, { headers, signal: isyarat, credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status); return r.blob(); };
+  let blob = null;
+  for (const cuba of [() => ambil(o.download_url, { Authorization: `Bearer ${kunci}` }), () => ambil(alamat.href)]) { try { blob = await cuba(); break; } catch (e) { isyarat.throwIfAborted(); console.warn('Muat turun', e); } }
   tulis(TUNGGU, ''); const jenis = /\.wav$/i.test(o.filename || '') || o.format === 'wav' ? 'wav' : 'mp3';
-  blob = new Blob([blob], { type: jenis === 'wav' ? 'audio/wav' : 'audio/mpeg' }); hasil = { f: blob, url: URL.createObjectURL(blob), nama: `${nama}-bersih.${jenis}` };
-  kongsi.semula(); $('a-banding').hidden = !fail; $('a-siap').textContent = hasil.nama; keadaan(seksyen, 'hasil'); scrollTo(0, 0);
-  mainan.buka(fail?.url, hasil.url); muatAkaun();
+  if (blob) { blob = new Blob([blob], { type: jenis === 'wav' ? 'audio/wav' : 'audio/mpeg' }); hasil = { f: blob, url: URL.createObjectURL(blob), nama: `${nama}-bersih.${jenis}` }; } else hasil = { f: null, url: alamat.href, nama: `${nama}-bersih.${jenis}` }; // dimainkan dan dimuat turun terus dari Auphonic
+  kongsi.semula(); if (!blob) $('a-kongsi').hidden = true; else $('a-kongsi').hidden = !bolehKongsi; $('a-terus').hidden = !!blob; $('a-banding').hidden = !fail; $('a-siap').textContent = hasil.nama; keadaan(seksyen, 'hasil'); scrollTo(0, 0);
+  mainan.buka(fail?.url, hasil.url, !blob); muatAkaun();
 }
 $('a-batal').onclick = () => { henti?.abort(); henti = null; keadaan(seksyen, fail ? 'kemas' : 'mula'); segarSambung(); };
 const kerjaLama = () => { const k = objek(TUNGGU); return k.uuid && Date.now() - k.masa < 7 * 864e5 ? k : null; };
@@ -151,17 +152,21 @@ const mainan = (() => {
     } catch (e) { console.warn('Gelombang', e); }
   }
   for (const a of [asal, bersih]) { a.preload = 'auto'; for (const p of ['play', 'pause', 'ended', 'timeupdate', 'loadedmetadata']) a.addEventListener(p, () => { if (a === kini) segar(); }); }
+  bersih.addEventListener('error', () => { if (hasil && !hasil.f && bersih.src === hasil.url && seksyen.dataset.keadaan === 'hasil') keadaan(seksyen, 'luar'); }); // jalan terakhir: ambil di laman Auphonic
   btn.onclick = () => { if (kini.paused) kini.play().catch((e) => console.warn(e)); else kini.pause(); };
   geser.oninput = () => { kini.currentTime = Number(geser.value); segar(); };
   for (const r of seksyen.querySelectorAll('input[name=adengar]')) r.onchange = () => { const lama = kini, jalan = !lama.paused; kini = r.value === 'asal' ? asal : bersih; lama.pause(); kini.currentTime = Math.min(lama.currentTime, Number.isFinite(kini.duration) ? kini.duration : lama.currentTime); if (jalan) kini.play().catch(() => {}); segar(); };
   new ResizeObserver(segar).observe(kanvas);
   return {
-    buka(a, b) { const n = ++nombor2; puncak = new Map(); kini = bersih; seksyen.querySelector('input[name=adengar][value=hasil]').checked = true; if (a) { asal.src = a; kira(asal, a, n); } bersih.src = b; kira(bersih, b, n); segar(); },
+    buka(a, b, luar) { const n = ++nombor2; puncak = new Map(); kini = bersih; seksyen.querySelector('input[name=adengar][value=hasil]').checked = true; if (a) { asal.src = a; kira(asal, a, n); } bersih.src = b; if (!luar) kira(bersih, b, n); segar(); },
     berhenti() { nombor2++; asal.pause(); bersih.pause(); },
   };
 })();
 const kongsi = pasangKongsi($('a-kongsi'), async () => [{ blob: hasil.f, nama: hasil.nama }]);
-$('a-turun').onclick = () => muatTurun(hasil.f, hasil.nama);
+$('a-turun').onclick = () => {
+  if (hasil.f) { muatTurun(hasil.f, hasil.nama); return; }
+  const a = Object.assign(document.createElement('a'), { href: hasil.url, download: hasil.nama, target: '_blank', rel: 'noopener noreferrer' }); document.body.append(a); a.click(); a.remove();
+};
 
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. */
 export function modNoise(buka) { if (!buka) { mainan.berhenti(); return; } segarMula(); segarSambung(); if (kunci && !akaun) muatAkaun(); }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Polisi ini menghalang app daripada menghantar data ke pelayan lain. Satu pengecualian: Auphonic, untuk alat Buang Noise. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' blob: https://auphonic.com https://*.auphonic.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' blob: https://auphonic.com https://*.auphonic.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob: https://auphonic.com https://*.auphonic.com; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
 <title>Setempat: alat fail dalam pelayar</title>
 <meta name="description" content="Buang latar gambar dan video, tukar video kepada gambar, simpan teks sebagai .txt dan jana tag YouTube. Fail diproses dalam pelayar; hanya audio untuk Buang Noise dihantar ke Auphonic.">
 <meta name="color-scheme" content="light dark">
@@ -229,7 +229,7 @@
     <div class="bila-kerja timbun"><p class="besar" id="a-status" role="status"></p><progress id="a-maju" max="1" value="0" aria-label="Kemajuan"></progress><p class="malap" id="a-nota"></p><button type="button" class="btn dua" id="a-batal">Batalkan</button></div>
     <div class="bila-hasil timbun">
       <div id="a-banding"><p class="tebal">Dengar</p><div class="pilih"><label><input type="radio" name="adengar" value="asal"><span>Asal</span></label><label><input type="radio" name="adengar" value="hasil" checked><span>Hasil</span></label></div></div>
-      <p class="malap" id="a-siap"></p><p class="malap" data-jingle hidden>Akaun percuma: Auphonic menambah jingle pada hasil.</p>
+      <p class="malap" id="a-siap"></p><p class="malap" id="a-terus" hidden>Muat turun terus dari pelayan Auphonic. Kalau audio terbuka dalam tab baharu, tekan menu tiga titik dan pilih muat turun.</p><p class="malap" data-jingle hidden>Akaun percuma: Auphonic menambah jingle pada hasil.</p>
       <button type="button" class="pautan kiri" data-semula>Pilih audio lain</button>
       <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="a-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="a-turun">Muat turun</button></div>
     </div>
