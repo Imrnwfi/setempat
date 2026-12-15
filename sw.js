@@ -1,9 +1,9 @@
 // Fail app sentiasa disemak terus dengan pelayan bila ada internet (simpanan HTTP tidak dipercayai).
 // Salinan simpanan hanya digunakan bila tiada internet atau pelayan terlalu lambat.
-const APP = 'setempat-v5', ENJIN = 'setempat-enjin-1.23.0', SABAR = 8000;
+const APP = 'setempat-v6', ENJIN = 'setempat-enjin-1.23.0', SABAR = 8000;
 const FAIL = ['./', 'gaya.css', 'versi.json', 'manifest.webmanifest', 'font/schibsted.woff', 'ikon/ikon.svg', 'ikon/ikon-192.png', 'ikon/contoh.svg',
   'ikon/petak-video.svg', 'ikon/petak-gambar.svg', 'ikon/petak-teks.svg', 'ikon/petak-tag.svg',
-  'js/app.js', 'js/util.js', 'js/model.js', 'js/enjin.js', 'js/pekerja.js', 'js/kunci.js', 'js/latar.js', 'js/video.js', 'js/teks.js', 'js/tag.js', 'js/kongsi.js', 'js/kemaskini.js', 'js/zip.js'];
+  'js/app.js', 'js/util.js', 'js/model.js', 'js/enjin.js', 'js/pekerja.js', 'js/kunci.js', 'js/latar.js', 'js/video.js', 'js/teks.js', 'js/tag.js', 'js/kongsi.js', 'js/terima.js', 'js/kemaskini.js', 'js/zip.js'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(APP)
   .then((c) => c.addAll(FAIL.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
@@ -26,7 +26,21 @@ async function terbaru(e, kunci) {
   }
 }
 
+// Android menghantar fail yang dikongsi sebagai POST. Ia berhenti di sini dan tak pernah sampai ke pelayan.
+async function terima(req) {
+  const laman = self.registration.scope;
+  try {
+    const f = (await req.formData()).getAll('fail').find((x) => x instanceof File && x.size);
+    if (f) {
+      const c = await caches.open('terima-setempat');
+      await c.put('fail', new Response(f, { headers: { 'content-type': f.type || 'application/octet-stream', 'x-nama': encodeURIComponent(f.name) } }));
+    }
+    return Response.redirect(laman + '#terima', 303);
+  } catch { return Response.redirect(laman, 303); }
+}
+
 self.addEventListener('fetch', (e) => {
+  if (e.request.method === 'POST' && e.request.url === new URL('terima', self.registration.scope).href) { e.respondWith(terima(e.request)); return; }
   if (e.request.method !== 'GET') return;
   const u = new URL(e.request.url);
   // Enjin dan model tak berubah: simpan sekali, guna semula tanpa internet.

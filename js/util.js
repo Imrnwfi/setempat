@@ -124,4 +124,11 @@ export async function kekalHidup() {
   try { const k = await navigator.wakeLock.request('screen'); return () => k.release().catch(() => {}); } catch { return () => {}; }
 }
 
+/** Baki masa yang mudah dibaca, dibundarkan supaya teks tak berkelip setiap bingkai. */
+export function bakiMasa(saat) {
+  if (saat < 4) return 'Hampir siap';
+  if (saat < 55) return `Kira-kira ${Math.ceil(saat / 5) * 5} saat lagi`;
+  return `Kira-kira ${Math.max(1, Math.round(saat / 60))} minit lagi`;
+}
+
 export const nafas = () => new Promise((r) => setTimeout(r));

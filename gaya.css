@@ -15,11 +15,11 @@ h1{font-size:24px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
 body:not([data-alat=utama]) .balik{display:flex}
 body:not([data-alat=utama]) .logo{display:none}
 [data-alat=latar] .atas{background:var(--biru);color:#fff}
-[data-alat=latar-video] .atas{background:var(--gelap);color:#fff}
+[data-alat=terima] .atas,[data-alat=latar-video] .atas{background:var(--gelap);color:#fff}
 [data-alat=video] .atas{background:var(--kuning);color:#000}
 [data-alat=teks] .atas{background:var(--muda);color:#000}
 [data-alat=tag] .atas{background:var(--merah);color:#fff}
-[data-alat=latar] .balik,[data-alat=latar-video] .balik,[data-alat=tag] .balik{outline-color:#fff}
+[data-alat=latar] .balik,[data-alat=latar-video] .balik,[data-alat=terima] .balik,[data-alat=tag] .balik{outline-color:#fff}
 .malap{color:var(--malap)}
 main{flex:1;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
 #kemaskini{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 14px;background:#000;color:#fff}
@@ -41,6 +41,14 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:env(safe-area-inse
 .petak-petak .petak-video{background:var(--gelap);color:#fff}
 .petak-gambar{background:var(--kuning)}.petak-teks{background:var(--muda)}
 .petak-petak .petak-tag{background:var(--merah);color:#fff}
+
+#r-pilih{padding:20px 16px}
+#r-nama{padding:6px 0 16px;overflow-wrap:anywhere}
+.terima-petak{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-width:720px}
+.terima-petak button{display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:200px;padding:14px;border:0;color:#000;font:inherit;text-align:left;cursor:pointer}
+.terima-petak .petak-video{background:var(--gelap);color:#fff}
+.terima-petak b{font-size:21px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.terima-petak img{display:block;width:100%;height:auto}
 
 .tag-borang{display:flex;flex-direction:column;gap:14px;padding:16px;background:var(--merah-lembut)}
 .btn.merah{background:var(--merah);border-color:var(--merah)}.btn.merah:hover{background:#A92A20;border-color:#A92A20}

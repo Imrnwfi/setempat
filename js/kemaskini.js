@@ -11,7 +11,7 @@ const ambil = async () => {
 
 /** Selamat dimuat semula hanya jika pengguna tiada kerja yang akan hilang. */
 function lapang() {
-  return [...document.querySelectorAll('[data-keadaan]')].every((s) => s.dataset.keadaan === 'mula') && !$('t-isi').value && !$('g-tajuk').value;
+  return location.hash !== '#terima' && [...document.querySelectorAll('[data-keadaan]')].every((s) => s.dataset.keadaan === 'mula') && !$('t-isi').value && !$('g-tajuk').value;
 }
 
 async function periksa() {

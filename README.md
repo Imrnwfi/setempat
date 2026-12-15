@@ -11,6 +11,8 @@ Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana 
 - **Teks ke .txt.** Tampal teks, beri nama dan simpan.
 - **Tag YouTube.** Jana tag tutorial dan kewangan daripada tajuk video, kemudian salin satu tag atau semuanya. Tag boleh dibuang atau ditambah, dan tag saluran disimpan untuk setiap video. Tag dibina dalam pelayar dengan pola biasa, bukan data trending.
 
+Di Android, pasang app ini (**Install app**), kemudian kongsi gambar atau video dari galeri terus kepada Setempat.
+
 ## Had yang perlu tahu
 
 - Kali pertama buang latar, pelayar memuat turun enjin dan model. Selepas itu alat ini boleh digunakan tanpa internet.

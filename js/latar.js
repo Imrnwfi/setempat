@@ -1,4 +1,4 @@
-import { $, RalatPengguna, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, nafas, namaAsas, nombor, tunjukRalat } from './util.js';
+import { $, RalatPengguna, bakiMasa, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, nafas, namaAsas, nombor, tunjukRalat } from './util.js';
 import { topeng } from './model.js';
 import { pasangKongsi } from './kongsi.js';
 import { bersihPantulan, kesanWarna, kunciVideo, topengWarna } from './kunci.js';
@@ -40,7 +40,8 @@ function sediaPentas(w, h) {
 }
 function geser(v) { $('l-geser').value = v; banding.style.setProperty('--geser', v + '%'); }
 function status(teks, nilai, nota = '') {
-  $('l-status').textContent = teks; $('l-nota').textContent = nota;
+  if ($('l-status').textContent !== teks) $('l-status').textContent = teks;
+  $('l-nota').textContent = nota;
   if (nilai == null) $('l-maju').removeAttribute('value'); else $('l-maju').value = nilai;
 }
 const maklum = (m) => {
@@ -111,6 +112,7 @@ async function bukaVid(fail, isyarat) {
 
   async function cariObjek(isy) {
     const bil = Math.max(1, Math.ceil(tempoh * TOPENG_SESAAT)), s = [];
+    let mula = 0, purata = 0;
     v.pause();
     for (let i = 0; i < bil; i++) {
       await keMasa(v, Math.min((i + 0.5) / TOPENG_SESAAT, Math.max(0, tempoh - 0.02)), isy);
@@ -118,7 +120,11 @@ async function bukaVid(fail, isyarat) {
       isy.throwIfAborted(); s.push(t);
       asal.getContext('2d').drawImage(v, 0, 0, asal.width, asal.height);
       gubah(potong, v, t, '');
-      status(`${i + 1} daripada ${bil} bingkai siap`, (i + 1) / bil, 'Biarkan halaman ini terbuka. Video ambil masa lebih lama daripada gambar.');
+      // Bingkai pertama termasuk masa muat turun alat, jadi ia tak dikira.
+      const kini = performance.now();
+      if (i) purata = purata ? purata * 0.9 + (kini - mula) * 0.1 : kini - mula;
+      mula = kini;
+      status(i < 4 && bil > 4 ? 'Mengira masa yang diperlukan' : bakiMasa((bil - i - 1) * purata / 1000), (i + 1) / bil, `${i + 1} daripada ${bil} bingkai siap. Biarkan halaman ini terbuka.`);
       await nafas();
     }
     senarai = s;
@@ -157,7 +163,7 @@ async function bukaVid(fail, isyarat) {
         isy.addEventListener('abort', () => gagal(isy.reason), { once: true });
         r.onerror = (e) => gagal(e.error || new Error('rakam')); r.onstop = ok;
         v.onended = () => setTimeout(() => r.state !== 'inactive' && r.stop(), 80);
-        v.ontimeupdate = () => status('Menyimpan video', v.currentTime / tempoh, 'Biarkan halaman ini terbuka sehingga siap.');
+        v.ontimeupdate = () => status(`Menyimpan video. ${bakiMasa(tempoh - v.currentTime)}`, v.currentTime / tempoh, 'Biarkan halaman ini terbuka sehingga siap.');
         r.start(500);
         v.play().catch(gagal);
       });

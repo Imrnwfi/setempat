@@ -2,6 +2,7 @@ import { $ } from './util.js';
 import { bukaLatar, modLatar } from './latar.js';
 import { bukaKeGambar } from './video.js';
 import { jagaVersi } from './kemaskini.js';
+import { ambilTerima, iaVideo } from './terima.js';
 import './teks.js';
 import './tag.js';
 
@@ -11,6 +12,7 @@ const ALAT = {
   'latar-video': { tajuk: 'Buang latar video', seksyen: 'latar', warna: '#0B1F5E' },
   video: { tajuk: 'Video ke gambar', seksyen: 'video', warna: '#F2BE3A' },
   teks: { tajuk: 'Teks ke .txt', seksyen: 'teks', warna: '#A9C4FF' },
+  terima: { tajuk: 'Video dari galeri', seksyen: 'terima', warna: '#0B1F5E' },
   tag: { tajuk: 'Tag YouTube', seksyen: 'tag', warna: '#C9352A' },
 };
 
@@ -28,8 +30,21 @@ function laluan() {
   if (id !== laluan.akhir) scrollTo(0, 0);
   laluan.akhir = id;
 }
-addEventListener('hashchange', laluan);
-laluan();
+// Fail dikongsi dari galeri: gambar terus dibuka, video perlu pilih alat dahulu.
+async function bukaTerima() {
+  const pergi = (alat) => { history.replaceState(null, '', '#' + alat); laluan(); };
+  const f = await ambilTerima();
+  if (location.hash !== '#terima') return;
+  if (!f) { pergi('utama'); return; }
+  if (!iaVideo(f)) { pergi('latar'); bukaLatar(f); return; }
+  $('r-nama').textContent = f.name;
+  $('r-pilih').hidden = false;
+  $('r-latar').onclick = () => { pergi('latar-video'); bukaLatar(f); };
+  $('r-gambar').onclick = () => { pergi('video'); bukaKeGambar(f); };
+}
+function tukar() { laluan(); if (location.hash === '#terima') bukaTerima(); }
+addEventListener('hashchange', tukar);
+tukar();
 
 // Seret dan lepas fail di komputer
 for (const [id, buka] of [['latar', bukaLatar], ['video', bukaKeGambar]]) {
