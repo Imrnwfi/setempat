@@ -63,8 +63,7 @@
       <p class="malap">Sapu pada gambar. Bahagian yang sudah dibuang nampak pudar.</p>
       <div class="pilih"><label><input type="radio" name="berus" value="padam" checked><span>Padam</span></label><label><input type="radio" name="berus" value="pulih"><span>Pulihkan</span></label></div>
       <label class="luncur">Saiz berus<input id="l-saiz" type="range" min="1" max="20" value="6"></label>
-      <button type="button" class="btn" id="l-siap">Siap</button>
-      <button type="button" class="btn dua" id="l-undur" disabled>Undur</button>
+      <div class="bawah sebaris"><button type="button" class="btn dua" id="l-undur" disabled>Undur</button><button type="button" class="btn" id="l-siap">Siap</button></div>
     </div>
     <div class="bila-hasil timbun">
       <p class="malap" id="l-info"></p>
@@ -78,9 +77,8 @@
         <label><input type="color" id="l-warnalain" value="#f2be3a">Pilih warna</label>
       </div></fieldset>
       <p class="malap" id="l-amaran" hidden></p>
-      <button type="button" class="btn" id="l-turun">Muat turun</button>
-      <button type="button" class="btn dua" id="l-kemas">Kemaskan dengan jari</button>
-      <button type="button" class="btn dua" data-semula>Pilih fail lain</button>
+      <div class="sebaris"><button type="button" class="btn dua" id="l-kemas">Kemas dengan jari</button><button type="button" class="btn dua" data-semula>Pilih fail lain</button></div>
+      <div class="bawah"><button type="button" class="btn" id="l-turun">Muat turun</button></div>
     </div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih fail lain</button></div>
   </div>
@@ -107,8 +105,8 @@
         <label><input type="radio" name="jarak" value="0.5"><span>0,5 saat</span></label><label><input type="radio" name="jarak" value="1" checked><span>1 saat</span></label><label><input type="radio" name="jarak" value="2"><span>2 saat</span></label></div></fieldset>
       <fieldset><legend>Simpan sebagai</legend><div class="pilih">
         <label><input type="radio" name="format" value="jpeg" checked><span>JPG</span></label><label><input type="radio" name="format" value="png"><span>PNG</span></label><label id="v-webp"><input type="radio" name="format" value="webp"><span>WebP</span></label></div></fieldset>
-      <button type="button" class="btn" id="v-turun">Muat turun</button>
       <button type="button" class="btn dua" data-semula>Pilih video lain</button>
+      <div class="bawah"><button type="button" class="btn" id="v-turun">Muat turun</button></div>
     </div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih video lain</button></div>
   </div>
@@ -128,8 +126,7 @@
 <!-- Tag YouTube -->
 <section id="tag" class="alat" hidden>
   <form id="g-borang" class="tag-borang">
-    <label class="medan">Tajuk video<span><input id="g-tajuk" type="text" placeholder="Contoh: Cara buat nasi lemak" autocomplete="off" enterkeyhint="go" maxlength="150"></span></label>
-    <fieldset><legend>Jenis video</legend><div class="pilih gulung" id="g-jenis"></div></fieldset>
+    <label class="medan">Tajuk video<span><input id="g-tajuk" type="text" placeholder="Contoh: Cara simpan duit gaji" autocomplete="off" enterkeyhint="go" maxlength="150"></span></label>
     <button type="submit" class="btn merah">Jana tag</button>
   </form>
   <div class="tag-hasil">
