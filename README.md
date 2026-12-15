@@ -9,6 +9,7 @@ Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana 
 - **Buang latar** daripada gambar, atau video hingga 20 saat. Latar boleh jadi lutsinar atau satu warna.
 - **Video ke gambar.** Ambil gambar setiap 0,5, 1 atau 2 saat daripada video hingga 20 saat, dalam JPG, PNG atau WebP.
 - **Teks ke .txt.** Tampal teks, beri nama dan simpan.
+- **Thumbnail YouTube.** Latar kabur, teks Luckiest Guy dengan outline, shadow dan glow, dan gambar app mengikut templat kedudukan. Templat asal ada dalam `js/templat.js`.
 - **Description YouTube.** Susun tajuk, aplikasi, video berkaitan, link Shopee, link penutup dan hashtag menjadi description sedia tampal.
 - **Tag YouTube.** Jana tag tutorial dan kewangan daripada tajuk video, kemudian salin satu tag atau semuanya. Tag boleh dibuang atau ditambah, dan tag saluran disimpan untuk setiap video. Tag dibina dalam pelayar dengan pola biasa, bukan data trending.
 
@@ -61,3 +62,4 @@ Kod app: [MIT](LICENSE).
 | Model [U²-Netp](https://github.com/xuebinqin/U-2-Net), format ONNX daripada [rembg](https://github.com/danielgatis/rembg) | Apache 2.0 (`model/LICENSE`) |
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), dimuat dari jsDelivr | MIT |
 | Fon [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) | SIL OFL 1.1 (`font/OFL.txt`) |
+| Fon [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy) | Apache 2.0 (`font/LICENSE-LuckiestGuy.txt`) |
