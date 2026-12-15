@@ -119,6 +119,10 @@ details label{display:block;padding-top:8px;font-size:15px}
 .n-warna input::-webkit-color-swatch-wrapper{padding:11px 9px}.n-warna input::-webkit-color-swatch{border:2px solid #fff;border-radius:4px}
 .n-warna [aria-pressed=true],.n-warna .aktif{outline:3px solid var(--biru-teks);outline-offset:2px}
 .pautan.kiri{align-self:flex-start}
+.n-jenis{display:flex;gap:10px;padding-top:8px}
+.n-jenis button{flex:1 1 0;min-width:0;max-width:130px;padding:0;border:0;background:none;color:var(--dakwat);font:inherit;font-size:15px;line-height:1.25;text-align:center;cursor:pointer}
+.n-jenis canvas{display:block;width:100%;height:auto;margin-bottom:6px}
+.n-jenis [aria-pressed=true]{font-weight:700}.n-jenis [aria-pressed=true] canvas{outline:4px solid var(--biru-teks)}
 .n-templat{display:flex;gap:10px;overflow-x:auto;margin:0 -16px;padding:4px 16px}
 .n-templat button{flex:0 0 112px;padding:0;border:0;background:none;color:var(--dakwat);font:inherit;font-size:15px;line-height:1.25;text-align:left;cursor:pointer}
 .n-templat canvas{display:block;width:112px;height:63px;margin-bottom:4px}

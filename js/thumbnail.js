@@ -72,23 +72,42 @@ function lukisTeks(c, t, S) {
   tulis(null, t.garis); tulis(t.warna);
   c.save(); c.translate(t.x * S, t.y * S); c.rotate(t.r * Math.PI / 180); c.drawImage(k, -k.width / 2, -k.height / 2); c.restore();
 }
-function lukisApp(c, a, S) {
-  const [w, h] = saizItem(a).map((v) => v * S), j = Math.min(w, h) * 0.09, b = Math.min(w, h) * 0.025;
-  c.save(); c.translate(a.x * S, a.y * S); c.rotate(a.r * Math.PI / 180);
-  const laluan = (e) => { c.beginPath(); c.roundRect(-w / 2 - e, -h / 2 - e, w + 2 * e, h + 2 * e, j + e); };
-  if (a.bingkai) {
-    if (a.bayang) { c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 40 * S; c.shadowOffsetY = 14 * S; }
-    laluan(b); c.fillStyle = '#fff'; c.fill(); c.shadowColor = 'transparent';
-    laluan(0); c.clip(); c.drawImage(a.img, -w / 2, -h / 2, w, h);
-  } else { // gambar lutsinar kekal ikut bentuknya
-    if (a.bayang) { c.shadowColor = 'rgba(0,0,0,.6)'; c.shadowBlur = 40 * S; c.shadowOffsetY = 14 * S; }
-    c.imageSmoothingQuality = 'high'; c.drawImage(a.img, -w / 2, -h / 2, w, h);
-  }
+/* Telefon dilukis dengan kod supaya tajam pada 4K. Hanya tangan menggunakan foto. */
+const TANGAN = { x: -1.71, y: -1.5595, w: 2.3941, h: 3.2212 }; // relatif kepada tengah bawah telefon, unit = lebar telefon
+const fotoTangan = new Image();
+const nisbahSkrin = (img) => (img ? had(img.width / img.height, 0.42, 0.58) : 0.45);
+const lebarTelefon = (a) => a.t / (0.92 / nisbahSkrin(a.img) + 0.08);
+function lukisTelefon(c, w, h, img, butang) {
+  const kotakB = (e, j) => { c.beginPath(); c.roundRect(-w / 2 + e, -h / 2 + e, w - 2 * e, h - 2 * e, j); };
+  if (butang) { c.fillStyle = '#2A2E35'; for (const [x, y, t] of [[1, 0.24, 0.07], [1, 0.34, 0.12], [-1, 0.27, 0.1]]) { c.beginPath(); c.roundRect(x * w / 2 - w * 0.012, -h / 2 + h * y, w * 0.024, h * t, w * 0.01); c.fill(); } }
+  const g = c.createLinearGradient(-w / 2, 0, w / 2, 0);
+  for (const [p, q] of [[0, '#5B616B'], [0.02, '#E4E8EE'], [0.05, '#3A3F47'], [0.5, '#14161A'], [0.95, '#3A3F47'], [0.98, '#C9CED6'], [1, '#4A4F58']]) g.addColorStop(p, q);
+  kotakB(0, w * 0.145); c.fillStyle = g; c.fill();
+  c.shadowColor = 'transparent';
+  kotakB(w * 0.016, w * 0.13); c.fillStyle = '#050607'; c.fill();
+  const b = w * 0.04, sw = w - 2 * b, sh = h - 2 * b;
+  c.save(); kotakB(b, w * 0.11); c.clip();
+  if (img) { // penuhkan skrin; jika perlu, potong bahagian bawah dan tepi, bukan atas
+    const k = Math.max(sw / img.width, sh / img.height); c.imageSmoothingQuality = 'high';
+    c.drawImage(img, -img.width * k / 2, -sh / 2, img.width * k, img.height * k);
+  } else { c.fillStyle = '#E9EEF8'; c.fillRect(-w, -h, 2 * w, 2 * h); c.fillStyle = '#1747D1'; c.fillRect(-sw / 2, -sh / 2, sw, sh * 0.3); c.fillStyle = '#fff'; for (let i = 0; i < 4; i++) c.fillRect(-sw * 0.4, -sh * 0.12 + i * sh * 0.15, sw * 0.8, sh * 0.11); }
   c.restore();
+}
+function lukisApp(c, a, S) {
+  const [w, h] = saizItem(a).map((v) => v * S), tangan = a.jenis === 'kiri' || a.jenis === 'kanan';
+  const bayang = (k) => { if (a.bayang) { c.shadowColor = 'rgba(0,0,0,.55)'; c.shadowBlur = h * 0.06 * k; c.shadowOffsetY = h * 0.02 * k; } };
+  c.save(); c.translate(a.x * S, a.y * S); c.rotate(a.r * Math.PI / 180);
+  if (a.jenis === 'asal') { bayang(1); c.imageSmoothingQuality = 'high'; c.drawImage(a.img, -w / 2, -h / 2, w, h); c.restore(); return; }
+  if (tangan && fotoTangan.complete && fotoTangan.naturalWidth) {
+    const k = w * 0.985;
+    c.save(); bayang(1); c.imageSmoothingQuality = 'high'; if (a.jenis === 'kanan') c.scale(-1, 1);
+    c.drawImage(fotoTangan, TANGAN.x * k, h / 2 + TANGAN.y * k, TANGAN.w * k, TANGAN.h * k); c.restore();
+  }
+  bayang(tangan ? 0.3 : 1); lukisTelefon(c, w, h, a.img, !tangan); c.restore();
 }
 function gubah(c, S) { lukisLatar(c, S); s.app.forEach((a) => lukisApp(c, a, S)); s.teks.forEach((t) => lukisTeks(c, t, S)); }
 function saizItem(i) {
-  if (i.img) return [i.t * i.img.width / i.img.height, i.t];
+  if (i.jenis) return [i.jenis === 'asal' ? i.t * i.img.width / i.img.height : lebarTelefon(i), i.t];
   const b = baris(i); return [(b.lebar + 0.16) * i.saiz, (b.baris.length * 0.96 + 0.1) * i.saiz];
 }
 function lukis() {
@@ -106,6 +125,7 @@ function pergi(l) {
   if (l !== 'latar' && !s.latar) return;
   langkah = l;
   if (l === 'teks') { if (!s.teks.length) tambahTeks(); if (!s.teks.includes(pilih)) pilih = s.teks[0]; }
+  if (l === 'app' && !fotoTangan.src) fotoTangan.src = 'gambar/tangan.webp';
   if (l === 'app' && !s.app.includes(pilih)) pilih = s.app[0] || null;
   segar();
 }
@@ -182,16 +202,32 @@ try { sendiri = JSON.parse(localStorage.getItem(SIMPAN)) || []; } catch { /* sim
 const simpanSendiri = () => { try { localStorage.setItem(SIMPAN, JSON.stringify(sendiri)); } catch { /* simpanan disekat */ } };
 const dipilih = {}; // templat terakhir bagi setiap bilangan gambar
 function guna(t) { dipilih[s.app.length] = t; s.app.forEach((a, i) => { const o = t.slot[i]; Object.assign(a, { x: o.x * W, y: o.y * H, t: o.t * H, r: o.r }); }); }
+const JENIS = [['kiri', 'Tangan kiri'], ['kanan', 'Tangan kanan'], ['bingkai', 'Bingkai telefon'], ['asal', 'Tanpa bingkai']];
+let jenisAkhir = 'kiri';
+fotoTangan.onload = () => { if (langkah === 'app') segarJenis(); lukis(); };
+/** Kad jenis menunjukkan screenshot pengguna sendiri. "Tanpa bingkai" hanya untuk gambar lutsinar. */
+function segarJenis() {
+  const kini = pilih?.jenis || jenisAkhir;
+  $('n-jenis').replaceChildren(...JENIS.filter(([j]) => j !== 'asal' || (pilih?.img && pilih.lutsinar)).map(([j, nama]) => {
+    const b = document.createElement('button'), k = kanvasBaru(220, 250), c = k.getContext('2d');
+    c.fillStyle = '#C9D6F5'; c.fillRect(0, 0, 220, 250);
+    lukisApp(c, { img: pilih?.img, jenis: j, x: 110, y: 110, t: 180, r: 0 }, 1);
+    b.type = 'button'; b.append(k, nama); b.setAttribute('aria-pressed', j === kini);
+    b.onclick = () => { if (j !== 'asal') jenisAkhir = j; if (pilih) pilih.jenis = j; segarApp(); lukis(); };
+    return b;
+  }));
+}
 function segarApp() {
   const n = s.app.length;
   cip(s.app, (_, i) => `Gambar ${i + 1}`, $('n-cipapp'));
-  $('n-tambahapp').hidden = n >= MAKS_APP; $('n-tambahapp').firstChild.textContent = n ? 'Tambah' : 'Pilih gambar app'; $('n-tambahapp').classList.toggle('btn', !n);
+  $('n-tambahapp').hidden = n >= MAKS_APP; $('n-tambahapp').firstChild.textContent = n ? 'Tambah' : 'Pilih screenshot app'; $('n-tambahapp').classList.toggle('btn', !n);
   $('n-appada').hidden = !n;
   const senarai = [...TEMPLAT, ...sendiri].filter((t) => t.slot.length === Math.max(1, n));
+  segarJenis();
   $('n-templat').replaceChildren(...senarai.map((t) => {
     const b = document.createElement('button'), milik = sendiri.includes(t), k = kanvasBaru(160, 90), c = k.getContext('2d');
     c.fillStyle = '#1747D1'; c.fillRect(0, 0, 160, 90);
-    t.slot.forEach((o) => { c.save(); c.translate(o.x * 160, o.y * 90); c.rotate(o.r * Math.PI / 180); c.fillStyle = '#fff'; c.strokeStyle = '#0B1F5E'; c.lineWidth = 2.5; const h = o.t * 90, w = h * 0.48; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 5); c.fill(); c.stroke(); c.restore(); });
+    t.slot.forEach((o) => { c.save(); c.translate(o.x * 160, o.y * 90); c.rotate(o.r * Math.PI / 180); c.fillStyle = '#fff'; c.strokeStyle = '#0B1F5E'; c.lineWidth = 2.5; const h = o.t * 90, w = h * 0.5; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, 5); c.fill(); c.stroke(); c.restore(); });
     b.type = 'button'; b.append(k, t.nama); b.disabled = !n; b.setAttribute('aria-pressed', n > 0 && dipilih[n] === t);
     b.onclick = () => { guna(t); $('n-buangtemplat').hidden = !milik; $('n-buangtemplat').onclick = () => { sendiri.splice(sendiri.indexOf(t), 1); simpanSendiri(); dipilih[n] = null; segar(); }; segar(); };
     return b;
@@ -199,20 +235,19 @@ function segarApp() {
   $('n-buangtemplat').hidden = !sendiri.includes(dipilih[n]);
   if (!pilih) return;
   letak('n-saizapp', pilih.t / H * 100); letak('n-putarapp', pilih.r);
-  $('n-bingkai').checked = pilih.bingkai; $('n-bayangapp').checked = pilih.bayang;
+  $('n-bayangapp').checked = pilih.bayang;
 }
 $('n-app').onchange = async (e) => {
   const fail = [...e.target.files].slice(0, MAKS_APP - s.app.length); e.target.value = '';
   for (const f of fail) {
     const img = await buka(f); if (!img) continue;
-    salah(''); pilih = { img, x: W / 2, y: H / 2, t: H * 0.8, r: 0, bingkai: !/png|webp/.test(f.type) || !lutsinar(img), bayang: true }; s.app.push(pilih);
+    salah(''); pilih = { img, x: W / 2, y: H / 2, t: H * 0.8, r: 0, jenis: /png|webp/.test(f.type) && lutsinar(img) ? 'asal' : jenisAkhir, bayang: true }; pilih.lutsinar = pilih.jenis === 'asal'; s.app.push(pilih);
   }
   if (!s.app.length) return;
   guna(dipilih[s.app.length] || [...TEMPLAT, ...sendiri].find((t) => t.slot.length === s.app.length)); segar();
 };
 function lutsinar(i) { const k = kanvasBaru(24, 24), c = k.getContext('2d'); c.drawImage(i, 0, 0, 24, 24); const d = c.getImageData(0, 0, 24, 24).data; let n = 0; for (let j = 3; j < d.length; j += 4) n += d[j] < 40; return n > 40; }
 gelongsor('n-saizapp', (v) => { pilih.t = v / 100 * H; }); gelongsor('n-putarapp', (v) => { pilih.r = v; });
-$('n-bingkai').onchange = (e) => { pilih.bingkai = e.target.checked; lukis(); };
 $('n-bayangapp').onchange = (e) => { pilih.bayang = e.target.checked; lukis(); };
 $('n-buangapp').onclick = () => { s.app.splice(s.app.indexOf(pilih), 1); pilih = s.app[0] || null; segar(); };
 $('n-simpantemplat').onclick = () => {
@@ -224,6 +259,7 @@ $('n-simpantemplat').onclick = () => {
 /* ---------- 4. Simpan ---------- */
 async function eksport() {
   await document.fonts.load(`100px ${FON}`);
+  if (s.app.some((a) => a.jenis === 'kiri' || a.jenis === 'kanan')) await fotoTangan.decode();
   const S = Number(seksyen.querySelector('input[name=nsaiz]:checked').value), k = kanvasBaru(W * S, H * S);
   gubah(k.getContext('2d', { alpha: false }), S);
   let blob;

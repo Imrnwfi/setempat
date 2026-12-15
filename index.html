@@ -203,12 +203,12 @@
       <button type="button" class="pautan kiri" id="n-buangteks">Buang teks ini</button>
     </div>
     <div data-p="app" class="n-susun" hidden>
-      <div class="n-cip"><div id="n-cipapp"></div><label class="n-tambah" id="n-tambahapp">Pilih gambar app<input id="n-app" type="file" accept="image/*" multiple></label></div>
-      <div class="baris"><span class="tebal">Templat kedudukan</span><button type="button" class="pautan kanan" id="n-buangtemplat" hidden>Buang templat</button></div>
-      <div id="n-templat" class="n-templat"></div>
+      <div class="n-cip"><div id="n-cipapp"></div><label class="n-tambah" id="n-tambahapp">Pilih screenshot app<input id="n-app" type="file" accept="image/*" multiple></label></div>
+      <div><p class="tebal">Jenis gambar</p><div id="n-jenis" class="n-jenis" role="group" aria-label="Jenis gambar"></div></div>
       <div id="n-appada" class="n-susun" hidden><label class="luncur"><span><span>Saiz</span><output>80</output></span><input id="n-saizapp" type="range" min="15" max="180" value="80"></label><label class="luncur"><span><span>Putar</span><output>0</output></span><input id="n-putarapp" type="range" min="-90" max="90" value="0"></label>
-        <div class="n-tanda"><label><input type="checkbox" id="n-bingkai">Bingkai putih</label><label><input type="checkbox" id="n-bayangapp">Bayang</label></div>
-        <div class="sebaris"><button type="button" class="btn dua" id="n-simpantemplat">Simpan jadi templat</button><button type="button" class="btn dua" id="n-buangapp">Buang gambar</button></div></div>
+        <div class="n-tanda"><label><input type="checkbox" id="n-bayangapp">Bayang</label></div>
+        <details><summary>Kedudukan siap</summary><div id="n-templat" class="n-templat"></div><div class="baris"><button type="button" class="pautan" id="n-simpantemplat">Simpan kedudukan ini</button><button type="button" class="pautan kanan" id="n-buangtemplat" hidden>Buang</button></div></details>
+        <button type="button" class="pautan kiri" id="n-buangapp">Buang gambar ini</button></div>
     </div>
     <div data-p="simpan" class="n-susun" hidden>
       <div class="n-kecil"><div><canvas data-kecil width="504" height="283"></canvas></div><p>Semak pada saiz kecil. Kalau teks susah dibaca di sini, besarkan atau pendekkan.</p></div>
