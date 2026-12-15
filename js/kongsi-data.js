@@ -1,0 +1,120 @@
+// Data alat selain Invoice yang diselaraskan antara peranti: tetapan (localStorage), templat dan ikon sendiri (IndexedDB).
+// API key, bahasa dan draf sengaja tidak termasuk.
+import { $ } from './util.js';
+import { lapang } from './kemaskini.js';
+import { buangRekod, letakRekod, semua } from './simpanan.js';
+import { dari64, ke64, naikAset, turunAset } from './selaras.js';
+
+const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan'].map((k) => `setempat-${k}`);
+const REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon'];
+const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
+let perluMuat = false, tertangguh = false;
+let aset = { senarai: {}, padam: {} }; // senarai: uid -> { jenis, masa, f, k }. f ialah fail dalam repo, k kuncinya. padam: uid -> masa
+
+const iaUtama = () => ['', '#', '#utama'].includes(location.hash);
+const bolehGuna = () => iaUtama() && lapang();
+export async function muatAset() { const a = (await semua('selaras')).find((x) => x.id === 'aset'); if (a) aset = { senarai: a.senarai, padam: a.padam }; }
+const simpanAset = () => letakRekod('selaras', { id: 'aset', ...aset });
+
+/* ---------- Tetapan ---------- */
+/** Catat masa setiap tetapan berubah dengan membandingkannya dengan nilai terakhir dilihat. Memulangkan { rekod, ubah }. */
+export function catat() {
+  let r; try { r = JSON.parse(baca(REKOD)) || {}; } catch { r = {}; }
+  let ubah = false;
+  for (const k of TETAPAN) { const v = baca(k); if ((r[k]?.v ?? null) !== v) { r[k] = { v, m: r[k] ? Math.max(Date.now(), r[k].m + 1) : 1 }; ubah = true; } }
+  if (ubah) tulisRekod(r);
+  return { r, ubah };
+}
+const tulisRekod = (r) => { try { localStorage.setItem(REKOD, JSON.stringify(r)); } catch { /* simpanan disekat */ } };
+/** Kali pertama dua peranti bertemu, gabungkan tetapan kedua-duanya supaya tiada yang hilang. */
+function satukan(sini, sana) {
+  try {
+    const a = JSON.parse(sini), b = JSON.parse(sana);
+    if (Array.isArray(a) && Array.isArray(b)) { const ada = new Set(b.map((x) => JSON.stringify(x))); return JSON.stringify([...b, ...a.filter((x) => !ada.has(JSON.stringify(x)))]); }
+    if (a && b && typeof a === 'object' && typeof b === 'object') return JSON.stringify({ ...a, ...Object.fromEntries(Object.entries(b).filter(([, v]) => v !== '' && v !== null)) });
+  } catch { /* teks biasa */ }
+  return sana || sini;
+}
+
+/** Gabung bahagian ini dalam fail utama. Tiada sambungan internet di sini. */
+export async function gabungLain(jauh) {
+  const { r } = catat(), lain = {}, boleh = bolehGuna(); tertangguh = false;
+  for (const k of TETAPAN) {
+    const a = r[k], b = jauh?.lain?.[k], sah = b && (b.v === null || typeof b.v === 'string') && Number(b.m) > 0; lain[k] = a;
+    if (!sah || (a && a.m > b.m) || (a && a.m === b.m && a.v === b.v)) continue;
+    const baharu = a && a.m === b.m ? { v: satukan(a.v, b.v), m: b.m + 1 } : { v: b.v, m: b.m };
+    // Alat yang terbuka memegang nilai lama, jadi tetapan hanya ditukar di skrin utama. Sementara itu nilai jauh dikekalkan.
+    if (a?.v === baharu.v) { r[k] = lain[k] = baharu; continue; }
+    if (!boleh) { tertangguh = true; lain[k] = { v: b.v, m: b.m }; continue; }
+    if (baharu.v === null) localStorage.removeItem(k); else localStorage.setItem(k, baharu.v);
+    r[k] = lain[k] = baharu; perluMuat = true;
+  }
+  for (const k of Object.keys(lain)) if (!lain[k]) delete lain[k];
+  tulisRekod(r);
+  for (const [u, m] of Object.entries(jauh?.padamAset || {})) aset.padam[u] = Math.max(Number(m) || 0, aset.padam[u] || 0);
+  for (const [u, x] of Object.entries(jauh?.aset || {})) if (KEDAI.includes(x?.jenis) && x.masa > (aset.senarai[u]?.masa || 0)) aset.senarai[u] = x;
+  for (const u of Object.keys(aset.senarai)) if (aset.padam[u] >= aset.senarai[u].masa) delete aset.senarai[u];
+  for (const kedai of KEDAI) for (const x of await semua(kedai)) if (x.uid && aset.padam[x.uid] >= x.masa) { await buangRekod(kedai, x.id); perluMuat = true; }
+  await simpanAset();
+  return { lain, aset: aset.senarai, padamAset: aset.padam };
+}
+export const tandaLain = (d) => [d.lain, d.aset].map((o) => Object.entries(o || {}).map(([k, x]) => `${k}@${x.m ?? x.masa}`).sort()).concat([Object.entries(d.padamAset || {}).sort()]);
+
+/* ---------- Templat dan ikon: satu fail berkunci bagi setiap rekod ---------- */
+const alir = async (b, a) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(a)).arrayBuffer());
+async function keTeks(n) {
+  if (n instanceof Blob) return { $fail: ke64(new Uint8Array(await n.arrayBuffer())), jenis: n.type };
+  if (Array.isArray(n)) return Promise.all(n.map(keTeks));
+  if (n && typeof n === 'object') return Object.fromEntries(await Promise.all(Object.entries(n).map(async ([k, v]) => [k, await keTeks(v)])));
+  return n;
+}
+function dariTeks(n) {
+  if (Array.isArray(n)) return n.map(dariTeks);
+  if (n && typeof n === 'object') return '$fail' in n ? new Blob([dari64(n.$fail)], { type: /^image\/(webp|png|jpeg)$/.test(n.jenis) ? n.jenis : 'image/webp' }) : Object.fromEntries(Object.entries(n).map(([k, v]) => [k, dariTeks(v)]));
+  return n;
+}
+const kunciAset = (k, guna) => crypto.subtle.importKey('raw', dari64(k), 'AES-GCM', false, [guna]);
+async function hantarRekod(kedai, x) {
+  const { id, url, ...isi } = x, k = ke64(crypto.getRandomValues(new Uint8Array(32))), iv = crypto.getRandomValues(new Uint8Array(12));
+  const mampat = await alir(new TextEncoder().encode(JSON.stringify(await keTeks(isi))), new CompressionStream('gzip')), sulit = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await kunciAset(k, 'encrypt'), mampat));
+  const bait = new Uint8Array(12 + sulit.length); bait.set(iv); bait.set(sulit, 12);
+  aset.senarai[x.uid] = { jenis: kedai, masa: x.masa, f: await naikAset(bait), k }; await simpanAset();
+}
+async function terimaRekod(uid, e, lama) {
+  const b = await turunAset(e.f); if (!b) { console.warn('aset tiada', e.f); return; }
+  const r = dariTeks(JSON.parse(new TextDecoder().decode(await alir(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await kunciAset(e.k, 'decrypt'), b.subarray(12)), new DecompressionStream('gzip')))));
+  // Id ikon hanya bermakna dalam peranti asal. Gambarnya sudah ada dalam templat.
+  for (const i of r.reka?.ikon || []) if (typeof i.ikon === 'number') i.ikon = `j${i.ikon}`;
+  await letakRekod(e.jenis, { ...r, uid, masa: e.masa, ...(lama && { id: lama.id }) }); perluMuat = true;
+}
+/** Hantar yang baharu di sini, ambil yang baharu di sana. Memulangkan true jika fail utama perlu dikemas kini. */
+export async function selarasAset() {
+  let naik = false; const ada = new Map();
+  for (const kedai of KEDAI) {
+    for (const x of await semua(kedai)) {
+      if (!x.uid) { x.uid = crypto.randomUUID(); x.masa = 1; await letakRekod(kedai, x); }
+      ada.set(x.uid, x);
+      if (!(aset.senarai[x.uid]?.masa >= x.masa)) { await hantarRekod(kedai, x); naik = true; }
+    }
+  }
+  for (const [uid, e] of Object.entries(aset.senarai)) if (!(ada.get(uid)?.masa >= e.masa)) await terimaRekod(uid, e, ada.get(uid));
+  return naik;
+}
+
+/* ---------- Digunakan oleh penyunting thumbnail dan poster ---------- */
+const beritahu = () => dispatchEvent(new Event('setempat-ubah'));
+/** Simpan templat atau ikon dengan pengenal yang sama di semua peranti. */
+export async function simpanBersama(kedai, x) {
+  const lama = x.id && (await semua(kedai)).find((y) => y.id === x.id);
+  x.uid = lama?.uid || x.uid || crypto.randomUUID(); x.masa = Math.max(Date.now(), (lama?.masa || 0) + 1);
+  const id = await letakRekod(kedai, x); beritahu(); return id;
+}
+export async function buangBersama(kedai, id) {
+  const x = (await semua(kedai)).find((y) => y.id === id);
+  if (x?.uid) { await muatAset(); aset.padam[x.uid] = Math.max(Date.now(), x.masa + 1); delete aset.senarai[x.uid]; await simpanAset(); }
+  await buangRekod(kedai, id); beritahu();
+}
+
+/** Muat semula app supaya alat membaca data baharu, hanya di skrin utama dan bila tiada kerja terbuka. */
+export function muatJikaPerlu() { if (perluMuat && bolehGuna() && !$('i-isi').contains(document.activeElement)) { perluMuat = false; location.reload(); } }
+export const adaTertangguh = () => tertangguh;

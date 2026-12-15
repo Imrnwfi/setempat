@@ -1,6 +1,7 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Termasuk: invoice, templat dan ikon, default thumbnail dan poster, teks tetap description, nama saluran dan tetapan Buang Noise. API key Auphonic perlu diisi di setiap device.': 'Includes invoices, templates and icons, thumbnail and poster defaults, fixed description text, channel name and Remove noise settings. The Auphonic API key must be entered on each device.',
   'App ini masih versi lama. Tutup Setempat sepenuhnya, buka semula dan cuba lagi.': 'This is still the old version of the app. Close Setempat completely, reopen it and try again.',
   'GitHub dapat dihubungi, tetapi sambungan terputus. Cuba lagi. ({0})': 'GitHub can be reached, but the connection dropped. Try again. ({0})',
   'api.github.com disekat di device atau rangkaian ini. Matikan ad blocker atau Private DNS, atau tukar WiFi, kemudian cuba lagi.': 'api.github.com is blocked on this device or network. Turn off your ad blocker or Private DNS, or switch Wi-Fi, then try again.',
@@ -24,7 +25,7 @@ const KAMUS = {
   'Menyambung': 'Connecting',
   'Siap. Device ini kini diselaraskan.': 'Done. This device is now synced.',
   'Selaraskan semua device': 'Sync all your devices',
-  'Invoice, pelanggan dan maklumat awak disimpan dalam repo GitHub private awak. Semuanya dikunci dengan kata laluan sebelum keluar dari telefon.': 'Your invoices, clients and details are kept in your own private GitHub repo. Everything is locked with a password before it leaves your phone.',
+  'Invoice, templat, ikon dan tetapan semua alat disimpan dalam repo GitHub private awak. Semuanya dikunci dengan kata laluan sebelum keluar dari telefon.': 'Your invoices, templates, icons and settings for every tool are kept in your own private GitHub repo. Everything is locked with a password before it leaves your phone.',
   'Buat repo private': 'Create a private repo',
   'Sekali sahaja. Namakan setempat-data dan pilih Private.': 'One time only. Name it setempat-data and choose Private.',
   'Buka GitHub: repo baharu': 'Open GitHub: new repo',
@@ -41,7 +42,7 @@ const KAMUS = {
   'Menukar': 'Changing',
   'Kata laluan ditukar. Sambung semula device lain dengan kata laluan baharu.': 'Password changed. Reconnect your other devices with the new password.',
   'Device ini disambungkan': 'This device is connected',
-  'Disimpan dalam {0}. Ia diselaraskan setiap kali Invoice dibuka atau sesuatu disimpan.': 'Stored in {0}. It syncs whenever you open Invoice or save something.',
+  'Disimpan dalam {0}. Ia diselaraskan setiap kali Setempat dibuka atau sesuatu disimpan.': 'Stored in {0}. It syncs whenever you open Setempat or save something.',
   'Tambah device lain': 'Add another device',
   'Buka Setempat di device itu, pilih Invoice, kemudian Selaraskan. Buat token baharu untuknya dan guna kata laluan selaras yang sama.': 'Open Setempat on that device, choose Invoice, then Sync. Create a new token for it and use the same sync password.',
   'Terlupa atau nak tukar kata laluan': 'Forgot or want to change the password',

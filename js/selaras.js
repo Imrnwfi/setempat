@@ -12,8 +12,8 @@ export const sambungan = () => s && { tempat: `${s.pemilik}/${s.repo}`, masa: s.
 export async function putus() { await buangRekod('selaras', 'sambungan'); s = null; }
 
 /* ---------- Kunci ---------- */
-const ke64 = (b) => { let t = ''; for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(t); };
-const dari64 = (t) => Uint8Array.from(atob(t.replace(/\s/g, '')), (c) => c.charCodeAt(0));
+export const ke64 = (b) => { let t = ''; for (let i = 0; i < b.length; i += 32768) t += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(t); };
+export const dari64 = (t) => Uint8Array.from(atob(t.replace(/\s/g, '')), (c) => c.charCodeAt(0));
 const alir = async (b, a) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(a)).arrayBuffer());
 async function buatKunci(kata, garam) {
   const asas = await crypto.subtle.importKey('raw', enk.encode(kata.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
@@ -62,6 +62,18 @@ async function ambil(x) {
 async function hantar(x, teks, sha) {
   const r = await minta(x.token, `${alamat(x)}/contents/${FAIL}`, { kaedah: 'PUT', badan: { message: 'Selaras', content: ke64(enk.encode(teks)), ...(sha && { sha }) }, boleh: [409, 422] });
   return r.status < 300;
+}
+
+/* Fail gambar berkunci, satu bagi setiap templat atau ikon. Namanya rawak dan tak pernah ditulis semula. */
+export async function naikAset(bait) {
+  const f = `aset/${crypto.randomUUID()}`;
+  for (let i = 0; i < 4; i++) if ((await minta(s.token, `${alamat(s)}/contents/${f}`, { kaedah: 'PUT', badan: { message: 'Selaras', content: ke64(bait) }, boleh: [409] })).status < 300) return f;
+  throw new RalatPengguna(tr('GitHub sibuk. Cuba lagi sebentar.'));
+}
+export async function turunAset(f) {
+  if (!/^aset\/[\w-]+$/.test(f)) return null;
+  const r = await minta(s.token, `${alamat(s)}/contents/${f}`, { boleh: [404] }); if (r.status === 404) return null;
+  return dari64(r.isi.content || (await minta(s.token, `${alamat(s)}/git/blobs/${r.isi.sha}`)).isi.content);
 }
 
 /* ---------- Aliran ---------- */

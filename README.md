@@ -11,7 +11,7 @@ Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana 
 - **Teks ke .txt.** Tampal teks, beri nama dan simpan.
 - **Thumbnail YouTube.** Latar kabur, teks Luckiest Guy dengan outline, shadow dan glow, dan screenshot app dalam tangan kiri, tangan kanan atau bingkai telefon. Kedudukan siap ada dalam `js/templat.js`. Setiap langkah boleh disimpan sebagai default.
 - **Auto Sensor.** Crop screenshot, kemudian app membaca teksnya dalam pelayar dan mengaburkan atau membuang nama, no. IC, telefon, emel, alamat, no. akaun dan jumlah RM. Sentiasa semak hasilnya.
-- **Invoice.** Buat, simpan dan muat turun invoice A4 dalam PDF. Maklumat perniagaan, pelanggan dan rekod disimpan dalam pelayar sahaja, dan boleh disandarkan ke fail. Ia juga boleh diselaraskan antara peranti melalui repo GitHub private anda sendiri.
+- **Invoice.** Buat, simpan dan muat turun invoice A4 dalam PDF. Maklumat perniagaan, pelanggan dan rekod disimpan dalam pelayar sahaja, dan boleh disandarkan ke fail. Invoice, templat, ikon dan tetapan juga boleh diselaraskan antara peranti melalui repo GitHub private anda sendiri.
 - **Buang Noise.** Bersihkan voice over melalui [Auphonic](https://auphonic.com) dengan API key anda sendiri. Key disimpan dalam pelayar sahaja.
 - **Description YouTube.** Susun tajuk, aplikasi, video berkaitan, link Shopee, link penutup dan hashtag menjadi description sedia tampal.
 - **Tag YouTube.** Jana tag tutorial dan kewangan daripada tajuk video, kemudian salin satu tag atau semuanya. Tag boleh dibuang atau ditambah, dan tag saluran disimpan untuk setiap video. Tag dibina dalam pelayar dengan pola biasa, bukan data trending.
@@ -28,7 +28,7 @@ Di Android, pasang app ini (**Install app**), kemudian kongsi gambar atau video 
 
 ## Privasi
 
-Setempat tiada pelayan, akaun atau penjejak sendiri. Content Security Policy dalam `index.html` hanya membenarkan sambungan ke laman ini sendiri, ke jsDelivr (tempat enjin ONNX Runtime Web dimuat turun) dan ke Auphonic, yang menyimpan hasil audio di Amazon S3. Auphonic hanya dihubungi dalam alat Buang Noise selepas anda memasukkan API key. GitHub hanya dihubungi jika anda menyambungkan selaras dalam Invoice; data dimampatkan dan dikunci (AES-GCM) dalam pelayar sebelum dihantar.
+Setempat tiada pelayan, akaun atau penjejak sendiri. Content Security Policy dalam `index.html` hanya membenarkan sambungan ke laman ini sendiri, ke jsDelivr (tempat enjin ONNX Runtime Web dimuat turun) dan ke Auphonic, yang menyimpan hasil audio di Amazon S3. Auphonic hanya dihubungi dalam alat Buang Noise selepas anda memasukkan API key. GitHub hanya dihubungi jika anda menyambungkan selaras; data dimampatkan dan dikunci (AES-GCM) dalam pelayar sebelum dihantar.
 
 ## Jalankan sendiri
 
@@ -46,7 +46,7 @@ Setiap kali mengemas kini app, tukar nilai dalam `versi.json`. App yang sedang t
 
 ## English
 
-Setempat ("local" in Malay) is a set of file tools that run in your browser. Files are never uploaded, except audio in the Remove noise tool, which is sent to Auphonic with your own API key. Invoices can optionally be synced between devices through your own private GitHub repository; they are encrypted in the browser first.
+Setempat ("local" in Malay) is a set of file tools that run in your browser. Files are never uploaded, except audio in the Remove noise tool, which is sent to Auphonic with your own API key. Invoices, templates and settings can optionally be synced between devices through your own private GitHub repository; they are encrypted in the browser first.
 
 - **Remove backgrounds** from images, or videos up to 20 seconds.
 - **Turn video into images**, one every 0.5, 1 or 2 seconds.

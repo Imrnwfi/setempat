@@ -5,6 +5,7 @@ import { $, muatTurun, RalatPengguna } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { semua, letakRekod, buangRekod } from './simpanan.js';
 import { mulaSelaras, putus, sambung, sambungan, selaras, tukarKata } from './selaras.js';
+import { adaTertangguh, catat, gabungLain, muatAset, muatJikaPerlu, selarasAset, tandaLain } from './kongsi-data.js';
 import { bezaHari, kePdf, keSvg, kira, tarikh, wang } from './invois-pdf.js';
 
 const seksyen = $('invois'), isi = $('i-isi'), TETAPAN = 'setempat-invois-tetapan', MASA = 'setempat-invois-tetapan-masa';
@@ -25,7 +26,7 @@ async function muat() {
   const [i, p] = await Promise.all([semua('invois'), semua('pelanggan')]);
   invois = new Map(i.map((x) => [x.id, x])); pelanggan = new Map(p.map((x) => [x.id, x]));
   const q = (await semua('selaras')).find((x) => x.id === 'padam'); if (q) padam = { invois: q.invois, pelanggan: q.pelanggan };
-  await mulaSelaras();
+  await muatAset(); await mulaSelaras();
 }
 async function simpan(kedai, peta, r) { r.updatedAt = Math.max(r.updatedAt || 1, (peta.get(r.id)?.updatedAt || 0) + 1); await letakRekod(kedai, r); peta.set(r.id, r); navigator.storage?.persist?.().catch(() => {}); } // minta pelayar jangan buang rekod bila ruang telefon penuh
 /** Padam dan catat masanya, supaya rekod yang sama turut dipadam di peranti lain. */
@@ -68,7 +69,7 @@ const lencana = (v) => { const s = status(v); return el('span', { kelas: `i-stat
 function paparSenarai() {
   const s = senarai(), jumlah = (j) => s.filter((v) => status(v) === j).reduce((a, v) => a + (v.total || 0), 0), kiraan = (j) => s.filter((v) => status(v) === j).length;
   if (!tetapan.name) {
-    return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Isi maklumat awak dahulu.')), el('p', { kelas: 'malap' }, tr('Nama, bank dan servis biasa. Sekali sahaja, kemudian ia keluar dalam setiap invoice.')), butang(tr('Isi maklumat'), () => pergi('tetapan')), butangImport(tr('Import dari app lama'), 'btn dua'), butang(tr('Sudah ada di device lain? Selaraskan'), () => pergi('selaras'), 'btn dua'), el('p', { kelas: 'malap' }, tr('Dalam app lama: Settings, kemudian Export backup. Semua maklumat, pelanggan dan invoice lama akan masuk.')))];
+    return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Isi maklumat awak dahulu.')), el('p', { kelas: 'malap' }, tr('Nama, bank dan servis biasa. Sekali sahaja, kemudian ia keluar dalam setiap invoice.')), butang(tr('Isi maklumat'), () => pergi('tetapan')), butangImport(tr('Import dari app lama'), 'btn dua'), sambungan() ? el('div', {}, barisSelaras(), pautan(tr('Selaraskan'), () => pergi('selaras'))) : butang(tr('Sudah ada di device lain? Selaraskan'), () => pergi('selaras'), 'btn dua'), el('p', { kelas: 'malap' }, tr('Dalam app lama: Settings, kemudian Export backup. Semua maklumat, pelanggan dan invoice lama akan masuk.')))];
   }
   const berulang = new Set(s.map((v) => v.number).filter((n, i, a) => a.indexOf(n) !== i)), lewat = jumlah('overdue'), tunggu = jumlah('unpaid') + lewat, turut = s.filter((v) => tapis === 'semua' || status(v) === tapis);
   return [
@@ -233,7 +234,7 @@ async function importFail(f) {
 
 /* ---------- Selaras antara peranti ---------- */
 let sedang = false, lagi = false, ralatSelaras = '';
-const tanda = (d) => JSON.stringify([Number(d.settingsUpdatedAt) || 0, ...[d.clients, d.invoices].map((x) => x.map((r) => `${r.id}@${r.updatedAt}`).sort()), ...[d.padam?.invois, d.padam?.pelanggan].map((x) => Object.entries(x || {}).sort().join())]);
+const tanda = (d) => JSON.stringify([Number(d.settingsUpdatedAt) || 0, ...[d.clients, d.invoices].map((x) => x.map((r) => `${r.id}@${r.updatedAt}`).sort()), ...[d.padam?.invois, d.padam?.pelanggan].map((x) => Object.entries(x || {}).sort().join()), tandaLain(d)]);
 /** Gabung salinan jauh dengan rekod di sini. Bagi setiap rekod, perubahan terkini digunakan. */
 async function gabung(jauh) {
   let ubah = false;
@@ -247,7 +248,7 @@ async function gabung(jauh) {
     if (jauh.settings && Number(jauh.settingsUpdatedAt) > tetapanMasa) { tetapan = kemasTetapan(jauh.settings); simpanTetapan(Number(jauh.settingsUpdatedAt)); ubah = true; }
   }
   if (ubah) perluPapar = true;
-  const beri = (x) => ({ ...x, updatedAt: x.updatedAt || 1 }), data = { settings: tetapan, settingsUpdatedAt: tetapanMasa, clients: [...pelanggan.values()].map(beri), invoices: [...invois.values()].map(beri), padam };
+  const beri = (x) => ({ ...x, updatedAt: x.updatedAt || 1 }), data = { settings: tetapan, settingsUpdatedAt: tetapanMasa, clients: [...pelanggan.values()].map(beri), invoices: [...invois.values()].map(beri), padam, ...await gabungLain(jauh) };
   return { data: structuredClone(data), beza: !jauh || tanda(data) !== tanda(jauh) };
 }
 let perluPapar = false;
@@ -256,8 +257,8 @@ async function selarasSekarang() {
   if (!sambungan()) return;
   if (sedang) { lagi = true; return; }
   sedang = true; tunjukSelaras();
-  try { do { lagi = false; await selaras(gabung); } while (lagi); ralatSelaras = ''; } catch (e) { ralatSelaras = navigator.onLine ? mesejRalat(e) : tr('Tiada internet. Rekod disimpan di sini dan akan diselaraskan nanti.'); }
-  sedang = false; lagi = false; segarkan();
+  try { do { lagi = false; await selaras(gabung); if (await selarasAset()) await selaras(gabung); } while (lagi); ralatSelaras = ''; } catch (e) { ralatSelaras = navigator.onLine ? mesejRalat(e) : tr('Tiada internet. Rekod disimpan di sini dan akan diselaraskan nanti.'); }
+  sedang = false; lagi = false; segarkan(); muatJikaPerlu();
 }
 function segarkan() {
   if (perluPapar && /^#invois(\/|$)/.test(location.hash) && seksyen.dataset.keadaan === 'mula') { perluPapar = false; papar(); } else tunjukSelaras();
@@ -278,8 +279,8 @@ function paparSelaras() {
   const cuba = (b, sibuk, fn) => async () => { const asal = b.textContent; salah.hidden = true; b.disabled = true; b.textContent = sibuk; try { await fn(); } catch (e) { salah.textContent = mesejRalat(e); salah.hidden = false; salah.scrollIntoView({ block: 'nearest' }); } b.disabled = false; b.textContent = asal; };
   if (!s) {
     const d = { token: '', repo: 'setempat-data', kata: '' }, b = butang(tr('Sambung'));
-    b.onclick = cuba(b, tr('Menyambung'), async () => { await sambung(d, gabung); ralatSelaras = ''; perluPapar = false; nota = tr('Siap. Device ini kini diselaraskan.'); pergi(); });
-    return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Selaraskan semua device')), el('p', { kelas: 'malap' }, tr('Invoice, pelanggan dan maklumat awak disimpan dalam repo GitHub private awak. Semuanya dikunci dengan kata laluan sebelum keluar dari telefon.')),
+    b.onclick = cuba(b, tr('Menyambung'), async () => { await sambung(d, gabung); ralatSelaras = ''; perluPapar = false; nota = tr('Siap. Device ini kini diselaraskan.'); pergi(); selarasSekarang(); });
+    return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Selaraskan semua device')), el('p', { kelas: 'malap' }, tr('Invoice, templat, ikon dan tetapan semua alat disimpan dalam repo GitHub private awak. Semuanya dikunci dengan kata laluan sebelum keluar dari telefon.')),
       el('ol', { kelas: 'i-langkah' },
         el('li', {}, el('b', {}, tr('Buat repo private')), el('p', {}, tr('Sekali sahaja. Namakan setempat-data dan pilih Private.')), luar(tr('Buka GitHub: repo baharu'), GH_REPO)),
         el('li', {}, el('b', {}, tr('Buat token untuk device ini')), el('p', {}, tr('Di Repository access, pilih Only select repositories, kemudian setempat-data. Tekan Generate token dan salin.')), luar(tr('Buka GitHub: token baharu'), GH_TOKEN)),
@@ -287,13 +288,18 @@ function paparSelaras() {
   }
   const k = { kata: '' }, tukar = butang(tr('Tukar kata laluan'), null, 'btn dua'), b = butang(tr('Selaraskan sekarang'), selarasSekarang);
   tukar.onclick = cuba(tukar, tr('Menukar'), async () => { await tukarKata(k.kata, gabung); ralatSelaras = ''; nota = tr('Kata laluan ditukar. Sambung semula device lain dengan kata laluan baharu.'); papar(); });
-  return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Device ini disambungkan')), barisSelaras(), el('p', { kelas: 'malap' }, tr('Disimpan dalam {0}. Ia diselaraskan setiap kali Invoice dibuka atau sesuatu disimpan.', s.tempat)),
+  return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Device ini disambungkan')), barisSelaras(), el('p', { kelas: 'malap' }, tr('Disimpan dalam {0}. Ia diselaraskan setiap kali Setempat dibuka atau sesuatu disimpan.', s.tempat)),
+    el('p', { kelas: 'malap' }, tr('Termasuk: invoice, templat dan ikon, default thumbnail dan poster, teks tetap description, nama saluran dan tetapan Buang Noise. API key Auphonic perlu diisi di setiap device.')),
     el('h2', {}, tr('Tambah device lain')), el('p', {}, tr('Buka Setempat di device itu, pilih Invoice, kemudian Selaraskan. Buat token baharu untuknya dan guna kata laluan selaras yang sama.')),
     el('details', {}, el('summary', {}, tr('Terlupa atau nak tukar kata laluan')), el('div', { kelas: 'i-lipat' }, medan(tr('Kata laluan baharu'), k, 'kata', { autocapitalize: 'none', spellcheck: 'false' }), tukar, salah)),
     el('h2', {}, tr('Telefon hilang')), el('p', {}, tr('Padam token telefon itu di GitHub supaya ia tak boleh menyelaras lagi.')), luar(tr('Buka senarai token'), 'https://github.com/settings/personal-access-tokens'),
     duaKali(tr('Putuskan device ini'), tr('Tekan lagi untuk putuskan'), async () => { await putus(); ralatSelaras = ''; nota = tr('Device ini diputuskan. Rekod di sini masih ada.'); pergi(); })), bawah(b)];
 }
-for (const [x, n] of [[document, 'visibilitychange'], [window, 'online']]) x.addEventListener(n, () => { if (!document.hidden && location.hash.startsWith('#invois')) selarasSekarang(); });
+/** Selaras seluruh app, dari mana-mana alat. Tiada apa-apa dihantar jika peranti ini belum disambungkan. */
+async function selarasSemua() { try { await (dimuat ||= muat()); } catch { dimuat = null; return; } selarasSekarang(); }
+for (const [x, n] of [[document, 'visibilitychange'], [window, 'online'], [window, 'setempat-ubah']]) x.addEventListener(n, () => { if (document.hidden) catat(); else selarasSemua(); });
+addEventListener('hashchange', () => { const { ubah } = catat(), utama = ['', '#', '#utama'].includes(location.hash); if (utama) muatJikaPerlu(); if (ubah || (utama && adaTertangguh())) selarasSemua(); });
+selarasSemua();
 
 /* ---------- Paparan ---------- */
 const PAPARAN = { '': paparSenarai, edit: paparEdit, lihat: paparLihat, pelanggan: paparPelanggan, tetapan: paparTetapan, selaras: paparSelaras };

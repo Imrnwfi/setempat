@@ -6,7 +6,8 @@ import { pasangKongsi } from './kongsi.js';
 import { TEMPLAT, TEMPLAT_POSTER } from './templat.js';
 import { bukaWarna, warnaKini, catatWarna, warnaTerkini, petakWarna, keHex } from './warna.js';
 import { potong } from './crop.js';
-import { semua, letakRekod, buangRekod } from './simpanan.js';
+import { semua } from './simpanan.js';
+import { buangBersama, simpanBersama } from './kongsi-data.js';
 
 const MAKS_APP = 3, MAKS_TEKS = 8, MAKS_IKON = 6;
 const FON = '"Luckiest Guy"';
@@ -435,13 +436,13 @@ $('n-ikon').onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return;
   const img = await buka(f); if (!img) return;
   const blob = await keFail(img, 800), o = { nama: f.name.replace(/\.[^.]+$/, ''), url: URL.createObjectURL(blob) };
-  try { o.id = await letakRekod('ikon', { nama: o.nama, blob }); salah(''); } catch { o.id = `s${Date.now()}`; salah(tr('Ikon boleh diguna sekarang, tapi pelayar tak benarkan ia disimpan.')); }
+  try { o.id = await simpanBersama('ikon', { nama: o.nama, blob }); salah(''); } catch { o.id = `s${Date.now()}`; salah(tr('Ikon boleh diguna sekarang, tapi pelayar tak benarkan ia disimpan.')); }
   ikonSendiri.push(o); tambahIkon(o);
 };
 gelongsor('n-saizikon', (v) => { pilih.t = v / 100 * H; }); gelongsor('n-putarikon', (v) => { pilih.r = v; });
 $('n-bayangikon').onchange = (e) => { pilih.bayang = e.target.checked; lukis(); };
 $('n-buangikon').onclick = () => { s.ikon.splice(s.ikon.indexOf(pilih), 1); pilih = s.ikon[0] || null; segar(); };
-$('n-padamikon').onclick = async () => { const id = pilih.ikon; ikonSendiri = ikonSendiri.filter((o) => o.id !== id); segar(); try { await buangRekod('ikon', id); } catch { /* sudah tiada */ } };
+$('n-padamikon').onclick = async () => { const id = pilih.ikon; ikonSendiri = ikonSendiri.filter((o) => o.id !== id); segar(); try { await buangBersama('ikon', id); } catch { /* sudah tiada */ } };
 
 /* ---------- Templat poster: seluruh reka bentuk, disimpan dalam telefon ---------- */
 let templat = null, templatKini = null; // semua rekod kedua-dua alat; rekod yang sedang digunakan
@@ -492,7 +493,7 @@ async function simpanTemplat(lama) {
       reka: { latar: petik(s, ['kabur', 'gelap', 'zum', 'px', 'py']), teks: s.teks.map((t) => petik(t, ['isi', ...STAIL])), app: s.app.map((a) => petik(a, GAMBAR)), ikon: s.ikon.map((a) => petik(a, [...GAMBAR, 'ikon'])) },
     };
     if (lama) r.id = lama.id;
-    r.id = await letakRekod('templat', r);
+    r.id = await simpanBersama('templat', r);
     if (lama) { URL.revokeObjectURL(lama.url); templat.splice(templat.indexOf(lama), 1, r); } else templat.push(r);
     templatKini = r; $('n-namatemplat').value = ''; segarTemplat(); notaTemplat(tr(iaPoster() ? '"{0}" disimpan. Ia ada di skrin mula Poster TikTok.' : '"{0}" disimpan. Ia ada di skrin mula Thumbnail YouTube.', nama));
   } catch (e) { console.warn(e); notaTemplat('Templat tak dapat disimpan. Semak ruang telefon, atau sama ada awak guna mod Incognito.'); }
@@ -505,7 +506,7 @@ $('n-hapustemplat').onclick = async () => {
   if (!sahHapus) { b.textContent = tr('Tekan lagi untuk buang templat'); sahHapus = setTimeout(() => { sahHapus = 0; b.textContent = asal; }, 4000); return; }
   clearTimeout(sahHapus); sahHapus = 0; b.textContent = asal;
   const r = templatKini; templatKini = null; templat.splice(templat.indexOf(r), 1); segarTemplat(); notaTemplat(tr(`Templat dibuang. ${Benda()} ini masih ada.`));
-  try { await buangRekod('templat', r.id); } catch { /* sudah tiada */ }
+  try { await buangBersama('templat', r.id); } catch { /* sudah tiada */ }
 };
 
 /* ---------- 4. Simpan ---------- */
