@@ -1,18 +1,27 @@
 import { $ } from './util.js';
-import { bukaLatar } from './latar.js';
+import { bukaLatar, modLatar } from './latar.js';
 import { bukaKeGambar } from './video.js';
+import { jagaVersi } from './kemaskini.js';
 import './teks.js';
+import './tag.js';
 
-const ALAT = { latar: 'Buang latar', video: 'Video ke gambar', teks: 'Teks ke .txt' };
+const ALAT = {
+  utama: { tajuk: 'Setempat', seksyen: 'utama', warna: '#FFFFFF' },
+  latar: { tajuk: 'Buang latar gambar', seksyen: 'latar', warna: '#1747D1' },
+  'latar-video': { tajuk: 'Buang latar video', seksyen: 'latar', warna: '#0B1F5E' },
+  video: { tajuk: 'Video ke gambar', seksyen: 'video', warna: '#F2BE3A' },
+  teks: { tajuk: 'Teks ke .txt', seksyen: 'teks', warna: '#A9C4FF' },
+  tag: { tajuk: 'Tag YouTube', seksyen: 'tag', warna: '#C9352A' },
+};
 
 function laluan() {
-  const id = ALAT[location.hash.slice(1)] ? location.hash.slice(1) : 'latar';
-  for (const k of Object.keys(ALAT)) $(k).hidden = k !== id;
-  for (const a of document.querySelectorAll('nav a')) {
-    if (a.hash === '#' + id) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-  }
-  $('tajuk').textContent = ALAT[id];
-  document.title = `${ALAT[id]}, Setempat`;
+  const n = location.hash.slice(1), id = Object.hasOwn(ALAT, n) ? n : 'utama', a = ALAT[id];
+  for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== a.seksyen;
+  document.body.dataset.alat = id;
+  $('tajuk').textContent = a.tajuk;
+  document.title = id === 'utama' ? 'Setempat: alat fail dalam pelayar' : `${a.tajuk}, Setempat`;
+  document.querySelector('meta[name=theme-color]').content = a.warna;
+  if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
   scrollTo(0, 0);
 }
 addEventListener('hashchange', laluan);
@@ -26,4 +35,4 @@ for (const [id, buka] of [['latar', bukaLatar], ['video', bukaKeGambar]]) {
   s.addEventListener('drop', (e) => { e.preventDefault(); s.classList.remove('jatuh'); const f = e.dataTransfer.files[0]; if (f) buka(f); });
 }
 
-if ('serviceWorker' in navigator && isSecureContext) navigator.serviceWorker.register('sw.js').catch(console.warn);
+jagaVersi();

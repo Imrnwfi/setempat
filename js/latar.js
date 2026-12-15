@@ -226,6 +226,18 @@ async function jalankan(fn) {
   try { await fn(ini.signal); ini.signal.throwIfAborted(); segar(); keadaan(seksyen, 'hasil'); } catch (e) { if (!ini.signal.aborted) tunjukRalat(seksyen, e); } finally { lepas(); }
 }
 
+let mod = 'gambar';
+/** Petak gambar dan petak video berkongsi skrin ini. */
+export function modLatar(m) {
+  if (m === mod) return;
+  mod = m; mula();
+  const vid = m === 'video';
+  $('l-fail').accept = vid ? 'video/*' : 'image/*';
+  $('l-pilih').textContent = vid ? 'Pilih video' : 'Pilih gambar';
+  $('l-ajak').textContent = vid ? 'Pilih video hingga 20 saat untuk dibuang latarnya.' : 'Pilih gambar untuk dibuang latarnya.';
+  $('l-contoh').src = vid ? 'ikon/petak-video.svg' : 'ikon/contoh.svg';
+}
+
 export function bukaLatar(fail) {
   tutup(); tetapkanWarna(''); $('l-peka').value = 30;
   for (const k of [asal, potong]) k.width = k.width;

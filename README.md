@@ -2,13 +2,14 @@
 
 Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana pelayan.
 
-![Tiga skrin Setempat: buang latar, video ke gambar, teks ke .txt](docs/skrin.png)
+![Tiga skrin Setempat: petak alat, buang latar, tag YouTube](docs/skrin.png)
 
 ## Apa yang boleh dibuat
 
 - **Buang latar** daripada gambar, atau video hingga 20 saat. Latar boleh jadi lutsinar atau satu warna.
 - **Video ke gambar.** Ambil gambar setiap 0,5, 1 atau 2 saat daripada video hingga 20 saat, dalam JPG, PNG atau WebP.
 - **Teks ke .txt.** Tampal teks, beri nama dan simpan.
+- **Tag YouTube.** Jana tag daripada tajuk video, kemudian salin satu tag atau semuanya. Tag dibina dalam pelayar dengan pola biasa, bukan data trending.
 
 ## Had yang perlu tahu
 
@@ -32,7 +33,7 @@ python3 -m http.server 8000
 
 Untuk GitHub Pages: **Settings > Pages > Deploy from a branch > main > / (root)**.
 
-Setiap kali mengemas kini app, naikkan nombor versi `APP` dalam `sw.js`.
+Setiap kali mengemas kini app, tukar nilai dalam `versi.json`. App yang sedang terbuka akan memuat semula sendiri, atau menawarkan butang "Kemas kini" jika pengguna sedang membuat kerja. Jika menambah fail baharu, masukkan juga dalam senarai `FAIL` di `sw.js` dan naikkan `APP`.
 
 ---
 
@@ -43,6 +44,7 @@ Setempat ("local" in Malay) is a set of file tools that run in your browser. Fil
 - **Remove backgrounds** from images, or videos up to 20 seconds.
 - **Turn video into images**, one every 0.5, 1 or 2 seconds.
 - **Save pasted text** as a `.txt` file.
+- **Generate YouTube tags** from a video title, and copy one or all of them.
 
 There is no build step: serve the folder with any static file server. The first background removal downloads the engine and model; after that it works offline. Transparent video is saved as WebM and is not supported in Safari.
 

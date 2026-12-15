@@ -6,7 +6,7 @@
 <!-- Polisi ini menghalang app daripada menghantar data ke mana-mana pelayan lain. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
 <title>Setempat: alat fail dalam pelayar</title>
-<meta name="description" content="Buang latar gambar dan video, tukar video kepada gambar, dan simpan teks sebagai .txt. Fail tidak dimuat naik.">
+<meta name="description" content="Buang latar gambar dan video, tukar video kepada gambar, simpan teks sebagai .txt dan jana tag YouTube. Fail tidak dimuat naik.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon/ikon.svg" type="image/svg+xml">
@@ -16,21 +16,29 @@
 </head>
 <body>
 <header class="atas">
-  <h1 id="tajuk">Buang latar</h1>
-  <span class="jenama">Setempat</span>
+  <a class="balik" href="#utama" aria-label="Kembali ke semua alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
+  <img class="logo" src="ikon/ikon.svg" alt="" width="34" height="34">
+  <h1 id="tajuk">Setempat</h1>
 </header>
-
-<nav aria-label="Alat">
-  <a href="#latar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/><circle cx="12" cy="12" r="3.5"/></svg>Buang latar</a>
-  <a href="#video"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M8 5v14M16 5v14M3 12h18"/></svg>Video ke gambar</a>
-  <a href="#teks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9 11h7M9 15h7"/></svg>Teks ke .txt</a>
-</nav>
+<div id="kemaskini" role="status" hidden>Versi baharu sudah sedia.<button type="button">Kemas kini</button></div>
 
 <main>
+<!-- Skrin utama -->
+<section id="utama">
+ <nav class="petak-petak" aria-label="Alat">
+  <a href="#latar" class="petak-besar"><img src="ikon/contoh.svg" alt="" width="600" height="440"><span><b>Buang latar gambar</b>Lutsinar atau warna baharu</span></a>
+  <a href="#latar-video" class="petak-video"><span><b>Buang latar video</b>Hingga 20 saat</span><img src="ikon/petak-video.svg" alt="" width="160" height="90"></a>
+  <a href="#video" class="petak-gambar"><span><b>Video ke gambar</b>Ambil bingkai</span><img src="ikon/petak-gambar.svg" alt="" width="160" height="90"></a>
+  <a href="#teks" class="petak-teks"><span><b>Teks ke .txt</b>Tampal dan simpan</span><img src="ikon/petak-teks.svg" alt="" width="160" height="90"></a>
+  <a href="#tag" class="petak-tag"><span><b>Tag YouTube</b>Jana dan salin</span><img src="ikon/petak-tag.svg" alt="" width="160" height="90"></a>
+ </nav>
+ <p class="malap">Fail awak tidak dimuat naik ke mana-mana.</p>
+</section>
+
 <!-- Buang latar -->
-<section id="latar" class="alat" data-keadaan="mula">
+<section id="latar" class="alat" data-keadaan="mula" hidden>
   <div class="pentas">
-    <img class="bila-mula contoh" src="ikon/contoh.svg" alt="Cawan kopi, separuh latarnya sudah dibuang" width="600" height="440">
+    <img class="bila-mula contoh" id="l-contoh" src="ikon/contoh.svg" alt="" width="600" height="440">
     <div class="bila-kerja bila-hasil bila-kemas banding" id="l-banding">
       <canvas id="l-potong" class="petak" role="img" aria-label="Hasil tanpa latar"></canvas>
       <canvas id="l-asal" role="img" aria-label="Fail asal"></canvas>
@@ -41,9 +49,9 @@
   </div>
   <div class="panel">
     <div class="bila-mula timbun">
-      <p class="besar">Pilih gambar, atau video hingga 20 saat.</p>
+      <p class="besar" id="l-ajak">Pilih gambar untuk dibuang latarnya.</p>
       <p class="malap">Fail diproses dalam pelayar ini dan tidak dimuat naik.</p>
-      <label class="btn">Pilih gambar atau video<input id="l-fail" type="file" accept="image/*,video/*"></label>
+      <label class="btn"><span id="l-pilih">Pilih gambar</span><input id="l-fail" type="file" accept="image/*"></label>
     </div>
     <div class="bila-kerja timbun">
       <p class="besar" id="l-status" role="status"></p>
@@ -114,6 +122,23 @@
     <label class="medan">Nama fail<span><input id="t-nama" type="text" value="teks" autocomplete="off" spellcheck="false"><b>.txt</b></span></label>
     <p id="t-mesej" role="status" class="malap" hidden></p>
     <button type="button" class="btn" id="t-simpan" disabled>Simpan fail .txt</button>
+  </div>
+</section>
+
+<!-- Tag YouTube -->
+<section id="tag" class="alat" hidden>
+  <form id="g-borang" class="tag-borang">
+    <label class="medan">Tajuk video<span><input id="g-tajuk" type="text" placeholder="Contoh: Cara buat nasi lemak" autocomplete="off" enterkeyhint="go" maxlength="150"></span></label>
+    <fieldset><legend>Jenis video</legend><div class="pilih gulung" id="g-jenis"></div></fieldset>
+    <button type="submit" class="btn merah">Jana tag</button>
+  </form>
+  <div class="tag-hasil">
+    <p class="malap" id="g-kosong" role="status">Tag akan keluar di sini.</p>
+    <div id="g-hasil" hidden>
+      <h2 id="g-kira"></h2><p class="malap" id="g-nota" role="status"></p>
+      <div class="tag-senarai" id="g-senarai"></div>
+      <div class="tag-bawah"><button type="button" class="btn" id="g-semua">Salin semua tag</button></div>
+    </div>
   </div>
 </section>
 </main>
