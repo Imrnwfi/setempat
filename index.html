@@ -275,7 +275,7 @@
     <p class="salah" id="n-salah" role="alert" hidden></p>
     <div data-p="latar">
       <div id="n-tiada" class="n-susun"><p class="besar">Mula dengan gambar latar.</p><p class="malap" data-hanya="thumbnail">App akan kaburkannya supaya teks mudah dibaca. Tahap kabur boleh dilaras.</p><label class="btn">Pilih gambar latar<input id="n-latar1" type="file" accept="image/*"></label>
-        <div class="n-templatsaya"><h2>Templat saya</h2><div id="n-senaraitemplat"></div><div id="n-templatkosong"><img id="n-gambarkosong" src="ikon/petak-thumbnail.svg" alt="" width="160" height="90"><p class="malap" data-hanya="thumbnail">Belum ada templat. Siapkan satu thumbnail, kemudian simpan sebagai templat di langkah Simpan.</p><p class="malap" data-hanya="poster" hidden>Belum ada templat. Siapkan satu poster, kemudian simpan sebagai templat di langkah Simpan.</p></div></div></div>
+        <div class="n-templatsaya"><h2>Templat saya</h2><p id="n-petuabuang" class="malap" hidden>Tekan lama pada templat untuk buang.</p><div id="n-senaraitemplat"></div><div id="n-templatkosong"><img id="n-gambarkosong" src="ikon/petak-thumbnail.svg" alt="" width="160" height="90"><p class="malap" data-hanya="thumbnail">Belum ada templat. Siapkan satu thumbnail, kemudian simpan sebagai templat di langkah Simpan.</p><p class="malap" data-hanya="poster" hidden>Belum ada templat. Siapkan satu poster, kemudian simpan sebagai templat di langkah Simpan.</p></div></div></div>
       <div id="n-ada" class="n-susun" hidden><div class="luncur"><span><span>Kabur</span><output>35</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Kabur">−</button><input id="n-kabur" type="range" min="0" max="100" value="35" aria-label="Kabur"><button type="button" data-langkah="1" aria-label="Tambah Kabur">+</button></div></div><div class="luncur"><span><span>Gelapkan</span><output>20</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Gelapkan">−</button><input id="n-gelap" type="range" min="0" max="80" value="20" aria-label="Gelapkan"><button type="button" data-langkah="1" aria-label="Tambah Gelapkan">+</button></div></div><div class="luncur"><span><span>Zum</span><output>100</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Zum">−</button><input id="n-zum" type="range" min="100" max="300" value="100" aria-label="Zum"><button type="button" data-langkah="1" aria-label="Tambah Zum">+</button></div></div><label class="btn dua">Tukar gambar latar<input id="n-latar2" type="file" accept="image/*"></label></div>
     </div>
     <div data-p="teks" class="n-susun" hidden>
@@ -336,6 +336,11 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
+<dialog id="n-dialogbuang" aria-labelledby="n-tanyabuang">
+  <div class="n-tanya"><img id="n-imejbuang" src="ikon/petak-thumbnail.svg" alt=""><div><p class="besar" id="n-tanyabuang"></p><p class="malap" id="n-kesanbuang"></p><p class="salah" id="n-gagalbuang" role="alert" hidden></p></div></div>
+  <div class="berdua"><button type="button" class="btn dua" id="n-batalbuang">Batal</button><button type="button" class="btn merah" id="n-sahbuang">Buang</button></div>
+</dialog>
+
 <dialog id="crop" aria-labelledby="c-tajuk">
   <h2 id="c-tajuk">Crop gambar</h2>
   <div id="c-ruang"><div id="c-isi"><canvas id="c-kanvas" role="img" aria-label="Gambar untuk dicrop"></canvas><div id="c-kotak"><i></i><i></i><i></i><i></i></div></div></div>

@@ -1,6 +1,11 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Tekan lama pada templat untuk buang.': 'Press and hold a template to delete it.',
+  'Buang "{0}"?': 'Delete "{0}"?',
+  'Templat ini akan hilang di semua device awak. Ia tak boleh dipulihkan.': 'This template will disappear from all your devices. It can\'t be recovered.',
+  'Templat ini tak boleh dipulihkan.': 'This template can\'t be recovered.',
+  'Templat tak dapat dibuang. Cuba lagi.': 'Couldn\'t delete the template. Try again.',
   'Termasuk: invoice, templat dan ikon, default thumbnail dan poster, teks tetap description, nama saluran dan tetapan Buang Noise. API key Auphonic perlu diisi di setiap device.': 'Includes invoices, templates and icons, thumbnail and poster defaults, fixed description text, channel name and Remove noise settings. The Auphonic API key must be entered on each device.',
   'App ini masih versi lama. Tutup Setempat sepenuhnya, buka semula dan cuba lagi.': 'This is still the old version of the app. Close Setempat completely, reopen it and try again.',
   'GitHub dapat dihubungi, tetapi sambungan terputus. Cuba lagi. ({0})': 'GitHub can be reached, but the connection dropped. Try again. ({0})',

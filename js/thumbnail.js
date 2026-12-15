@@ -8,6 +8,7 @@ import { bukaWarna, warnaKini, catatWarna, warnaTerkini, petakWarna, keHex } fro
 import { potong } from './crop.js';
 import { semua } from './simpanan.js';
 import { buangBersama, simpanBersama } from './kongsi-data.js';
+import { sambungan } from './selaras.js';
 
 const MAKS_APP = 3, MAKS_TEKS = 8, MAKS_IKON = 6;
 const FON = '"Luckiest Guy"';
@@ -457,12 +458,43 @@ async function muatTemplat() {
   try { templat = await semua('templat'); } catch { /* simpanan disekat */ }
   segarTemplat();
 }
+/** Tekan biasa atau tekan lama (setengah saat). Klik kanan dan kekunci Delete juga dikira tekan lama. */
+function tekanLama(b, klik, lama) {
+  let masa = 0, mula = null, sudah = false;
+  const henti = () => { clearTimeout(masa); masa = 0; b.classList.remove('ditekan'); };
+  const cetus = () => { henti(); if (sudah) return; sudah = true; navigator.vibrate?.(15); lama(); };
+  b.onpointerdown = (e) => { sudah = false; if (e.button) return; mula = [e.clientX, e.clientY]; b.classList.add('ditekan'); masa = setTimeout(cetus, 500); };
+  b.onpointermove = (e) => { if (masa && Math.hypot(e.clientX - mula[0], e.clientY - mula[1]) > 10) henti(); };
+  b.onpointerup = b.onpointercancel = b.onpointerleave = henti;
+  b.oncontextmenu = (e) => { e.preventDefault(); cetus(); };
+  b.onkeydown = (e) => { sudah = false; if (e.key === 'Delete') lama(); };
+  b.onclick = () => { if (sudah) { sudah = false; return; } klik(); };
+}
+let akanBuang = null, sentuhBaharu = false;
+function tanyaBuang(r) {
+  akanBuang = r; $('n-imejbuang').src = r.url; $('n-tanyabuang').textContent = tr('Buang "{0}"?', r.nama); $('n-gagalbuang').hidden = true;
+  $('n-kesanbuang').textContent = sambungan() ? tr('Templat ini akan hilang di semua device awak. Ia tak boleh dipulihkan.') : tr('Templat ini tak boleh dipulihkan.');
+  sentuhBaharu = false; $('n-dialogbuang').showModal(); $('n-batalbuang').focus();
+}
+// Jari yang diangkat selepas tekan lama menghasilkan klik pada dialog. Abaikan selagi tiada sentuhan baharu di dalamnya.
+$('n-dialogbuang').addEventListener('pointerdown', () => { sentuhBaharu = true; }, true);
+$('n-dialogbuang').addEventListener('click', (e) => { if (e.detail && !sentuhBaharu) { e.stopPropagation(); e.preventDefault(); } }, true);
+$('n-batalbuang').onclick = () => $('n-dialogbuang').close();
+$('n-dialogbuang').onclick = (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); };
+$('n-sahbuang').onclick = async () => {
+  const r = akanBuang, b = $('n-sahbuang'); b.disabled = true;
+  try {
+    await buangBersama('templat', r.id);
+    templat.splice(templat.indexOf(r), 1); if (templatKini === r) templatKini = null; $('n-dialogbuang').close(); segarTemplat(); URL.revokeObjectURL(r.url);
+  } catch (e) { console.warn(e); $('n-gagalbuang').textContent = tr('Templat tak dapat dibuang. Cuba lagi.'); $('n-gagalbuang').hidden = false; }
+  b.disabled = false;
+};
 function segarTemplat() {
   const senarai = milikAlat(), ada = !!senarai.length;
-  $('n-templatkosong').hidden = ada;
+  $('n-templatkosong').hidden = ada; $('n-petuabuang').hidden = !ada;
   $('n-senaraitemplat').replaceChildren(...senarai.map((r) => {
     const b = document.createElement('button'), i = document.createElement('img');
-    r.url ||= URL.createObjectURL(r.kecil); i.src = r.url; i.alt = ''; b.type = 'button'; b.append(i, r.nama); b.onclick = () => gunaTemplat(r); return b;
+    r.url ||= URL.createObjectURL(r.kecil); i.src = r.url; i.alt = ''; i.draggable = false; b.type = 'button'; b.append(i, r.nama); tekanLama(b, () => gunaTemplat(r), () => tanyaBuang(r)); return b;
   }));
   $('n-kemastemplat').hidden = $('n-hapustemplat').hidden = !templatKini;
   if (templatKini) $('n-kemastemplat').textContent = tr('Kemas kini "{0}"', templatKini.nama);
