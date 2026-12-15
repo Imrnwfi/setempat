@@ -7,6 +7,7 @@ import { ambilTerima, iaVideo } from './terima.js';
 import './teks.js';
 import './tag.js';
 import './huraian.js';
+import { modNoise } from './noise.js';
 import { bukaSensor } from './sensor.js';
 import { modPenyunting } from './thumbnail.js';
 
@@ -21,6 +22,7 @@ const ALAT = {
   poster: { tajuk: tr('Poster TikTok'), seksyen: 'thumbnail', warna: '#F4A6C1' },
   huraian: { tajuk: tr('Description YouTube'), seksyen: 'huraian', warna: '#1F6B4C' },
   sensor: { tajuk: tr('Auto Sensor'), seksyen: 'sensor', warna: '#8FD9C0' },
+  noise: { tajuk: tr('Buang Noise'), seksyen: 'noise', warna: '#0F6E7C' },
   tag: { tajuk: tr('Tag YouTube'), seksyen: 'tag', warna: '#C9352A' },
 };
 
@@ -36,6 +38,7 @@ function laluan() {
   document.querySelector('meta[name=theme-color]').content = id === 'utama' && GELAP.matches ? '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
   if (a.seksyen === 'thumbnail') modPenyunting(id);
+  modNoise(id === 'noise');
   if (id !== laluan.akhir) scrollTo(0, 0);
   laluan.akhir = id;
 }

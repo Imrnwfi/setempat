@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<!-- Polisi ini menghalang app daripada menghantar data ke mana-mana pelayan lain. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<!-- Polisi ini menghalang app daripada menghantar data ke pelayan lain. Satu pengecualian: Auphonic, untuk alat Buang Noise. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' blob: https://auphonic.com https://*.auphonic.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
 <title>Setempat: alat fail dalam pelayar</title>
-<meta name="description" content="Buang latar gambar dan video, tukar video kepada gambar, simpan teks sebagai .txt dan jana tag YouTube. Fail tidak dimuat naik.">
+<meta name="description" content="Buang latar gambar dan video, tukar video kepada gambar, simpan teks sebagai .txt dan jana tag YouTube. Fail diproses dalam pelayar; hanya audio untuk Buang Noise dihantar ke Auphonic.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="manifest" href="manifest.webmanifest">
@@ -38,6 +38,7 @@
   <a href="#teks" class="petak-teks"><span><b>Teks ke .txt</b>Tampal dan simpan</span><img src="ikon/petak-teks.svg" alt="" width="160" height="90"></a>
   <a href="#tag" class="petak-tag"><span><b>Tag YouTube</b>Jana dan salin</span><img src="ikon/petak-tag.svg" alt="" width="160" height="90"></a>
   <a href="#huraian" class="petak-huraian"><span><b>Description YouTube</b>Isi, susun, salin</span><img src="ikon/petak-huraian.svg" alt="" width="160" height="90"></a>
+  <a href="#noise" class="petak-noise"><span><b>Buang Noise</b>Voice over lebih jelas</span><img src="ikon/petak-noise.svg" alt="" width="160" height="90"></a>
  </nav>
  <p class="malap">© Setempat 2026</p>
 </section>
@@ -187,6 +188,53 @@
       <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="s-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="s-turun">Muat turun</button></div>
     </div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih fail lain</button></div>
+  </div>
+</section>
+
+<!-- Buang Noise (Auphonic) -->
+<section id="noise" class="alat" data-keadaan="mula" hidden>
+  <div class="a-pentas bila-hasil"><canvas id="a-gelombang" aria-hidden="true"></canvas>
+    <div class="a-kawal"><button type="button" id="a-main" aria-label="Main"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="main" d="M7 4L20 12L7 20Z"/><path class="jeda" d="M6 4H10V20H6ZM14 4H18V20H14Z"/></svg></button><input id="a-geser" type="range" min="0" max="1" step="0.1" value="0" aria-label="Kedudukan audio"><output id="a-masa"></output></div></div>
+  <div class="panel">
+    <div class="bila-mula timbun">
+      <form id="a-kunci" class="timbun" autocomplete="off" hidden>
+        <p class="besar">Sambungkan akaun Auphonic.</p>
+        <p class="malap">Sekali sahaja. Buka akaun Auphonic awak, salin API key, kemudian tampal di sini.</p>
+        <a class="btn dua" href="https://auphonic.com/accounts/settings/#api-key" target="_blank" rel="noopener noreferrer">Buka Auphonic</a>
+        <label class="medan">API key<span><input id="a-key" type="password" autocapitalize="none" spellcheck="false"></span></label>
+        <p class="salah" id="a-salah" role="alert" hidden></p>
+        <button type="submit" class="btn" id="a-simpan">Simpan key</button>
+        <p class="malap">Key disimpan dalam telefon ini sahaja. Sesiapa yang ada key ini boleh guna akaun Auphonic awak.</p>
+      </form>
+      <div id="a-pilih" class="timbun" hidden>
+        <div id="a-sambung" class="a-sambung" hidden><p><b id="a-namasambung"></b> masih diproses di Auphonic.</p><div class="s-pautan"><button type="button" class="pautan" id="a-teruskan">Ambil hasil</button><button type="button" class="pautan" id="a-lupakan">Abaikan</button></div></div>
+        <p class="besar">Pilih audio voice over.</p>
+        <p class="malap a-hantar">Audio dihantar ke Auphonic untuk diproses. Alat lain dalam Setempat kekal dalam telefon awak sahaja.</p>
+        <label class="btn">Pilih audio<input id="a-fail" type="file" accept="audio/*"></label>
+        <p class="malap" data-baki hidden></p><p class="malap" data-jingle hidden>Akaun percuma: Auphonic menambah jingle pada hasil.</p>
+        <button type="button" class="pautan kiri" id="a-keluar">Putuskan akaun Auphonic</button>
+      </div>
+    </div>
+    <div class="bila-kemas timbun">
+      <p class="besar" id="a-info"></p>
+      <fieldset><legend>Cara bersihkan</legend><div class="pilih"><label><input type="radio" name="acara" value="speech_isolation"><span>Suara sahaja</span></label><label><input type="radio" name="acara" value="dynamic"><span>Suara dan muzik</span></label></div></fieldset>
+      <label class="a-tanda"><input type="checkbox" id="a-kuat"><span><b>Samakan kekuatan suara</b>Bahagian perlahan dan kuat diseimbangkan untuk YouTube.</span></label>
+      <fieldset><legend>Simpan sebagai</legend><div class="pilih"><label><input type="radio" name="aformat" value="mp3"><span>MP3</span></label><label><input type="radio" name="aformat" value="wav"><span>WAV</span></label></div></fieldset>
+      <p class="salah" id="a-kurang" hidden>Baki Auphonic awak mungkin tak cukup untuk audio ini.</p>
+      <p class="malap" data-baki hidden></p>
+      <p class="malap a-hantar">Audio dihantar ke Auphonic untuk diproses. Alat lain dalam Setempat kekal dalam telefon awak sahaja.</p>
+      <button type="button" class="pautan kiri" data-semula>Pilih audio lain</button>
+      <div class="bawah"><button type="button" class="btn" id="a-mula">Hantar dan buang noise</button></div>
+    </div>
+    <div class="bila-kerja timbun"><p class="besar" id="a-status" role="status"></p><progress id="a-maju" max="1" value="0" aria-label="Kemajuan"></progress><p class="malap" id="a-nota"></p><button type="button" class="btn dua" id="a-batal">Batalkan</button></div>
+    <div class="bila-hasil timbun">
+      <div id="a-banding"><p class="tebal">Dengar</p><div class="pilih"><label><input type="radio" name="adengar" value="asal"><span>Asal</span></label><label><input type="radio" name="adengar" value="hasil" checked><span>Hasil</span></label></div></div>
+      <p class="malap" id="a-siap"></p><p class="malap" data-jingle hidden>Akaun percuma: Auphonic menambah jingle pada hasil.</p>
+      <button type="button" class="pautan kiri" data-semula>Pilih audio lain</button>
+      <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="a-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="a-turun">Muat turun</button></div>
+    </div>
+    <div class="bila-luar timbun"><p class="besar">Hasil sudah siap di Auphonic.</p><p>Pelayar menyekat muat turun terus. Buka laman Auphonic untuk mengambilnya.</p><a class="btn" id="a-laman" target="_blank" rel="noopener noreferrer">Buka hasil</a><button type="button" class="pautan kiri" data-semula>Pilih audio lain</button></div>
+    <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih audio lain</button></div>
   </div>
 </section>
 
