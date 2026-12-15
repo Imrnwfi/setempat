@@ -13,6 +13,9 @@ export function tunjukRalat(seksyen, e) {
   const kenal = e instanceof RalatPengguna;
   seksyen.querySelector('[data-ralat]').textContent = kenal ? e.message : 'Fail ini tak dapat diproses.';
   seksyen.querySelector('[data-cara]').textContent = kenal ? e.cara : 'Cuba fail yang lebih kecil, atau guna pelayar lain seperti Chrome.';
+  const b = seksyen.querySelector('[data-butir]');
+  b.hidden = kenal;
+  b.textContent = kenal ? '' : `Butiran untuk pembaikan: ${e?.message || e?.name || e}`;
   keadaan(seksyen, 'ralat');
 }
 
@@ -46,22 +49,61 @@ function tunggu(el, peristiwa, ms, isyarat) {
   });
 }
 
+const rehat = (ms) => new Promise((r) => setTimeout(r, ms));
+const butir = (v) => `kedudukan ${v.currentTime.toFixed(2)}, sedia ${v.readyState}, rangkaian ${v.networkState}, ${v.videoWidth}x${v.videoHeight}`;
+
+// "loadeddata" hanya berlaku sekali bagi setiap video, jadi semak keadaan terus.
+async function adaBingkai(video, ms, isyarat) {
+  const tamat = performance.now() + ms;
+  while (video.seeking || video.readyState < 2) {
+    isyarat?.throwIfAborted();
+    if (video.error) throw video.error;
+    if (performance.now() > tamat) throw new Error('bingkai lambat');
+    await rehat(20);
+  }
+}
+
+// Sesetengah telefon tak menyahkod bingkai sehingga video dimainkan seketika.
+async function pancing(video) {
+  video.muted = true;
+  await Promise.race([video.play().catch(() => {}), rehat(1500)]);
+  video.pause();
+}
+
 export async function keMasa(video, t, isyarat) {
   isyarat?.throwIfAborted();
-  if (Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) return;
-  const siap = tunggu(video, 'seeked', 15000, isyarat);
-  video.currentTime = t;
-  await siap;
-  if (video.readyState < 2) await tunggu(video, 'loadeddata', 15000, isyarat);
+  if (!video.seeking && Math.abs(video.currentTime - t) < 0.001 && video.readyState >= 2) return;
+  for (let cuba = 0; cuba < 3; cuba++) {
+    try {
+      if (cuba) await pancing(video);
+      const siap = tunggu(video, 'seeked', 8000, isyarat);
+      video.currentTime = t + cuba * 0.01;
+      await siap;
+      await adaBingkai(video, 5000, isyarat);
+      return;
+    } catch (e) {
+      isyarat?.throwIfAborted();
+      if (video.error) throw video.error;
+      console.warn('Cuba semula', t, e);
+    }
+  }
+  throw new Error(`Bingkai ${t.toFixed(1)} s tak keluar (${butir(video)})`);
 }
 
 /** Buka video dan tolak yang melebihi had. Memulangkan tempoh dalam saat. */
 export async function bukaVideo(video, fail, isyarat) {
   if (video.src) URL.revokeObjectURL(video.src);
-  const sedia = tunggu(video, 'loadeddata', 30000, isyarat);
+  const sedia = tunggu(video, 'loadedmetadata', 30000, isyarat);
   video.src = URL.createObjectURL(fail);
   video.load();
-  try { await sedia; } catch (e) {
+  try {
+    await sedia;
+    await adaBingkai(video, 3000, isyarat).catch(async (e) => {
+      if (isyarat?.aborted || video.error) throw e;
+      await pancing(video);
+      await adaBingkai(video, 10000, isyarat);
+    });
+  } catch (e) {
     if (isyarat?.aborted) throw e;
     throw new RalatPengguna('Video ini tak dapat dibuka.', 'Pelayar ini mungkin tak menyokong formatnya. Cuba video MP4 (H.264).');
   }

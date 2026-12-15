@@ -28,6 +28,8 @@ nav a[aria-current] svg{stroke-width:2.4}
 .timbun .btn:first-of-type{margin-top:auto}
 .besar{font-size:24px;line-height:1.2;font-weight:700;letter-spacing:-.01em;text-wrap:balance;overflow-wrap:anywhere}
 
+.butir{font-size:14px;overflow-wrap:anywhere}
+
 .btn{position:relative;display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:0 20px;border:2px solid var(--biru);border-radius:10px;background:var(--biru);color:#fff;font:inherit;font-size:17px;font-weight:700;text-align:center;cursor:pointer}
 .btn:hover{background:#0F37AB;border-color:#0F37AB}
 .btn.dua{background:#fff;color:var(--biru)}
