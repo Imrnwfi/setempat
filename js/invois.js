@@ -1,16 +1,17 @@
 // Invoice: senarai, borang, pelanggan dan maklumat pengguna. Semua rekod disimpan dalam pelayar sahaja.
 // Format sandaran sama dengan app invoice lama: { settings, clients: [...], invoices: [...] }.
 import { t as tr } from './bahasa.js';
-import { $, muatTurun } from './util.js';
+import { $, muatTurun, RalatPengguna } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { semua, letakRekod, buangRekod } from './simpanan.js';
+import { mulaSelaras, putus, sambung, sambungan, selaras, tukarKata } from './selaras.js';
 import { bezaHari, kePdf, keSvg, kira, tarikh, wang } from './invois-pdf.js';
 
-const seksyen = $('invois'), isi = $('i-isi'), TETAPAN = 'setempat-invois-tetapan';
+const seksyen = $('invois'), isi = $('i-isi'), TETAPAN = 'setempat-invois-tetapan', MASA = 'setempat-invois-tetapan-masa';
 // Maklumat peribadi sengaja dibiarkan kosong: repo ini awam. Pengguna mengisinya dalam app, atau mengimport sandaran.
 const ASAL = { name: '', phone: '', email: '', address: '', bankName: '', holder: '', accountNo: '', method: 'Bank Transfer', prefix: 'INV', termDays: 7, svcDesc: '', svcQty: 1, svcRate: '', notes: 'Please make payment by the due date stated above. Kindly use the invoice number as payment reference.', thanks: 'Thank you for your business.' };
-let tetapan = { ...ASAL }, invois = new Map(), pelanggan = new Map(), dimuat = null, ed = null, lihatId = null, tapis = 'semua', editPelanggan = null, nota = '';
-try { tetapan = { ...ASAL, ...JSON.parse(localStorage.getItem(TETAPAN) || '{}') }; } catch { /* simpanan disekat */ }
+let tetapan = { ...ASAL }, invois = new Map(), pelanggan = new Map(), dimuat = null, ed = null, lihatId = null, tapis = 'semua', editPelanggan = null, nota = '', padam = { invois: {}, pelanggan: {} }, tetapanMasa = 0;
+try { tetapan = { ...ASAL, ...JSON.parse(localStorage.getItem(TETAPAN) || '{}') }; tetapanMasa = Number(localStorage.getItem(MASA)) || (tetapan.name ? 1 : 0); } catch { /* simpanan disekat */ }
 
 /* ---------- Data ---------- */
 const dua = (n) => String(n).padStart(2, '0'), iso = (d) => `${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}`, hariIni = () => iso(new Date());
@@ -23,8 +24,15 @@ const senaraiPelanggan = () => [...pelanggan.values()].sort((a, b) => (a.company
 async function muat() {
   const [i, p] = await Promise.all([semua('invois'), semua('pelanggan')]);
   invois = new Map(i.map((x) => [x.id, x])); pelanggan = new Map(p.map((x) => [x.id, x]));
+  const q = (await semua('selaras')).find((x) => x.id === 'padam'); if (q) padam = { invois: q.invois, pelanggan: q.pelanggan };
+  await mulaSelaras();
 }
-async function simpan(kedai, peta, r) { await letakRekod(kedai, r); peta.set(r.id, r); navigator.storage?.persist?.().catch(() => {}); } // minta pelayar jangan buang rekod bila ruang telefon penuh
+async function simpan(kedai, peta, r) { r.updatedAt = Math.max(r.updatedAt || 1, (peta.get(r.id)?.updatedAt || 0) + 1); await letakRekod(kedai, r); peta.set(r.id, r); navigator.storage?.persist?.().catch(() => {}); } // minta pelayar jangan buang rekod bila ruang telefon penuh
+/** Padam dan catat masanya, supaya rekod yang sama turut dipadam di peranti lain. */
+async function padamRekod(kedai, peta, id) {
+  padam[kedai][id] = Math.max(Date.now(), (peta.get(id)?.updatedAt || 0) + 1);
+  await letakRekod('selaras', { id: 'padam', ...padam }); await buangRekod(kedai, id); peta.delete(id); selarasSekarang();
+}
 const gagalSimpan = () => tr('Tak dapat disimpan. Semak ruang telefon, atau sama ada awak guna mod Incognito.');
 /** INV-01-1226: nombor bermula semula setiap bulan. */
 function nomborSeterusnya(t, kecuali) {
@@ -60,13 +68,13 @@ const lencana = (v) => { const s = status(v); return el('span', { kelas: `i-stat
 function paparSenarai() {
   const s = senarai(), jumlah = (j) => s.filter((v) => status(v) === j).reduce((a, v) => a + (v.total || 0), 0), kiraan = (j) => s.filter((v) => status(v) === j).length;
   if (!tetapan.name) {
-    return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Isi maklumat awak dahulu.')), el('p', { kelas: 'malap' }, tr('Nama, bank dan servis biasa. Sekali sahaja, kemudian ia keluar dalam setiap invoice.')), butang(tr('Isi maklumat'), () => pergi('tetapan')), butangImport(tr('Import dari app lama'), 'btn dua'), el('p', { kelas: 'malap' }, tr('Dalam app lama: Settings, kemudian Export backup. Semua maklumat, pelanggan dan invoice lama akan masuk.')))];
+    return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Isi maklumat awak dahulu.')), el('p', { kelas: 'malap' }, tr('Nama, bank dan servis biasa. Sekali sahaja, kemudian ia keluar dalam setiap invoice.')), butang(tr('Isi maklumat'), () => pergi('tetapan')), butangImport(tr('Import dari app lama'), 'btn dua'), butang(tr('Sudah ada di device lain? Selaraskan'), () => pergi('selaras'), 'btn dua'), el('p', { kelas: 'malap' }, tr('Dalam app lama: Settings, kemudian Export backup. Semua maklumat, pelanggan dan invoice lama akan masuk.')))];
   }
-  const lewat = jumlah('overdue'), tunggu = jumlah('unpaid') + lewat, turut = s.filter((v) => tapis === 'semua' || status(v) === tapis);
+  const berulang = new Set(s.map((v) => v.number).filter((n, i, a) => a.indexOf(n) !== i)), lewat = jumlah('overdue'), tunggu = jumlah('unpaid') + lewat, turut = s.filter((v) => tapis === 'semua' || status(v) === tapis);
   return [
     el('div', { kelas: 'i-ringkas' }, el('p', {}, tr('Belum diterima')), el('p', { kelas: 'i-besar' }, wang(tunggu)), lewat ? el('p', { kelas: 'i-lewat' }, tr('{0} lewat', wang(lewat))) : el('p', {}, tr('{0} sudah dibayar', wang(jumlah('paid'))))),
     el('div', { kelas: 'i-badan' },
-      el('div', { kelas: 's-pautan' }, pautan(tr('Pelanggan'), () => pergi('pelanggan')), pautan(tr('Maklumat saya'), () => pergi('tetapan'))),
+      el('div', { kelas: 's-pautan' }, pautan(tr('Pelanggan'), () => pergi('pelanggan')), pautan(tr('Maklumat saya'), () => pergi('tetapan')), pautan(tr('Selaraskan'), () => pergi('selaras'))), sambungan() ? barisSelaras() : null, berulang.size ? el('p', { kelas: 'salah' }, tr('Nombor {0} digunakan lebih daripada sekali. Tukar salah satu.', [...berulang].join(', '))) : null,
       s.length ? el('div', { kelas: 'i-tapis', role: 'group', 'aria-label': tr('Tapis') }, [['semua', tr('Semua'), s.length], ['unpaid', STATUS.unpaid, kiraan('unpaid')], ['overdue', STATUS.overdue, kiraan('overdue')], ['paid', STATUS.paid, kiraan('paid')]].map(([k, t, n]) => el('button', { type: 'button', 'aria-pressed': String(tapis === k), onclick: () => { tapis = k; papar(); } }, `${t} ${n}`))) : null,
       s.length ? el('div', { kelas: 'i-senarai' }, turut.length ? turut.map((v) => el('button', { type: 'button', onclick: () => { lihatId = v.id; pergi('lihat'); } }, el('span', {}, el('b', {}, v.client?.company || '-'), el('small', {}, `${v.number}, ${tarikh(v.date)}`)), el('span', {}, el('b', {}, wang(v.total || 0)), lencana(v)))) : el('p', { kelas: 'malap' }, tr('Tiada invoice di sini.')))
         : el('p', { kelas: 'malap' }, tr('Belum ada invoice. Yang pertama akan bernombor {0}.', nomborSeterusnya(hariIni())))),
@@ -135,7 +143,7 @@ function paparEdit() {
     if (r) { salah.textContent = r; salah.hidden = false; return; }
     Object.assign(v, { id: ed.id || idBaharu('inv'), createdAt: ed.createdAt || Date.now(), updatedAt: Date.now() });
     try { await simpan('invois', invois, v); } catch (e) { console.warn(e); salah.textContent = gagalSimpan(); salah.hidden = false; return; }
-    ed = null; lihatId = v.id; pergi('lihat');
+    ed = null; lihatId = v.id; pergi('lihat'); selarasSekarang();
   };
   const tab = pilihan(tr('Paparan'), 'itab', [['borang', tr('Butiran')], ['kertas', tr('Pratonton')]], 'borang', (v) => { bekas.dataset.tab = v; }); tab.classList.add('i-tab');
   const bekas = el('div', { kelas: 'i-edit', 'data-tab': 'borang' }, tab, borang, pratonton);
@@ -149,11 +157,11 @@ function paparLihat() {
   const v = invois.get(lihatId); if (!v) { pergi(); return []; }
   const s = status(v), kongsi = butang(tr('Kongsi'), null, 'btn dua kongsi');
   pasangKongsi(kongsi, async () => [{ blob: kePdf(v), nama: namaPdf(v) }]);
-  const bayar = async () => { const b = { ...v, status: s === 'paid' ? 'unpaid' : 'paid', paidOn: s === 'paid' ? null : hariIni(), updatedAt: Date.now() }; try { await simpan('invois', invois, b); } catch (e) { console.warn(e); nota = gagalSimpan(); } papar(); };
+  const bayar = async () => { const b = { ...v, status: s === 'paid' ? 'unpaid' : 'paid', paidOn: s === 'paid' ? null : hariIni(), updatedAt: Date.now() }; try { await simpan('invois', invois, b); } catch (e) { console.warn(e); nota = gagalSimpan(); } papar(); selarasSekarang(); };
   return [el('div', { kelas: 'i-badan' },
     el('div', { kelas: 'baris' }, el('p', { kelas: 'besar' }, v.number), el('span', { kelas: 'kanan' }, lencana(v))),
     el('p', { kelas: 'malap' }, s === 'paid' && v.paidOn ? tr('Dibayar pada {0}', tarikh(v.paidOn)) : tr('Bayar sebelum {0}', tarikh(v.due))),
-    el('div', { kelas: 's-pautan' }, pautan(s === 'paid' ? tr('Tandakan belum dibayar') : tr('Tandakan dibayar'), bayar), pautan(tr('Edit'), () => { ed = dari(v); pergi('edit'); }), pautan(tr('Salin jadi invoice baharu'), () => { ed = dari(v, true); pergi('edit'); }), duaKali(tr('Padam'), tr('Tekan lagi untuk padam'), async () => { await buangRekod('invois', v.id); invois.delete(v.id); pergi(); })),
+    el('div', { kelas: 's-pautan' }, pautan(s === 'paid' ? tr('Tandakan belum dibayar') : tr('Tandakan dibayar'), bayar), pautan(tr('Edit'), () => { ed = dari(v); pergi('edit'); }), pautan(tr('Salin jadi invoice baharu'), () => { ed = dari(v, true); pergi('edit'); }), duaKali(tr('Padam'), tr('Tekan lagi untuk padam'), async () => { await padamRekod('invois', invois, v.id); pergi(); })),
     el('div', { kelas: 'i-pratonton' }, keSvg(v))),
   bawah(kongsi, butang(tr('Muat turun PDF'), () => muatTurun(kePdf(v), namaPdf(v))))];
 }
@@ -164,12 +172,12 @@ function paparPelanggan() {
     const { id, balik } = editPelanggan, d = editPelanggan.data, salah = el('p', { kelas: 'salah', role: 'alert', hidden: true });
     const tutup = () => { editPelanggan = null; pergi(balik || 'pelanggan'); };
     return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, id ? tr('Edit pelanggan') : tr('Pelanggan baharu')), medan(tr('Nama syarikat atau pelanggan'), d, 'company'), medan(tr('No. pendaftaran'), d, 'regNo'), medan(tr('Telefon'), d, 'phone', { jenis: 'tel' }), medan(tr('Emel'), d, 'email', { jenis: 'email' }), medan(tr('Alamat'), d, 'address', { baris: 4 }), salah,
-      id ? duaKali(tr('Padam pelanggan'), tr('Tekan lagi untuk padam'), async () => { await buangRekod('pelanggan', id); pelanggan.delete(id); tutup(); }) : null),
+      id ? duaKali(tr('Padam pelanggan'), tr('Tekan lagi untuk padam'), async () => { await padamRekod('pelanggan', pelanggan, id); tutup(); }) : null),
     bawah(butang(tr('Batal'), tutup, 'btn dua kongsi'), butang(tr('Simpan pelanggan'), async () => {
       if (!d.company?.trim()) { salah.textContent = tr('Isi nama pelanggan.'); salah.hidden = false; return; }
       const r = { ...d, company: d.company.trim(), id: id || idBaharu('c'), createdAt: d.createdAt || Date.now(), updatedAt: Date.now() };
       try { await simpan('pelanggan', pelanggan, r); } catch (e) { console.warn(e); salah.textContent = gagalSimpan(); salah.hidden = false; return; }
-      if (balik === 'edit' && ed) ed.clientId = r.id; tutup();
+      if (balik === 'edit' && ed) ed.clientId = r.id; tutup(); selarasSekarang();
     }))];
   }
   const p = senaraiPelanggan();
@@ -180,47 +188,120 @@ function paparPelanggan() {
 /* ---------- Maklumat saya ---------- */
 function paparTetapan() {
   const d = { ...tetapan }, m = (k, l, o) => medan(l, d, k, o);
-  return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'malap' }, tr('Disimpan dalam telefon ini sahaja, dan digunakan dalam setiap invoice baharu.')),
+  return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'malap' }, sambungan() ? tr('Digunakan dalam setiap invoice baharu, di semua device awak.') : tr('Disimpan dalam telefon ini sahaja, dan digunakan dalam setiap invoice baharu.')),
     el('h2', {}, tr('Maklumat saya')), m('name', tr('Nama perniagaan')), m('phone', tr('Telefon'), { jenis: 'tel' }), m('email', tr('Emel'), { jenis: 'email' }), m('address', tr('Alamat (jika perlu)'), { baris: 2 }),
     el('h2', {}, tr('Bank')), m('bankName', tr('Nama bank')), m('holder', tr('Nama pemegang akaun')), m('accountNo', tr('No. akaun'), { inputmode: 'numeric' }), m('method', tr('Cara bayaran')),
     el('h2', {}, tr('Default invoice')), m('svcDesc', tr('Servis biasa'), { baris: 2 }), el('div', { kelas: 'i-dua' }, m('svcQty', tr('Kuantiti'), { inputmode: 'decimal' }), m('svcRate', tr('Harga (RM)'), { inputmode: 'decimal' })), el('div', { kelas: 'i-dua' }, m('prefix', tr('Awalan nombor'), { autocapitalize: 'characters', maxlength: 8 }), m('termDays', tr('Tempoh bayaran (hari)'), { inputmode: 'numeric' })), m('thanks', tr('Ucapan terima kasih'), { baris: 2 }), m('notes', tr('Nota bayaran'), { baris: 3 }),
-    el('h2', {}, tr('Sandaran')), el('p', { kelas: 'malap' }, tr('Rekod hilang kalau data pelayar dipadam. Simpan sandaran sekali-sekala.')), el('div', { kelas: 'i-dua' }, butang(tr('Simpan sandaran'), eksport, 'btn dua'), butangImport(tr('Import sandaran'), 'btn dua'))),
+    el('h2', {}, tr('Sandaran')), el('p', { kelas: 'malap' }, sambungan() ? tr('Salinan tambahan dalam satu fail.') : tr('Rekod hilang kalau data pelayar dipadam. Simpan sandaran sekali-sekala.')), el('div', { kelas: 'i-dua' }, butang(tr('Simpan sandaran'), eksport, 'btn dua'), butangImport(tr('Import sandaran'), 'btn dua'))),
   bawah(butang(tr('Simpan maklumat'), () => {
     if (!d.name.trim()) { nota = tr('Isi nama perniagaan.'); papar(); return; }
     tetapan = { ...d, prefix: d.prefix.toUpperCase().replace(/[^A-Z0-9]/g, '') || 'INV', termDays: Math.max(0, parseInt(d.termDays, 10) || 0), svcQty: parseFloat(d.svcQty) || 1 };
-    nota = simpanTetapan() ? tr('Maklumat disimpan.') : gagalSimpan(); pergi();
+    nota = simpanTetapan() ? tr('Maklumat disimpan.') : gagalSimpan(); pergi(); selarasSekarang();
   }))];
 }
-function simpanTetapan() { try { localStorage.setItem(TETAPAN, JSON.stringify(tetapan)); return true; } catch { return false; } }
-function eksport() { muatTurun(new Blob([JSON.stringify({ app: 'setempat-invois', version: 1, exportedAt: new Date().toISOString(), settings: tetapan, clients: senaraiPelanggan(), invoices: senarai() }, null, 2)], { type: 'application/json' }), `invois-sandaran-${hariIni()}.json`); }
+function simpanTetapan(masa = Date.now()) { tetapanMasa = masa; try { localStorage.setItem(TETAPAN, JSON.stringify(tetapan)); localStorage.setItem(MASA, masa); return true; } catch { return false; } }
+function eksport() { muatTurun(new Blob([JSON.stringify({ app: 'setempat-invois', version: 1, exportedAt: new Date().toISOString(), settings: tetapan, settingsUpdatedAt: tetapanMasa, clients: senaraiPelanggan(), invoices: senarai() }, null, 2)], { type: 'application/json' }), `invois-sandaran-${hariIni()}.json`); }
 function butangImport(t, kelas) { return el('label', { kelas }, t, el('input', { type: 'file', accept: '.json,application/json', onchange: (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) importFail(f); } })); }
 const teksSahaja = (o, kunci) => Object.fromEntries(kunci.map((k) => [k, typeof o?.[k] === 'number' ? o[k] : String(o?.[k] ?? '').slice(0, 2000)]));
 /** Terima hanya medan yang dikenali, supaya fail yang rosak tak merosakkan rekod. */
 function kemasInvois(v) {
   const tarikhSah = (t) => (/^\d{4}-\d\d-\d\d$/.test(t) ? t : hariIni()), P = ['company', 'regNo', 'email', 'phone', 'address'], a = (x) => (Array.isArray(x) ? x.slice(0, 200) : []);
-  const r = { id: String(v.id), number: String(v.number || '').slice(0, 60), date: tarikhSah(v.date), due: tarikhSah(v.due), clientId: v.clientId ? String(v.clientId) : null, client: teksSahaja(v.client, P), from: teksSahaja(v.from, ['name', 'phone', 'email', 'address']), bank: teksSahaja(v.bank, ['bankName', 'holder', 'accountNo', 'method']), items: a(v.items).map((i) => ({ desc: String(i?.desc || ''), qty: Number(i?.qty) || 0, rate: Number(i?.rate) || 0 })), discount: { type: v.discount?.type === 'percent' ? 'percent' : 'amount', value: Number(v.discount?.value) || 0 }, charges: a(v.charges).map((c) => ({ label: String(c?.label || ''), amount: Number(c?.amount) || 0 })), notes: String(v.notes || ''), thanks: String(v.thanks || ''), status: v.status === 'paid' ? 'paid' : 'unpaid', paidOn: v.status === 'paid' && v.paidOn ? tarikhSah(v.paidOn) : null, createdAt: Number(v.createdAt) || Date.now(), updatedAt: Number(v.updatedAt) || Date.now() };
+  const r = { id: String(v.id), number: String(v.number || '').slice(0, 60), date: tarikhSah(v.date), due: tarikhSah(v.due), clientId: v.clientId ? String(v.clientId) : null, client: teksSahaja(v.client, P), from: teksSahaja(v.from, ['name', 'phone', 'email', 'address']), bank: teksSahaja(v.bank, ['bankName', 'holder', 'accountNo', 'method']), items: a(v.items).map((i) => ({ desc: String(i?.desc || ''), qty: Number(i?.qty) || 0, rate: Number(i?.rate) || 0 })), discount: { type: v.discount?.type === 'percent' ? 'percent' : 'amount', value: Number(v.discount?.value) || 0 }, charges: a(v.charges).map((c) => ({ label: String(c?.label || ''), amount: Number(c?.amount) || 0 })), notes: String(v.notes || ''), thanks: String(v.thanks || ''), status: v.status === 'paid' ? 'paid' : 'unpaid', paidOn: v.status === 'paid' && v.paidOn ? tarikhSah(v.paidOn) : null, createdAt: Number(v.createdAt) || Date.now(), updatedAt: Number(v.updatedAt) || Number(v.createdAt) || 1 };
   r.total = kira(r).jumlah; return r;
+}
+const kemasPelanggan = (c) => ({ ...teksSahaja(c, ['company', 'regNo', 'email', 'phone', 'address']), id: String(c.id), createdAt: Number(c.createdAt) || 1, updatedAt: Number(c.updatedAt) || Number(c.createdAt) || 1 });
+const kemasTetapan = (d) => ({ ...ASAL, ...teksSahaja({ ...ASAL, ...d }, Object.keys(ASAL)) });
+/** Rekod import mengekalkan masa asalnya. Hanya bila ia sengaja menggantikan atau memulihkan rekod di sini, ia dikira baharu. */
+async function simpanImport(kedai, peta, r) {
+  const isi = (x) => JSON.stringify({ ...x, updatedAt: 0, createdAt: 0 }, Object.keys(x).sort()) + JSON.stringify([x.client, x.items, x.charges, x.discount]), lama = peta.get(r.id);
+  if (lama && isi(lama) === isi(r)) return;
+  if (lama || padam[kedai][r.id]) r.updatedAt = Math.max(Date.now(), (padam[kedai][r.id] || 0) + 1);
+  await simpan(kedai, peta, r);
 }
 async function importFail(f) {
   let d; try { d = JSON.parse(await f.text()); } catch { d = null; }
   if (!Array.isArray(d?.clients) || !Array.isArray(d?.invoices)) { nota = tr('Fail ini bukan sandaran invoice.'); papar(); return; }
   try {
-    for (const c of d.clients) if (c?.id && c.company) await simpan('pelanggan', pelanggan, { ...teksSahaja(c, ['company', 'regNo', 'email', 'phone', 'address']), id: String(c.id), createdAt: Number(c.createdAt) || Date.now() });
-    for (const v of d.invoices) if (v?.id) { const r = kemasInvois(v); await simpan('invois', invois, r); }
+    for (const c of d.clients) if (c?.id && c.company) await simpanImport('pelanggan', pelanggan, kemasPelanggan(c));
+    for (const v of d.invoices) if (v?.id) await simpanImport('invois', invois, kemasInvois(v));
     // Fail dari app lama membawa tempoh lama (14 hari), jadi tempoh Setempat dikekalkan
-    if (d.settings) { const lama = d.app !== 'setempat-invois' ? { termDays: tetapan.termDays } : {}; tetapan = { ...ASAL, ...teksSahaja({ ...ASAL, ...d.settings, ...lama }, Object.keys(ASAL)) }; simpanTetapan(); }
+    if (d.settings) { const lama = d.app !== 'setempat-invois' ? { termDays: tetapan.termDays } : {}; const ada = tetapan.name; tetapan = kemasTetapan({ ...d.settings, ...lama }); simpanTetapan(ada ? Date.now() : Number(d.settingsUpdatedAt) || 1); }
     nota = tr('Import siap: {0} pelanggan, {1} invoice.', d.clients.length, d.invoices.length);
   } catch (e) { console.warn(e); nota = gagalSimpan(); }
-  pergi();
+  pergi(); selarasSekarang();
 }
 
+/* ---------- Selaras antara peranti ---------- */
+let sedang = false, lagi = false, ralatSelaras = '';
+const tanda = (d) => JSON.stringify([Number(d.settingsUpdatedAt) || 0, ...[d.clients, d.invoices].map((x) => x.map((r) => `${r.id}@${r.updatedAt}`).sort()), ...[d.padam?.invois, d.padam?.pelanggan].map((x) => Object.entries(x || {}).sort().join())]);
+/** Gabung salinan jauh dengan rekod di sini. Bagi setiap rekod, perubahan terkini digunakan. */
+async function gabung(jauh) {
+  let ubah = false;
+  if (jauh) {
+    for (const [kedai, peta, masuk] of [['pelanggan', pelanggan, (jauh.clients || []).map(kemasPelanggan)], ['invois', invois, (jauh.invoices || []).map(kemasInvois)]]) {
+      for (const [id, m] of Object.entries(jauh.padam?.[kedai] || {})) padam[kedai][id] = Math.max(Number(m) || 0, padam[kedai][id] || 0);
+      for (const r of masuk) if (r.updatedAt > (peta.get(r.id)?.updatedAt || 0) && !(padam[kedai][r.id] >= r.updatedAt)) { peta.set(r.id, r); await letakRekod(kedai, r); ubah = true; }
+      for (const r of [...peta.values()]) if (padam[kedai][r.id] >= (r.updatedAt || 1)) { peta.delete(r.id); await buangRekod(kedai, r.id); ubah = true; }
+    }
+    await letakRekod('selaras', { id: 'padam', ...padam });
+    if (jauh.settings && Number(jauh.settingsUpdatedAt) > tetapanMasa) { tetapan = kemasTetapan(jauh.settings); simpanTetapan(Number(jauh.settingsUpdatedAt)); ubah = true; }
+  }
+  if (ubah) perluPapar = true;
+  const beri = (x) => ({ ...x, updatedAt: x.updatedAt || 1 }), data = { settings: tetapan, settingsUpdatedAt: tetapanMasa, clients: [...pelanggan.values()].map(beri), invoices: [...invois.values()].map(beri), padam };
+  return { data: structuredClone(data), beza: !jauh || tanda(data) !== tanda(jauh) };
+}
+let perluPapar = false;
+const mesejRalat = (e) => { if (e instanceof RalatPengguna) return e.message; console.warn(e); return tr('Tak dapat diselaraskan. Cuba lagi.'); };
+async function selarasSekarang() {
+  if (!sambungan()) return;
+  if (sedang) { lagi = true; return; }
+  sedang = true; tunjukSelaras();
+  try { do { lagi = false; await selaras(gabung); } while (lagi); ralatSelaras = ''; } catch (e) { ralatSelaras = navigator.onLine ? mesejRalat(e) : tr('Tiada internet. Rekod disimpan di sini dan akan diselaraskan nanti.'); }
+  sedang = false; lagi = false; segarkan();
+}
+function segarkan() {
+  if (perluPapar && /^#invois(\/|$)/.test(location.hash) && seksyen.dataset.keadaan === 'mula') { perluPapar = false; papar(); } else tunjukSelaras();
+}
+function teksSelaras() {
+  const s = sambungan(); if (!s) return '';
+  if (sedang) return tr('Sedang diselaraskan');
+  if (ralatSelaras) return ralatSelaras;
+  const d = new Date(s.masa), jam = `${dua(d.getHours())}:${dua(d.getMinutes())}`;
+  return iso(d) === hariIni() ? tr('Diselaraskan {0}', jam) : tr('Diselaraskan {0}', `${tarikh(iso(d))}, ${jam}`);
+}
+function tunjukSelaras() { for (const e of isi.querySelectorAll('[data-selaras]')) { e.textContent = teksSelaras(); e.classList.toggle('salah', !!ralatSelaras && !sedang); } }
+const barisSelaras = () => el('p', { 'data-selaras': true, role: 'status', kelas: ralatSelaras && !sedang ? 'salah' : '' }, teksSelaras());
+const luar = (t, href) => el('a', { href, target: '_blank', rel: 'noopener', kelas: 'pautan' }, t);
+const GH_REPO = 'https://github.com/new?name=setempat-data&visibility=private', GH_TOKEN = 'https://github.com/settings/personal-access-tokens/new?name=Setempat&description=Selaras%20invoice&expires_in=366&contents=write';
+function paparSelaras() {
+  const s = sambungan(), salah = el('p', { kelas: 'salah', role: 'alert', hidden: true });
+  const cuba = (b, sibuk, fn) => async () => { const asal = b.textContent; salah.hidden = true; b.disabled = true; b.textContent = sibuk; try { await fn(); } catch (e) { salah.textContent = mesejRalat(e); salah.hidden = false; salah.scrollIntoView({ block: 'nearest' }); } b.disabled = false; b.textContent = asal; };
+  if (!s) {
+    const d = { token: '', repo: 'setempat-data', kata: '' }, b = butang(tr('Sambung'));
+    b.onclick = cuba(b, tr('Menyambung'), async () => { await sambung(d, gabung); ralatSelaras = ''; perluPapar = false; nota = tr('Siap. Device ini kini diselaraskan.'); pergi(); });
+    return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Selaraskan semua device')), el('p', { kelas: 'malap' }, tr('Invoice, pelanggan dan maklumat awak disimpan dalam repo GitHub private awak. Semuanya dikunci dengan kata laluan sebelum keluar dari telefon.')),
+      el('ol', { kelas: 'i-langkah' },
+        el('li', {}, el('b', {}, tr('Buat repo private')), el('p', {}, tr('Sekali sahaja. Namakan setempat-data dan pilih Private.')), luar(tr('Buka GitHub: repo baharu'), GH_REPO)),
+        el('li', {}, el('b', {}, tr('Buat token untuk device ini')), el('p', {}, tr('Di Repository access, pilih Only select repositories, kemudian setempat-data. Tekan Generate token dan salin.')), luar(tr('Buka GitHub: token baharu'), GH_TOKEN)),
+        el('li', {}, el('b', {}, tr('Isi di sini')), medan(tr('Token'), d, 'token', { jenis: 'password', placeholder: 'github_pat_' }), medan(tr('Nama repo'), d, 'repo', { autocapitalize: 'none', spellcheck: 'false' }), medan(tr('Kata laluan selaras'), d, 'kata', { autocapitalize: 'none', spellcheck: 'false' }), el('p', { kelas: 'malap' }, tr('Reka sendiri untuk device pertama. Guna yang sama di device lain. Jangan guna kata laluan GitHub.')))), salah), bawah(b)];
+  }
+  const k = { kata: '' }, tukar = butang(tr('Tukar kata laluan'), null, 'btn dua'), b = butang(tr('Selaraskan sekarang'), selarasSekarang);
+  tukar.onclick = cuba(tukar, tr('Menukar'), async () => { await tukarKata(k.kata, gabung); ralatSelaras = ''; nota = tr('Kata laluan ditukar. Sambung semula device lain dengan kata laluan baharu.'); papar(); });
+  return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Device ini disambungkan')), barisSelaras(), el('p', { kelas: 'malap' }, tr('Disimpan dalam {0}. Ia diselaraskan setiap kali Invoice dibuka atau sesuatu disimpan.', s.tempat)),
+    el('h2', {}, tr('Tambah device lain')), el('p', {}, tr('Buka Setempat di device itu, pilih Invoice, kemudian Selaraskan. Buat token baharu untuknya dan guna kata laluan selaras yang sama.')),
+    el('details', {}, el('summary', {}, tr('Terlupa atau nak tukar kata laluan')), el('div', { kelas: 'i-lipat' }, medan(tr('Kata laluan baharu'), k, 'kata', { autocapitalize: 'none', spellcheck: 'false' }), tukar, salah)),
+    el('h2', {}, tr('Telefon hilang')), el('p', {}, tr('Padam token telefon itu di GitHub supaya ia tak boleh menyelaras lagi.')), luar(tr('Buka senarai token'), 'https://github.com/settings/personal-access-tokens'),
+    duaKali(tr('Putuskan device ini'), tr('Tekan lagi untuk putuskan'), async () => { await putus(); ralatSelaras = ''; nota = tr('Device ini diputuskan. Rekod di sini masih ada.'); pergi(); })), bawah(b)];
+}
+for (const [x, n] of [[document, 'visibilitychange'], [window, 'online']]) x.addEventListener(n, () => { if (!document.hidden && location.hash.startsWith('#invois')) selarasSekarang(); });
+
 /* ---------- Paparan ---------- */
-const PAPARAN = { '': paparSenarai, edit: paparEdit, lihat: paparLihat, pelanggan: paparPelanggan, tetapan: paparTetapan };
+const PAPARAN = { '': paparSenarai, edit: paparEdit, lihat: paparLihat, pelanggan: paparPelanggan, tetapan: paparTetapan, selaras: paparSelaras };
 let kini = null;
 function papar() {
   const p = location.hash.split('/')[1] || '', k = Object.hasOwn(PAPARAN, p) ? p : '';
   if (k !== 'pelanggan') editPelanggan = null;
-  seksyen.dataset.keadaan = ed || editPelanggan || k === 'tetapan' ? 'edit' : 'mula'; // app tak dimuat semula sendiri semasa borang sedang diisi
+  seksyen.dataset.keadaan = ed || editPelanggan || k === 'tetapan' || (k === 'selaras' && !sambungan()) ? 'edit' : 'mula'; // app tak dimuat semula sendiri semasa borang sedang diisi
   const n = nota; nota = '';
   isi.replaceChildren(...(n ? [el('p', { kelas: 'i-nota', role: 'status' }, n)] : []), ...PAPARAN[k]());
   isi.querySelectorAll('textarea').forEach(besar); for (const x of isi.querySelectorAll('details')) x.addEventListener('toggle', () => x.querySelectorAll('textarea').forEach(besar));
@@ -229,5 +310,6 @@ function papar() {
 export async function modInvois(buka) {
   if (!buka) { kini = null; return; }
   try { await (dimuat ||= muat()); } catch (e) { console.warn(e); dimuat = null; nota = tr('Rekod tak dapat dibuka. Pelayar mungkin menyekat simpanan dalam mod Incognito.'); }
-  if (/^#invois(\/|$)/.test(location.hash)) papar();
+  if (!/^#invois(\/|$)/.test(location.hash)) return;
+  const baharuDibuka = kini === null; papar(); if (baharuDibuka) selarasSekarang();
 }
