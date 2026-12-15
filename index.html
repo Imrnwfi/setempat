@@ -165,12 +165,12 @@
 <section id="huraian" class="alat" hidden>
   <form class="huraian-borang" id="p-borang" autocomplete="off">
     <label class="medan">Tajuk video<span><input id="p-tajuk" type="text" placeholder="Contoh: Cara simpan duit gaji" maxlength="150"></span></label>
-    <fieldset class="blok"><legend>Aplikasi atau laman web</legend><div id="p-app"></div><button type="button" class="pautan" id="p-tambah-app">Tambah aplikasi</button></fieldset>
-    <fieldset class="blok"><legend>Video berkaitan</legend><div id="p-video"></div><button type="button" class="pautan" id="p-tambah-video">Tambah video</button></fieldset>
+    <label class="medan">Aplikasi atau laman web<textarea id="p-app" class="kotak" rows="3" maxlength="4000" autocapitalize="sentences" placeholder="CapCut: https://capcut.com"></textarea></label>
+    <label class="medan">Video berkaitan<textarea id="p-video" class="kotak" rows="3" maxlength="4000" autocapitalize="sentences" placeholder="Bajet 50/30/20&#10;https://youtu.be/..."></textarea></label>
     <details id="p-kotak-shopee" class="blok"><summary><span>Senarai link Shopee<small id="p-kira-shopee"></small></span></summary>
-      <p class="malap">Isi sekali. Masuk sendiri dalam setiap video.</p><div id="p-shopee"></div><button type="button" class="pautan" id="p-tambah-shopee">Tambah barang</button></details>
+      <p class="malap">Isi sekali. Masuk sendiri dalam setiap video.</p><textarea id="p-shopee" class="kotak" rows="3" maxlength="4000" autocapitalize="sentences" placeholder="1. Tripod: https://s.shopee.com.my/...&#10;2. Mic: https://s.shopee.com.my/..." aria-label="Senarai link Shopee"></textarea></details>
     <details id="p-kotak-penutup" class="blok"><summary><span>Link penutup<small id="p-kira-penutup"></small></span></summary>
-      <p class="malap">Isi sekali. Masuk sendiri dalam setiap video.</p><div id="p-penutup"></div><button type="button" class="pautan" id="p-tambah-penutup">Tambah link</button></details>
+      <p class="malap">Isi sekali. Masuk sendiri dalam setiap video.</p><textarea id="p-penutup" class="kotak" rows="3" maxlength="4000" autocapitalize="sentences" placeholder="Telegram: https://t.me/...&#10;TikTok: https://tiktok.com/@..." aria-label="Link penutup"></textarea></details>
     <label class="medan">Hashtag video<span><input id="p-hashtag" type="text" placeholder="Contoh: kewangan simpanduit" autocapitalize="none" maxlength="600"></span></label>
   </form>
   <div class="huraian-hasil" id="p-kotak">

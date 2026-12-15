@@ -230,15 +230,8 @@ body[data-alat=poster]:has(.pilih-warna){--tinggi:42svh}
 
 .huraian-borang{display:flex;flex-direction:column;gap:20px;padding:16px;background:var(--hijau-lembut)}
 .blok{min-width:0}
-.blok legend{padding-bottom:8px}
-.pasangan{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 44px;margin-bottom:8px;border:2px solid var(--dakwat);border-radius:10px;background:var(--kertas)}
-.pasangan input{min-width:0;height:46px;padding:0 0 0 12px;border:0;border-radius:8px;background:none;color:var(--dakwat);font:inherit}
-.pasangan input+input{border-top:1px solid var(--garis);border-radius:0 0 8px 8px}
-.pasangan .buang{grid-area:1/2/3/3;border:0;background:none;color:var(--dakwat);cursor:pointer;position:relative}
-.pasangan .buang::before,.pasangan .buang::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:2px;margin:-1px 0 0 -8px;background:currentColor;transform:rotate(45deg)}
-.pasangan .buang::after{transform:rotate(-45deg)}
+.kotak{display:block;width:100%;min-height:92px;padding:10px 12px;border:2px solid var(--dakwat);border-radius:10px;background:var(--kertas);color:var(--dakwat);font:inherit;font-weight:400;resize:none;overflow:hidden;overflow-wrap:anywhere}
 .salah{color:var(--salah);font-size:15px;font-weight:600}
-.pasangan .salah{grid-column:1/-1;padding:6px 12px 8px;border-top:1px solid var(--garis)}
 details.blok summary{margin:0}
 details.blok small{display:block;font-size:15px;font-weight:400;color:var(--malap)}
 details.blok>.malap{padding:4px 0 10px;font-size:15px}
