@@ -1,7 +1,7 @@
-// Simpanan gambar dalam telefon (IndexedDB). Digunakan untuk templat poster dan ikon sendiri.
+// Simpanan dalam telefon (IndexedDB). Digunakan untuk templat, ikon sendiri, invoice dan pelanggan.
 const buka = () => new Promise((ok, gagal) => {
-  const r = indexedDB.open('setempat', 1);
-  r.onupgradeneeded = () => { for (const n of ['templat', 'ikon']) r.result.createObjectStore(n, { keyPath: 'id', autoIncrement: true }); };
+  const r = indexedDB.open('setempat', 2);
+  r.onupgradeneeded = () => { for (const n of ['templat', 'ikon', 'invois', 'pelanggan']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id', autoIncrement: true }); };
   r.onsuccess = () => ok(r.result); r.onerror = () => gagal(r.error);
 });
 async function kerja(kedai, mod, fn) {
