@@ -7,7 +7,8 @@ import { ambilTerima, iaVideo } from './terima.js';
 import './teks.js';
 import './tag.js';
 import './huraian.js';
-import { modPenyunting } from './thumbnail.js';
+import { bukaSensor, pasangHantar } from './sensor.js';
+import { modPenyunting, titipGambar } from './thumbnail.js';
 
 const ALAT = {
   utama: { tajuk: 'Setempat', seksyen: 'utama', warna: '#FFFFFF' },
@@ -19,6 +20,7 @@ const ALAT = {
   thumbnail: { tajuk: tr('Thumbnail YouTube'), seksyen: 'thumbnail', warna: '#F28C38' },
   poster: { tajuk: tr('Poster TikTok'), seksyen: 'thumbnail', warna: '#F4A6C1' },
   huraian: { tajuk: tr('Description YouTube'), seksyen: 'huraian', warna: '#1F6B4C' },
+  sensor: { tajuk: tr('Auto Sensor'), seksyen: 'sensor', warna: '#8FD9C0' },
   tag: { tajuk: tr('Tag YouTube'), seksyen: 'tag', warna: '#C9352A' },
 };
 
@@ -54,12 +56,13 @@ addEventListener('hashchange', tukar);
 tukar();
 
 // Seret dan lepas fail di komputer
-for (const [id, buka] of [['latar', bukaLatar], ['video', bukaKeGambar]]) {
+for (const [id, buka] of [['latar', bukaLatar], ['sensor', bukaSensor], ['video', bukaKeGambar]]) {
   const s = $(id);
   s.addEventListener('dragover', (e) => { e.preventDefault(); s.classList.add('jatuh'); });
   s.addEventListener('dragleave', (e) => { if (!s.contains(e.relatedTarget)) s.classList.remove('jatuh'); });
   s.addEventListener('drop', (e) => { e.preventDefault(); s.classList.remove('jatuh'); const f = e.dataTransfer.files[0]; if (f) buka(f); });
 }
 
+pasangHantar((gambar, alat) => { history.pushState(null, '', '#' + alat); laluan(); titipGambar(gambar); });
 pasangBahasa(() => !lapang());
 jagaVersi();

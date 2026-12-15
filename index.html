@@ -31,6 +31,7 @@
  <nav class="petak-petak" aria-label="Alat">
   <a href="#thumbnail" class="petak-thumbnail"><span><b>Thumbnail YouTube</b>Latar, teks, gambar app</span><img src="ikon/petak-thumbnail.svg" alt="" width="160" height="90"></a>
   <a href="#poster" class="petak-poster"><span><b>Poster TikTok</b>Templat, teks, ikon klik</span><img src="ikon/petak-poster.svg" alt="" width="160" height="90"></a>
+  <a href="#sensor" class="petak-sensor"><span><b>Auto Sensor</b>Kaburkan maklumat peribadi</span><img src="ikon/petak-sensor.svg" alt="" width="160" height="90"></a>
   <a href="#latar" class="petak-latar"><span><b>Buang latar gambar</b>Lutsinar atau warna</span><img src="ikon/petak-latar.svg" alt="" width="160" height="90"></a>
   <a href="#latar-video" class="petak-video"><span><b>Buang latar video</b>Hingga 20 saat</span><img src="ikon/petak-video.svg" alt="" width="160" height="90"></a>
   <a href="#video" class="petak-gambar"><span><b>Video ke gambar</b>Ambil bingkai</span><img src="ikon/petak-gambar.svg" alt="" width="160" height="90"></a>
@@ -161,6 +162,34 @@
   </div>
 </section>
 
+<!-- Auto Sensor -->
+<section id="sensor" class="alat" data-keadaan="mula" hidden>
+  <div class="s-pentas bila-hasil" id="s-pentas"><div id="s-isi"><canvas id="s-kanvas" role="img" aria-label="Screenshot dengan maklumat ditutup"></canvas><div id="s-lapis" aria-hidden="true"></div></div></div>
+  <div class="panel">
+    <div class="bila-mula timbun">
+      <img class="s-contoh" src="ikon/petak-sensor.svg" alt="" width="160" height="90">
+      <p class="besar">Pilih screenshot untuk disensor.</p>
+      <p class="malap">App cari nama, no. IC, telefon, emel, alamat, no. akaun dan jumlah RM. Fail diproses dalam pelayar ini dan tidak dimuat naik.</p>
+      <label class="btn">Pilih screenshot<input id="s-fail" type="file" accept="image/*"></label>
+    </div>
+    <div class="bila-kerja timbun">
+      <p class="besar" id="s-status" role="status"></p><progress id="s-maju" max="1" value="0" aria-label="Kemajuan"></progress><p class="malap" id="s-nota"></p>
+      <button type="button" class="btn dua" id="s-batal">Batalkan</button>
+    </div>
+    <div class="bila-hasil s-susun">
+      <p class="salah" id="s-gagal" hidden>Pengesanan automatik tak dapat dijalankan. Semak internet dan cuba lagi, atau seret pada gambar untuk tutup sendiri.</p>
+      <div class="baris"><p class="besar" id="s-tajuk" role="status"></p><span class="kanan zum"><output id="s-zumteks" hidden></output><button type="button" id="s-zumkurang" aria-label="Kecilkan">−</button><button type="button" id="s-zumtambah" aria-label="Besarkan">+</button></span></div>
+      <div class="pilih" role="group" aria-label="Cara tutup"><label><input type="radio" name="scara" value="blur" checked><span>Blur</span></label><label><input type="radio" name="scara" value="buang"><span>Buang</span></label></div>
+      <p class="malap">Tekan kotak untuk batalkan. Seret pada gambar untuk tambah kotak.</p>
+      <div id="s-jenis"></div>
+      <p class="tebal">Semak sekali lagi sebelum terbitkan. App mungkin terlepas sesuatu.</p>
+      <div class="s-pautan"><button type="button" class="pautan" data-hantar="thumbnail">Guna dalam thumbnail</button><button type="button" class="pautan" data-hantar="poster">Guna dalam poster</button><button type="button" class="pautan" data-semula>Pilih screenshot lain</button></div>
+      <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="s-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="s-turun">Muat turun</button></div>
+    </div>
+    <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih fail lain</button></div>
+  </div>
+</section>
+
 <!-- Description YouTube -->
 <section id="huraian" class="alat" hidden>
   <form class="huraian-borang" id="p-borang" autocomplete="off">
@@ -193,7 +222,7 @@
   <div class="n-panel">
     <p class="salah" id="n-salah" role="alert" hidden></p>
     <div data-p="latar">
-      <div id="n-tiada" class="n-susun"><p class="besar">Mula dengan gambar latar.</p><p class="malap" data-hanya="thumbnail">App akan kaburkannya supaya teks mudah dibaca. Tahap kabur boleh dilaras.</p><label class="btn">Pilih gambar latar<input id="n-latar1" type="file" accept="image/*"></label>
+      <div id="n-tiada" class="n-susun"><p class="besar">Mula dengan gambar latar.</p><p class="tebal" id="n-titip" role="status" hidden>Screenshot sedia. Pilih gambar latar atau templat, dan ia terus dimasukkan.</p><p class="malap" data-hanya="thumbnail">App akan kaburkannya supaya teks mudah dibaca. Tahap kabur boleh dilaras.</p><label class="btn">Pilih gambar latar<input id="n-latar1" type="file" accept="image/*"></label>
         <div class="n-templatsaya"><h2>Templat saya</h2><div id="n-senaraitemplat"></div><div id="n-templatkosong"><img id="n-gambarkosong" src="ikon/petak-thumbnail.svg" alt="" width="160" height="90"><p class="malap" data-hanya="thumbnail">Belum ada templat. Siapkan satu thumbnail, kemudian simpan sebagai templat di langkah Simpan.</p><p class="malap" data-hanya="poster" hidden>Belum ada templat. Siapkan satu poster, kemudian simpan sebagai templat di langkah Simpan.</p></div></div></div>
       <div id="n-ada" class="n-susun" hidden><div class="luncur"><span><span>Kabur</span><output>35</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Kabur">−</button><input id="n-kabur" type="range" min="0" max="100" value="35" aria-label="Kabur"><button type="button" data-langkah="1" aria-label="Tambah Kabur">+</button></div></div><div class="luncur"><span><span>Gelapkan</span><output>20</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Gelapkan">−</button><input id="n-gelap" type="range" min="0" max="80" value="20" aria-label="Gelapkan"><button type="button" data-langkah="1" aria-label="Tambah Gelapkan">+</button></div></div><div class="luncur"><span><span>Zum</span><output>100</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Zum">−</button><input id="n-zum" type="range" min="100" max="300" value="100" aria-label="Zum"><button type="button" data-langkah="1" aria-label="Tambah Zum">+</button></div></div><label class="btn dua">Tukar gambar latar<input id="n-latar2" type="file" accept="image/*"></label></div>
     </div>

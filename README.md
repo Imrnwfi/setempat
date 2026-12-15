@@ -62,5 +62,6 @@ Kod app: [MIT](LICENSE).
 | Model [U²-Netp](https://github.com/xuebinqin/U-2-Net), format ONNX daripada [rembg](https://github.com/danielgatis/rembg) | Apache 2.0 (`model/LICENSE`) |
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), dimuat dari jsDelivr | MIT |
 | Fon [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) | SIL OFL 1.1 (`font/OFL.txt`) |
+| Pembaca teks [Tesseract](https://github.com/tesseract-ocr/tesseract) melalui [tesseract.js-core](https://github.com/naptha/tesseract.js-core) 7.0.0 dan data bahasa `eng` (tessdata_fast) | Apache 2.0 (`ocr/LICENSE`) |
 | Fon [Luckiest Guy](https://fonts.google.com/specimen/Luckiest+Guy) | Apache 2.0 (`font/LICENSE-LuckiestGuy.txt`) |
 | Foto tangan (`gambar/tangan.webp`) | Dibekalkan oleh pemilik repo. Tidak termasuk dalam lesen MIT |
