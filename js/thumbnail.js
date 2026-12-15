@@ -60,6 +60,10 @@ function baris(t) { // bungkus ikut saiz, jadi susunan baris tak berubah bila te
   }
   return { baris: hasil, lebar: Math.max(...hasil.map((b) => ukur.measureText(b).width), 40) / 100 };
 }
+// Jarak antara baris (1 = saiz huruf). Outline yang tebal menambah jarak supaya baris atas dan bawah tak bertindih.
+const JARAK = 1.18, TINGGI = 0.96;
+const jarakBaris = (t) => JARAK + Math.max(0, t.garisTebal - 55) / 100 * 0.34;
+const tinggiTeks = (t, n) => (n - 1) * jarakBaris(t) + TINGGI;
 /** Topeng eraser. Calitan disimpan relatif kepada teks (1 = saiz huruf), jadi ia ikut bila teks digerak, dibesarkan atau diputar. */
 function topengPadam(t, w, h, f) {
   const k = kanvasBaru(w, h), c = k.getContext('2d'); c.lineCap = c.lineJoin = 'round';
@@ -71,8 +75,8 @@ function topengPadam(t, w, h, f) {
   return k;
 }
 function lukisTeks(c, t, S) {
-  const { baris: b, lebar } = baris(t), f = t.saiz * S, jarak = f * 0.96, p = f * 0.9;
-  const k = kanvasBaru(lebar * f + 2 * p, b.length * jarak + 2 * p), x = k.getContext('2d');
+  const { baris: b, lebar } = baris(t), f = t.saiz * S, jarak = f * jarakBaris(t), p = f * 0.9;
+  const k = kanvasBaru(lebar * f + 2 * p, tinggiTeks(t, b.length) * f + 2 * p), x = k.getContext('2d');
   x.font = `${f}px ${FON}`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.lineJoin = 'round';
   const tebal = t.garisTebal / 100 * f * 0.34;
   const tulis = (isi, garis) => b.forEach((l, i) => {
@@ -129,7 +133,7 @@ function lukisApp(c, a, S) {
 function gubah(c, S) { lukisLatar(c, S); s.app.forEach((a) => lukisApp(c, a, S)); s.teks.forEach((t) => lukisTeks(c, t, S)); }
 function saizItem(i) {
   if (i.jenis) return [i.jenis === 'asal' ? i.t * i.img.width / i.img.height : lebarTelefon(i), i.t];
-  const b = baris(i); return [(b.lebar + 0.16) * i.saiz, (b.baris.length * 0.96 + 0.1) * i.saiz];
+  const b = baris(i); return [(b.lebar + 0.16) * i.saiz, (tinggiTeks(i, b.baris.length) + 0.1) * i.saiz];
 }
 function lukis() {
   nanti ||= requestAnimationFrame(() => {
@@ -229,8 +233,8 @@ $('n-warnalain').oninput = (e) => tetapWarna(e.target.value.toUpperCase());
 $('n-isi').oninput = (e) => { pilih.isi = e.target.value; cip(s.teks, (x) => x.isi.replace(/\s+/g, ' ').slice(0, 14) || 'Kosong', $('n-cipteks')); lukis(); };
 $('n-tambahteks').onclick = () => { tambahTeks(); segar(); $('n-isi').focus({ preventScroll: true }); $('n-isi').select(); };
 $('n-dupteks').onclick = () => { // salinan penuh, dialihkan sedikit supaya kedua-duanya nampak
-  const [, t] = saizItem(pilih), bawah = pilih.y + t * 1.1;
-  const baru = { ...pilih, padam: pilih.padam?.map((p) => ({ ...p, titik: [...p.titik] })), x: pilih.x, y: bawah + t / 2 <= H ? bawah : had(pilih.y - t * 1.1, t / 2, H) };
+  const [, t] = saizItem(pilih), beza = baris(pilih).baris.length * jarakBaris(pilih) * pilih.saiz, bawah = pilih.y + beza;
+  const baru = { ...pilih, padam: pilih.padam?.map((p) => ({ ...p, titik: [...p.titik] })), x: pilih.x, y: bawah + t / 2 <= H ? bawah : had(pilih.y - beza, t / 2, H) };
   s.teks.splice(s.teks.indexOf(pilih) + 1, 0, baru); pilih = baru; segar();
 };
 $('n-buangteks').onclick = () => { s.teks.splice(s.teks.indexOf(pilih), 1); pilih = s.teks[0]; segar(); };
