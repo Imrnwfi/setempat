@@ -271,8 +271,9 @@ function teksSelaras() {
   return iso(d) === hariIni() ? tr('Diselaraskan {0}', jam) : tr('Diselaraskan {0}', `${tarikh(iso(d))}, ${jam}`);
 }
 function tunjukSelaras() {
-  const u = $('u-selaras'); u.hidden = !sambungan(); u.classList.toggle('salah', !!ralatSelaras && !sedang && navigator.onLine);
-  u.textContent = ralatSelaras && !sedang ? (navigator.onLine ? tr('Selaras gagal. Semak') : tr('Belum diselaraskan')) : teksSelaras();
+  // Ikon awan di skrin utama: siap, sedang, gagal atau luar talian
+  const u = $('u-selaras'), t = !navigator.onLine ? tr('Belum diselaraskan') : ralatSelaras && !sedang ? tr('Selaras gagal. Semak') : teksSelaras();
+  u.hidden = !sambungan(); u.dataset.s = !navigator.onLine ? 'luar' : sedang ? 'sedang' : ralatSelaras ? 'gagal' : 'siap'; u.setAttribute('aria-label', t); u.title = t;
   for (const e of isi.querySelectorAll('[data-selaras]')) { e.textContent = teksSelaras(); e.classList.toggle('salah', !!ralatSelaras && !sedang); } }
 const barisSelaras = () => el('p', { 'data-selaras': true, role: 'status', kelas: ralatSelaras && !sedang ? 'salah' : '' }, teksSelaras());
 const luar = (t, href) => el('a', { href, target: '_blank', rel: 'noopener', kelas: 'pautan' }, t);
@@ -300,6 +301,7 @@ function paparSelaras() {
 }
 /** Selaras seluruh app, dari mana-mana alat. Tiada apa-apa dihantar jika peranti ini belum disambungkan. */
 async function selarasSemua() { try { await (dimuat ||= muat()); } catch { dimuat = null; return; } selarasSekarang(); }
+addEventListener('offline', tunjukSelaras);
 for (const [x, n] of [[document, 'visibilitychange'], [window, 'online'], [window, 'setempat-ubah']]) x.addEventListener(n, () => { if (document.hidden) catat(); else selarasSemua(); });
 addEventListener('hashchange', () => { const { ubah } = catat(), utama = ['', '#', '#utama'].includes(location.hash); if (utama) muatJikaPerlu(); if (ubah || (utama && adaTertangguh())) selarasSemua(); });
 selarasSemua();
