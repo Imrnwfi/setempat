@@ -5,6 +5,7 @@ import { jagaVersi } from './kemaskini.js';
 import { ambilTerima, iaVideo } from './terima.js';
 import './teks.js';
 import './tag.js';
+import './huraian.js';
 
 const ALAT = {
   utama: { tajuk: 'Setempat', seksyen: 'utama', warna: '#FFFFFF' },
@@ -13,6 +14,7 @@ const ALAT = {
   video: { tajuk: 'Video ke gambar', seksyen: 'video', warna: '#F2BE3A' },
   teks: { tajuk: 'Teks ke .txt', seksyen: 'teks', warna: '#A9C4FF' },
   terima: { tajuk: 'Video dari galeri', seksyen: 'terima', warna: '#0B1F5E' },
+  huraian: { tajuk: 'Description YouTube', seksyen: 'huraian', warna: '#1F6B4C' },
   tag: { tajuk: 'Tag YouTube', seksyen: 'tag', warna: '#C9352A' },
 };
 

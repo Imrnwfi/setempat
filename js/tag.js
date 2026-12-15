@@ -37,7 +37,7 @@ export function janaTag(tajuk, awal = []) {
   return hasil;
 }
 
-async function salin(teks) {
+export async function salin(teks) {
   try { await navigator.clipboard.writeText(teks); return true; } catch {
     const a = document.createElement('textarea');
     a.value = teks; a.readOnly = true; a.style.cssText = 'position:fixed;opacity:0';

@@ -27,11 +27,12 @@
 <!-- Skrin utama -->
 <section id="utama">
  <nav class="petak-petak" aria-label="Alat">
-  <a href="#latar" class="petak-besar"><img src="ikon/contoh.svg" alt="" width="600" height="440"><span><b>Buang latar gambar</b>Lutsinar atau warna baharu</span></a>
+  <a href="#latar" class="petak-latar"><span><b>Buang latar gambar</b>Lutsinar atau warna</span><img src="ikon/petak-latar.svg" alt="" width="160" height="90"></a>
   <a href="#latar-video" class="petak-video"><span><b>Buang latar video</b>Hingga 20 saat</span><img src="ikon/petak-video.svg" alt="" width="160" height="90"></a>
   <a href="#video" class="petak-gambar"><span><b>Video ke gambar</b>Ambil bingkai</span><img src="ikon/petak-gambar.svg" alt="" width="160" height="90"></a>
   <a href="#teks" class="petak-teks"><span><b>Teks ke .txt</b>Tampal dan simpan</span><img src="ikon/petak-teks.svg" alt="" width="160" height="90"></a>
   <a href="#tag" class="petak-tag"><span><b>Tag YouTube</b>Jana dan salin</span><img src="ikon/petak-tag.svg" alt="" width="160" height="90"></a>
+  <a href="#huraian" class="petak-huraian"><span><b>Description YouTube</b>Isi, susun, salin</span><img src="ikon/petak-huraian.svg" alt="" width="160" height="90"></a>
  </nav>
  <p class="malap">Fail awak tidak dimuat naik ke mana-mana.</p>
 </section>
@@ -154,6 +155,26 @@
       <div class="tag-bawah"><button type="button" class="btn" id="g-semua">Salin semua tag</button></div>
     </div>
   </div>
+</section>
+
+<!-- Description YouTube -->
+<section id="huraian" class="alat" hidden>
+  <form class="huraian-borang" id="p-borang" autocomplete="off">
+    <label class="medan">Tajuk video<span><input id="p-tajuk" type="text" placeholder="Contoh: Cara simpan duit gaji" maxlength="150"></span></label>
+    <fieldset class="blok"><legend>Aplikasi atau laman web</legend><div id="p-app"></div><button type="button" class="pautan" id="p-tambah-app">Tambah aplikasi</button></fieldset>
+    <fieldset class="blok"><legend>Video berkaitan</legend><div id="p-video"></div><button type="button" class="pautan" id="p-tambah-video">Tambah video</button></fieldset>
+    <details id="p-kotak-shopee" class="blok"><summary><span>Senarai link Shopee<small id="p-kira-shopee"></small></span></summary>
+      <p class="malap">Isi sekali. Masuk sendiri dalam setiap video.</p><div id="p-shopee"></div><button type="button" class="pautan" id="p-tambah-shopee">Tambah barang</button></details>
+    <details id="p-kotak-penutup" class="blok"><summary><span>Link penutup<small id="p-kira-penutup"></small></span></summary>
+      <p class="malap">Isi sekali. Masuk sendiri dalam setiap video.</p><div id="p-penutup"></div><button type="button" class="pautan" id="p-tambah-penutup">Tambah link</button></details>
+    <label class="medan">Hashtag video<span><input id="p-hashtag" type="text" placeholder="Contoh: kewangan simpanduit" autocapitalize="none" maxlength="600"></span></label>
+  </form>
+  <div class="huraian-hasil" id="p-kotak">
+    <div class="baris"><h2>Hasil</h2><button type="button" class="pautan kanan" id="p-baharu">Video baharu</button></div>
+    <p class="malap" id="p-kira"></p><p class="salah" id="p-amaran" role="status"></p>
+    <div id="p-hasil" tabindex="0" aria-label="Description siap"></div>
+  </div>
+  <div class="huraian-bawah berdua"><button type="button" class="btn dua kongsi" id="p-lihat">Lihat hasil</button><button type="button" class="btn" id="p-salin">Salin description</button></div>
 </section>
 </main>
 <noscript><p class="besar">App ini perlukan JavaScript.</p></noscript>
