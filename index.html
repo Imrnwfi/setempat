@@ -41,7 +41,7 @@
   <a href="#noise" class="petak-noise"><span><b>Buang Noise</b>Voice over lebih jelas</span><img src="ikon/alat-noise.svg" alt="" width="104" height="104"></a>
   <a href="#invois" class="petak-invois"><span><b>Invoice</b>Buat, simpan, PDF</span><img src="ikon/alat-invois.svg" alt="" width="104" height="104"></a>
  </nav>
- <p class="malap">© Setempat 2026</p>
+ <p class="malap" id="u-kaki"><span>© Setempat 2026</span><a id="u-selaras" href="#invois/selaras" hidden></a></p>
 </section>
 
 <!-- Video dikongsi dari galeri -->
@@ -275,6 +275,7 @@
     <p class="salah" id="n-salah" role="alert" hidden></p>
     <div data-p="latar">
       <div id="n-tiada" class="n-susun"><p class="besar">Mula dengan gambar latar.</p><p class="malap" data-hanya="thumbnail">App akan kaburkannya supaya teks mudah dibaca. Tahap kabur boleh dilaras.</p><label class="btn">Pilih gambar latar<input id="n-latar1" type="file" accept="image/*"></label>
+        <div id="n-draf" hidden><img id="n-drafgambar" src="ikon/petak-thumbnail.svg" alt=""><div><h2>Kerja terakhir</h2><p class="malap" id="n-drafmasa"></p><div class="s-pautan"><button type="button" class="pautan" id="n-sambungdraf">Sambung kerja</button><button type="button" class="pautan" id="n-buangdraf">Buang</button></div></div></div>
         <div class="n-templatsaya"><h2>Templat saya</h2><p id="n-petuabuang" class="malap" hidden>Tekan lama pada templat untuk buang.</p><div id="n-senaraitemplat"></div><div id="n-templatkosong"><img id="n-gambarkosong" src="ikon/petak-thumbnail.svg" alt="" width="160" height="90"><p class="malap" data-hanya="thumbnail">Belum ada templat. Siapkan satu thumbnail, kemudian simpan sebagai templat di langkah Simpan.</p><p class="malap" data-hanya="poster" hidden>Belum ada templat. Siapkan satu poster, kemudian simpan sebagai templat di langkah Simpan.</p></div></div></div>
       <div id="n-ada" class="n-susun" hidden><div class="luncur"><span><span>Kabur</span><output>35</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Kabur">−</button><input id="n-kabur" type="range" min="0" max="100" value="35" aria-label="Kabur"><button type="button" data-langkah="1" aria-label="Tambah Kabur">+</button></div></div><div class="luncur"><span><span>Gelapkan</span><output>20</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Gelapkan">−</button><input id="n-gelap" type="range" min="0" max="80" value="20" aria-label="Gelapkan"><button type="button" data-langkah="1" aria-label="Tambah Gelapkan">+</button></div></div><div class="luncur"><span><span>Zum</span><output>100</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Zum">−</button><input id="n-zum" type="range" min="100" max="300" value="100" aria-label="Zum"><button type="button" data-langkah="1" aria-label="Tambah Zum">+</button></div></div><label class="btn dua">Tukar gambar latar<input id="n-latar2" type="file" accept="image/*"></label></div>
     </div>

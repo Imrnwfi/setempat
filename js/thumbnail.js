@@ -1,12 +1,12 @@
 // Penyunting thumbnail YouTube (1280 x 720) dan poster TikTok (1080 x 1920). Kedua-duanya berkongsi skrin ini;
 // MOD menyimpan apa yang berbeza. Kedudukan dikira dalam ruang W x H, kemudian dibesarkan semasa eksport.
-import { t as tr } from './bahasa.js';
+import { bahasa, t as tr } from './bahasa.js';
 import { $, keBlob, muatTurun } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { TEMPLAT, TEMPLAT_POSTER } from './templat.js';
 import { bukaWarna, warnaKini, catatWarna, warnaTerkini, petakWarna, keHex } from './warna.js';
 import { potong } from './crop.js';
-import { semua } from './simpanan.js';
+import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { buangBersama, simpanBersama } from './kongsi-data.js';
 import { sambungan } from './selaras.js';
 
@@ -166,7 +166,7 @@ function saizItem(i) {
 function lukis() {
   nanti ||= requestAnimationFrame(() => {
     nanti = 0; kongsi.semula();
-    gubah(kanvas.getContext('2d'), 1);
+    gubah(kanvas.getContext('2d'), 1); jadualDraf();
     kotak.hidden = !pilih || padam || !!pemilih || langkah === 'simpan' || langkah === 'latar';
     if (pilih) { const [w, h] = saizItem(pilih); Object.assign(kotak.style, { left: pilih.x / W * 100 + '%', top: pilih.y / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%', transform: `translate(-50%,-50%) rotate(${pilih.r}deg)` }); }
     if (langkah === 'simpan') for (const k of seksyen.querySelectorAll('[data-kecil]')) { const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; const t = iaPoster() ? W * 4 / 3 : H; c.drawImage(kanvas, 0, (H - t) / 2, W, t, 0, 0, k.width, k.height); } // grid profil TikTok memotong 3:4 di tengah
@@ -541,6 +541,54 @@ $('n-hapustemplat').onclick = async () => {
   try { await buangBersama('templat', r.id); } catch { /* sudah tiada */ }
 };
 
+/* ---------- Draf: kerja semasa disimpan sendiri dalam peranti ini, satu bagi setiap alat ---------- */
+let draf = {}, tundaDraf = 0;
+const giliranDraf = { thumbnail: 0, poster: 0 };
+const bloban = new WeakMap(), tandaDraf = { thumbnail: '', poster: '' }, tanpaImg = ({ img, ...a }) => a;
+const keBlobSekali = (img, maks) => { if (!bloban.has(img)) bloban.set(img, keFail(img, maks)); return bloban.get(img); };
+const nomborImg = new WeakMap(); let bilImg = 0;
+const noImg = (i) => { if (!nomborImg.has(i)) nomborImg.set(i, ++bilImg); return nomborImg.get(i); };
+function jadualDraf() { if (!s.latar) return; clearTimeout(tundaDraf); tundaDraf = setTimeout(simpanDraf, 1200); }
+async function simpanDraf() {
+  clearTimeout(tundaDraf); tundaDraf = 0; if (!s.latar) return;
+  const id = M.benda, kini = s, reka = JSON.parse(JSON.stringify({ ...petik(s, ['kabur', 'gelap', 'zum', 'px', 'py']), langkah, teks: s.teks, app: s.app.map(tanpaImg), ikon: s.ikon.map(tanpaImg) }));
+  const tanda = JSON.stringify([{ ...reka, langkah: 0 }, noImg(s.latar), s.app.map((a) => noImg(a.img)), s.ikon.map((a) => noImg(a.img))]);
+  if (tanda === tandaDraf[id]) return;
+  const g = ++giliranDraf[id], [kw, kh] = iaPoster() ? [180, 320] : [320, 180], k = kanvasBaru(kw, kh), tajam = iaPoster() ? 1 : 1.5;
+  k.getContext('2d').drawImage(kanvas, 0, 0, kw, kh);
+  try {
+    const r = { id, masa: Date.now(), reka, kecil: await keBlob(k, 'image/jpeg', 0.8), latar: await keBlobSekali(kini.latar, 2560 * tajam), app: await Promise.all(kini.app.map((a) => keBlobSekali(a.img, 1920 * tajam))), ikon: await Promise.all(kini.ikon.map((a) => (IKON.some((o) => o.id === a.ikon) ? null : keBlobSekali(a.img, 800)))) };
+    if (g !== giliranDraf[id]) return; // ada perubahan lebih baharu, atau draf sudah dibuang
+    await letakRekod('draf', r); draf[id] = r; tandaDraf[id] = tanda;
+  } catch (e) { console.warn('draf', e); }
+}
+async function buangDraf(id = M.benda) {
+  giliranDraf[id]++; clearTimeout(tundaDraf); tundaDraf = 0; delete draf[id]; tandaDraf[id] = ''; segarDraf();
+  try { await buangRekod('draf', id); } catch { /* simpanan disekat */ }
+}
+function segarDraf() {
+  const r = draf[M.benda]; $('n-draf').hidden = !r; if (!r) return;
+  r.url ||= URL.createObjectURL(r.kecil); $('n-drafgambar').src = r.url;
+  $('n-drafmasa').textContent = tr('Disimpan {0}', new Date(r.masa).toLocaleString(bahasa === 'en' ? 'en-GB' : 'ms-MY', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }));
+}
+async function sambungDraf() {
+  const r = draf[M.benda], m = M; if (!r) return;
+  const gambar = async (blob, maks) => { const i = await createImageBitmap(blob); bloban.set(i, Promise.resolve(blob)); return i; }, d = r.reka, baru = { ...awal(), ...petik(d, ['kabur', 'gelap', 'zum', 'px', 'py']) };
+  try {
+    baru.latar = await gambar(r.latar); baru.teks = d.teks;
+    baru.app = await Promise.all(d.app.map(async (a, i) => ({ ...a, img: await gambar(r.app[i]) })));
+    baru.ikon = await Promise.all(d.ikon.map(async (a, i) => ({ ...a, img: r.ikon[i] ? await gambar(r.ikon[i]) : await fotoDari(IKON.find((o) => o.id === a.ikon).url) })));
+  } catch (e) { console.warn(e); salah(tr('Kerja ini tak dapat dibuka.')); return; }
+  if (M !== m) return;
+  s = baru; pilih = null; latarSimpan = null; templatKini = null; dipilih = {}; salah('');
+  if (s.app.some((a) => a.jenis === 'kiri' || a.jenis === 'kanan')) fotoTangan.src ||= 'gambar/tangan.webp';
+  seksyen.dataset.keadaan = 'edit'; pergi(M.langkah[d.langkah] ? d.langkah : 'latar'); scrollTo(0, 0);
+}
+$('n-sambungdraf').onclick = sambungDraf;
+$('n-buangdraf').onclick = () => buangDraf();
+document.addEventListener('visibilitychange', () => { if (document.hidden && tundaDraf) simpanDraf(); });
+semua('draf').then((x) => { for (const r of x) draf[r.id] ||= r; segarDraf(); }, () => {});
+
 /* ---------- 4. Simpan ---------- */
 async function eksport() {
   await document.fonts.load(`100px ${FON}`);
@@ -590,7 +638,7 @@ if (['1', '3'].includes(lalai.simpan?.saiz)) seksyen.querySelector(`input[name=n
 let sah;
 $('n-baharu').onclick = () => {
   if (!sah) { $('n-baharu').textContent = tr('Tekan lagi untuk padam semua'); sah = setTimeout(() => { sah = 0; $('n-baharu').textContent = tr(`${Benda()} baharu`); }, 4000); return; }
-  clearTimeout(sah); sah = 0; $('n-baharu').textContent = tr(`${Benda()} baharu`); s = awal(); pilih = null; latarSimpan = null; dipilih = {}; templatKini = null; notaTemplat(''); $('n-nota').textContent = ''; seksyen.dataset.keadaan = 'mula'; pergi('latar');
+  buangDraf(); clearTimeout(sah); sah = 0; $('n-baharu').textContent = tr(`${Benda()} baharu`); s = awal(); pilih = null; latarSimpan = null; dipilih = {}; templatKini = null; notaTemplat(''); $('n-nota').textContent = ''; seksyen.dataset.keadaan = 'mula'; pergi('latar');
 };
 
 /* ---------- Seret, cubit dan putar terus pada gambar ---------- */
@@ -737,6 +785,7 @@ $('n-balik').onclick = () => pergi(LANGKAH[LANGKAH.indexOf(langkah) - 1]);
 /** Tukar antara thumbnail dan poster. Kerja dalam kedua-duanya kekal. */
 export function modPenyunting(id) {
   if (M === MOD[id]) return;
+  if (tundaDraf) simpanDraf();
   tamatPadam(); tamatWarna(true); Object.assign(M, { kini: { s, pilih, langkah, dipilih, jenisAkhir, templatKini } });
   seksyen.dataset.lain = s.latar ? '1' : ''; notaTemplat(''); $('n-namatemplat').value = '';
   M = MOD[id]; ({ W, H } = M); LANGKAH = Object.keys(M.langkah); lalai = bacaLalai(); sendiri = bacaSendiri(); latarSimpan = null; gerak = null; jari.clear();
@@ -747,7 +796,7 @@ export function modPenyunting(id) {
   for (const e of seksyen.querySelectorAll('[data-hanya]')) e.hidden = e.dataset.hanya !== id;
   $('n-namastroke').textContent = M.outline; $('n-saizapp').min = M.minApp; $('n-baharu').textContent = tr(`${Benda()} baharu`); $('n-nota').textContent = ''; salah('');
   seksyen.dataset.keadaan = s.latar ? 'edit' : 'mula'; $('n-gambarkosong').src = `ikon/petak-${M.benda}.svg`;
-  muatTemplat(); if (iaPoster()) muatIkon();
+  muatTemplat(); segarDraf(); if (iaPoster()) muatIkon();
   segar();
 }
 segar(); muatTemplat();

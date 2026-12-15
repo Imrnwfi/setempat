@@ -42,5 +42,43 @@
         }
       ]
     }
-  }
+  },
+  "shortcuts": [
+    {
+      "name": "Thumbnail YouTube",
+      "short_name": "Thumbnail",
+      "url": "./#thumbnail",
+      "icons": [
+        {
+          "src": "ikon/pintas-thumbnail.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Poster TikTok",
+      "short_name": "Poster",
+      "url": "./#poster",
+      "icons": [
+        {
+          "src": "ikon/pintas-poster.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Invoice baharu",
+      "short_name": "Invoice",
+      "url": "./#invois/edit",
+      "icons": [
+        {
+          "src": "ikon/pintas-invois.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
 }

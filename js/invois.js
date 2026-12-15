@@ -270,7 +270,10 @@ function teksSelaras() {
   const d = new Date(s.masa), jam = `${dua(d.getHours())}:${dua(d.getMinutes())}`;
   return iso(d) === hariIni() ? tr('Diselaraskan {0}', jam) : tr('Diselaraskan {0}', `${tarikh(iso(d))}, ${jam}`);
 }
-function tunjukSelaras() { for (const e of isi.querySelectorAll('[data-selaras]')) { e.textContent = teksSelaras(); e.classList.toggle('salah', !!ralatSelaras && !sedang); } }
+function tunjukSelaras() {
+  const u = $('u-selaras'); u.hidden = !sambungan(); u.classList.toggle('salah', !!ralatSelaras && !sedang && navigator.onLine);
+  u.textContent = ralatSelaras && !sedang ? (navigator.onLine ? tr('Selaras gagal. Semak') : tr('Belum diselaraskan')) : teksSelaras();
+  for (const e of isi.querySelectorAll('[data-selaras]')) { e.textContent = teksSelaras(); e.classList.toggle('salah', !!ralatSelaras && !sedang); } }
 const barisSelaras = () => el('p', { 'data-selaras': true, role: 'status', kelas: ralatSelaras && !sedang ? 'salah' : '' }, teksSelaras());
 const luar = (t, href) => el('a', { href, target: '_blank', rel: 'noopener', kelas: 'pautan' }, t);
 const GH_REPO = 'https://github.com/new?name=setempat-data&visibility=private', GH_TOKEN = 'https://github.com/settings/personal-access-tokens/new?name=Setempat&description=Selaras%20invoice&expires_in=366&contents=write';
@@ -306,6 +309,7 @@ const PAPARAN = { '': paparSenarai, edit: paparEdit, lihat: paparLihat, pelangga
 let kini = null;
 function papar() {
   const p = location.hash.split('/')[1] || '', k = Object.hasOwn(PAPARAN, p) ? p : '';
+  if (k === 'edit' && !ed && !tetapan.name) { pergi(); return; } // dibuka dari pintasan sebelum maklumat diisi
   if (k !== 'pelanggan') editPelanggan = null;
   seksyen.dataset.keadaan = ed || editPelanggan || k === 'tetapan' || (k === 'selaras' && !sambungan()) ? 'edit' : 'mula'; // app tak dimuat semula sendiri semasa borang sedang diisi
   const n = nota; nota = '';

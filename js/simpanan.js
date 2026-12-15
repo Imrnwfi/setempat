@@ -1,7 +1,7 @@
 // Simpanan dalam telefon (IndexedDB). Digunakan untuk templat, ikon sendiri, invoice dan pelanggan.
 const buka = () => new Promise((ok, gagal) => {
-  const r = indexedDB.open('setempat', 3);
-  r.onupgradeneeded = () => { for (const n of ['templat', 'ikon', 'invois', 'pelanggan', 'selaras']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id', autoIncrement: true }); };
+  const r = indexedDB.open('setempat', 4);
+  r.onupgradeneeded = () => { for (const n of ['templat', 'ikon', 'invois', 'pelanggan', 'selaras', 'draf']) if (!r.result.objectStoreNames.contains(n)) r.result.createObjectStore(n, { keyPath: 'id', autoIncrement: true }); };
   r.onsuccess = () => ok(r.result); r.onerror = () => gagal(r.error);
 });
 async function kerja(kedai, mod, fn) {

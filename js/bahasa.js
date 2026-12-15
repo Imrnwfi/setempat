@@ -1,6 +1,12 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Sambung kerja': 'Continue',
+  'Kerja terakhir': 'Last work',
+  'Disimpan {0}': 'Saved {0}',
+  'Kerja ini tak dapat dibuka.': 'This work can\'t be opened.',
+  'Selaras gagal. Semak': 'Sync failed. Check',
+  'Belum diselaraskan': 'Not synced yet',
   'Tekan lama pada templat untuk buang.': 'Press and hold a template to delete it.',
   'Buang "{0}"?': 'Delete "{0}"?',
   'Templat ini akan hilang di semua device awak. Ia tak boleh dipulihkan.': 'This template will disappear from all your devices. It can\'t be recovered.',
