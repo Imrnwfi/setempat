@@ -52,8 +52,7 @@ export function susun(d) {
     senarai('APLIKASI DAN LAMAN WEB', sah(d.app), sebaris),
     senarai('VIDEO BERKAITAN', sah(d.video), duaBaris),
     senarai('SENARAI LINK SHOPEE', sah(d.shopee), (b, i) => `${i + 1}. ${sebaris(b)}`),
-    sah(d.penutup).map(sebaris).join('\n'),
-    kemasHashtag(d.hashtag).join(' '),
+    [...sah(d.penutup).map(sebaris), kemasHashtag(d.hashtag).join(' ')].filter(Boolean).join('\n'), // hashtag rapat di bawah link penutup
   ].filter(Boolean).join('\n\n');
 }
 

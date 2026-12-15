@@ -1,13 +1,42 @@
 import { $ } from './util.js';
 
 const HAD = 500;
-const HENTI = new Set(('cara buat macam mana bagaimana nak resepi panduan langkah tips belajar yang dan atau di ke dari untuk dengan ini itu saya awak kami kita ada tak jadi paling sangat pada oleh '
-  + 'the a an how to make of in on for and with my is are review ulasan vlog tutorial unboxing gameplay bawah atas hari malam').split(' '));
-// Saluran ini tentang tutorial dan kewangan, jadi jenis video dikesan daripada tajuk.
-const KEWANGAN = /(^|\s)(duit|wang|kewangan|simpan(an)?|tabung(an)?|labur|pelabur(an)?|saham|bursa|asb|asnb|kwsp|epf|perkeso|ptptn|hutang|pinjaman|loan|gaji|bajet|budget|cukai|lhdn|e-filing|efiling|insurans|takaful|emas|kripto|crypto|bitcoin|dividen|dividend|etf|unit trust|amanah|kredit|bank|kaya|pendapatan|income|money|finance|financial|invest(ing|ment)?|saving(s)?|persaraan|pencen|zakat|rumah pertama|kos sara hidup)(?=\s|$)/;
-const AJAR = /(^|\s)(cara|macam mana|bagaimana|tutorial|panduan|langkah|belajar|tips|how to|guide)(?=\s|$)/;
-const TUTORIAL = (p) => [`cara ${p}`, `tutorial ${p}`, `${p} untuk pemula`, `panduan ${p}`, `${p} langkah demi langkah`, `tips ${p}`, 'tutorial bahasa melayu', 'tutorial malaysia'];
-const WANG = (p) => [`${p} malaysia`, `tips ${p}`, `${p} untuk pemula`, 'kewangan malaysia', 'tips kewangan', 'urus duit', 'pengurusan kewangan', 'literasi kewangan', 'kewangan peribadi'];
+const SASARAN = 350; // beberapa tag yang tepat lebih baik daripada memenuhkan had
+// Perkataan yang memisahkan frasa. Frasa diambil bersebelahan supaya tag berbunyi seperti carian sebenar.
+const HENTI = new Set(('cara buat macam mana bagaimana nak yang dan atau di ke dari daripada untuk dengan ini itu saya awak anda kami kita korang ada tak tidak jadi paling sangat pada oleh guna gunakan pakai '
+  + 'boleh berapa kenapa mengapa apa siapa bila mana perlu patut kena wajib tahu sebelum selepas lepas jangan rugi mesti supaya agar kalau jika bawah atas setiap bulan hari tahun sahaja je dalam masa '
+  + 'masih lagi tengok tonton memang benar betul sebenarnya '
+  + 'resepi panduan langkah tips belajar tutorial review ulasan vlog unboxing lengkap terkini terbaru mudah senang cepat '
+  + 'the a an how to what why when which best of in on for and with my your is are do i you using use step by guide beginners beginner').split(' '));
+
+// Topik dalam niche saluran: cara lain orang mencari perkara yang sama, termasuk English, singkatan dan ejaan biasa.
+const TOPIK = [
+  [/\b(kwsp|epf)\b/, ['kwsp', 'epf', 'kwsp malaysia', 'epf malaysia', 'i-akaun kwsp', 'i akaun'], 'wang', 1],
+  [/\b(asb|asnb|amanah saham)\b/, ['asb', 'asnb', 'amanah saham bumiputera', 'pelaburan asb', 'dividen asb'], 'wang', 1],
+  [/\b(lhdn|e-?filing|cukai)\b/, ['e-filing lhdn', 'efiling', 'e filing', 'cukai pendapatan', 'income tax malaysia', 'lhdn'], 'wang', 1],
+  [/\b(ptptn)\b/, ['ptptn', 'pinjaman ptptn', 'bayar ptptn'], 'wang', 1],
+  [/\b(tabung haji|th)\b/, ['tabung haji', 'simpanan tabung haji'], 'wang', 1],
+  [/\b(saham|bursa|stock|stocks)\b/, ['pelaburan saham', 'saham malaysia', 'bursa malaysia', 'saham untuk pemula', 'stock market malaysia'], 'wang'],
+  [/\b(etf|unit trust|pelaburan|labur|melabur|invest|investing|investment)\b/, ['pelaburan', 'pelaburan malaysia', 'pelaburan untuk pemula', 'invest malaysia', 'cara melabur'], 'wang'],
+  [/\b(emas|gold)\b/, ['simpan emas', 'pelaburan emas', 'emas malaysia', 'gold investment malaysia'], 'wang'],
+  [/\b(kripto|crypto|bitcoin)\b/, ['kripto malaysia', 'crypto malaysia', 'bitcoin malaysia'], 'wang'],
+  [/\b(hutang|pinjaman|loan)\b/, ['urus hutang', 'cara bayar hutang', 'selesaikan hutang', 'pinjaman peribadi'], 'wang'],
+  [/\b(kad kredit|credit card)\b/, ['kad kredit malaysia', 'credit card malaysia', 'cara guna kad kredit'], 'wang'],
+  [/\b(takaful|insurans|insurance)\b/, ['takaful malaysia', 'insurans malaysia', 'medical card malaysia'], 'wang'],
+  [/\b(bajet|budget|belanjawan)\b/, ['cara buat bajet', 'bajet bulanan', 'budget bulanan', 'urus gaji'], 'wang'],
+  [/\b(simpan|simpanan|jimat|menabung|tabungan|saving|savings)\b/, ['cara simpan duit', 'tips simpan duit', 'cara jimat duit', 'simpanan bulanan', 'saving money malaysia'], 'wang'],
+  [/\b(gaji|salary)\b/, ['urus gaji', 'cara urus gaji'], 'wang'],
+  [/\b(persaraan|pencen|retirement)\b/, ['simpanan persaraan', 'rancang persaraan'], 'wang'],
+  [/\b(side income|pendapatan|duit tambahan)\b/, ['pendapatan sampingan', 'side income malaysia', 'cara buat duit tambahan'], 'wang'],
+  [/\bcap ?cut\b/, ['capcut', 'cap cut', 'tutorial capcut', 'cara edit video capcut', 'capcut tutorial malay'], 'ajar'],
+  [/\bcanva\b/, ['canva', 'tutorial canva', 'cara guna canva', 'canva tutorial malay'], 'ajar'],
+  [/\b(excel|google sheets?|spreadsheet)\b/, ['tutorial excel', 'excel untuk pemula', 'google sheet', 'formula excel'], 'ajar'],
+  [/\b(chatgpt|claude|gemini|ai)\b/, ['tutorial ai', 'cara guna ai', 'ai tools malaysia'], 'ajar'],
+  [/\bshopee\b/, ['shopee malaysia', 'cara beli di shopee'], 'ajar'],
+  [/\b(tng|touch ?n ?go)\b/, ['tng ewallet', 'touch n go', 'touch n go ewallet'], 'ajar'],
+  [/\b(duitnow|maybank|cimb|mae|bank islam|rhb)\b/, ['online banking malaysia', 'perbankan online'], 'ajar'],
+];
+const WANG = /(^|\s)(duit|wang|kewangan|money|finance|financial|bank|kaya|zakat|kos sara hidup|dividen|kredit)(?=\s|$)/;
 
 // YouTube mengira koma, dan tanda petik bagi tag yang ada ruang.
 const kos = (t) => t.length + (t.includes(' ') ? 2 : 0) + 1;
@@ -20,19 +49,39 @@ const pecah = (teks) => { // senarai koma kepada tag unik yang muat
   return hasil;
 };
 
-/** awal: tag yang sudah ada dan sentiasa di hadapan. */
-export function janaTag(tajuk, awal = []) {
-  const bersih = tajuk.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').replace(/\s+/g, ' ').trim();
+/**
+ * Susunan ikut kepentingan: tag saluran, frasa utama, tajuk penuh, carian yang serupa, kemudian tag luas.
+ * awal: tag yang sudah ada dan sentiasa di hadapan.
+ */
+export function janaTag(tajuk, awal = [], tahun = new Date().getFullYear()) {
+  const bersih = tajuk.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').replace(/(^|\s)-+|-+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
   if (!bersih) return [];
-  const nombor = (k) => /^\d/.test(k), kata = bersih.split(' '), isi = kata.filter((k) => !HENTI.has(k) && !/^\d$/.test(k));
-  const x = isi.slice(0, 4).join(' ') || bersih, p = isi.slice(0, 2).join(' ') || x;
-  const pasang = kata.slice(0, -1).map((k, i) => [k, kata[i + 1]]).filter((b) => b.every((k) => isi.includes(k) && !nombor(k))).map((b) => b.join(' '));
-  const wang = KEWANGAN.test(bersih), ajar = AJAR.test(bersih) || !wang;
-  const hasil = [...awal], ada = new Set(awal.map((t) => t.toLowerCase()));
+  const frasa = [[]];
+  for (const k of bersih.split(' ')) { if (HENTI.has(k)) { if (frasa.at(-1).length) frasa.push([]); } else frasa.at(-1).push(k); }
+  // Nombor tunggal di hadapan ("5 tips") dan tahun bukan sebahagian frasa utama.
+  const f = frasa.map((x) => x.filter((k, i) => !/^20\d\d$/.test(k) && !(i === 0 && /^\d+$/.test(k)))).filter((x) => x.length);
+  const kena = TOPIK.filter(([r]) => r.test(bersih)), wang = kena.some((t) => t[2] === 'wang') || WANG.test(bersih);
+  const utama = f[0] || [bersih], pendek = (utama.length > 3 ? utama.slice(0, kena.length ? 2 : 3) : utama).join(' '), penuh = utama.slice(0, 5).join(' ');
+  const gabung = f[1] && pendek.split(' ').length + f[1].length <= 4 ? `${pendek} ${f[1].join(' ')}` : '';
+  const badan = kena.find((t) => t[3])?.[1][0]; // topik yang peraturannya berubah setiap tahun
+  const ajar = /(^|\s)(cara|macam mana|bagaimana|panduan|langkah|tutorial|belajar|tips|how to)(?=\s|$)/.test(bersih) && pendek.includes(' ');
+  const tahunTajuk = /\b20\d\d\b/.exec(bersih)?.[0];
+  const calon = [
+    gabung, penuh, bersih, pendek,
+    ajar && `cara ${pendek}`,
+    badan ? `${badan} ${tahunTajuk || tahun}` : tahunTajuk && `${pendek} ${tahunTajuk}`,
+    wang && !badan && !/malaysia/.test(pendek) && `${pendek} malaysia`,
+    ajar && !badan && `${pendek} untuk pemula`,
+    // Ambil bergilir supaya setiap topik dalam tajuk dapat tempat.
+    ...Array.from({ length: 6 }, (_, i) => kena.map((t) => t[1][i])).flat(),
+    ...f.slice(1).map((x) => x.join(' ')).filter((x) => x.includes(' ')),
+    ...(wang ? ['kewangan malaysia', 'tips kewangan', 'urus duit'] : [`tutorial ${pendek}`, 'tutorial bahasa melayu']),
+  ];
+  const hasil = [...awal], ada = new Set(awal.map((t) => t.toLowerCase())), had = Math.min(HAD, jumlah(awal) + SASARAN);
   let n = jumlah(awal);
-  for (const t of new Set([x, bersih, ...(ajar ? TUTORIAL(p) : []), ...(wang ? WANG(p) : []), ...pasang, ...isi.filter((k) => k.length > 3 && !nombor(k))])) {
-    if (ada.has(t) || t.length > 60 || n + kos(t) > HAD) continue;
-    hasil.push(t); n += kos(t);
+  for (const t of calon) {
+    if (!t || ada.has(t) || t.length > 70 || n + kos(t) > had) continue;
+    ada.add(t); hasil.push(t); n += kos(t);
   }
   return hasil;
 }
