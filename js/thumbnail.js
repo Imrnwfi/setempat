@@ -3,7 +3,7 @@ import { $, keBlob, muatTurun } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { TEMPLAT } from './templat.js';
 
-const W = 1280, H = 720, MAKS_BAIT = 2e6, MAKS_APP = 3, SIMPAN = 'setempat-templat-app';
+const W = 1280, H = 720, MAKS_BAIT = 2e6, MAKS_APP = 3, MAKS_TEKS = 8, SIMPAN = 'setempat-templat-app';
 const FON = '"Luckiest Guy"';
 const LANGKAH = ['latar', 'teks', 'app', 'simpan'];
 const WARNA = [['#FFFFFF', 'Putih'], ['#FFE600', 'Kuning'], ['#FF2A1F', 'Merah'], ['#2BD94A', 'Hijau'], ['#19B5FF', 'Biru'], ['#FF7A00', 'Oren'], ['#FF4FB0', 'Merah jambu'], ['#000000', 'Hitam']];
@@ -11,7 +11,13 @@ const seksyen = $('thumbnail'), pentas = $('n-pentas'), kanvas = $('n-kanvas'), 
 const kanvasBaru = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) });
 const had = (v, a, b) => Math.min(b, Math.max(a, v));
 
-const awal = () => ({ latar: null, kabur: 35, gelap: 20, zum: 100, px: 0, py: 0, teks: [], app: [] });
+/* Default pengguna bagi setiap langkah: { latar, teks, app, simpan }. Disimpan dalam pelayar sahaja. */
+const DEFAULT = 'setempat-thumbnail-default';
+let lalai = {};
+try { const d = JSON.parse(localStorage.getItem(DEFAULT)); if (d && typeof d === 'object') lalai = d; } catch { /* simpanan disekat */ }
+const simpanLalai = () => { try { localStorage.setItem(DEFAULT, JSON.stringify(lalai)); return true; } catch { return false; } };
+
+const awal = () => ({ latar: null, kabur: lalai.latar?.kabur ?? 35, gelap: lalai.latar?.gelap ?? 20, zum: 100, px: 0, py: 0, teks: [], app: [] });
 let s = awal(), pilih = null, langkah = 'latar', gaya = 'warna', latarSimpan = null, nanti = 0;
 
 /* ---------- Lukisan ---------- */
@@ -140,10 +146,24 @@ function segar() {
   for (const k of ['kabur', 'gelap', 'zum']) letak(`n-${k}`, s[k]);
   if (langkah === 'teks') segarTeks();
   if (langkah === 'app') segarApp();
+  segarLalai();
   lukis();
 }
-function letak(id, v) { $(id).value = v; $(id).previousElementSibling.lastElementChild.textContent = Math.round(v); }
-function gelongsor(id, fn) { $(id).oninput = (e) => { fn(Number(e.target.value)); e.target.previousElementSibling.lastElementChild.textContent = Math.round(e.target.value); lukis(); }; }
+const nilaiEl = (e) => e.closest('.luncur').querySelector('output');
+function hujung(e) { const [a, b] = e.parentElement.querySelectorAll('button'); a.disabled = Number(e.value) <= Number(e.min); b.disabled = Number(e.value) >= Number(e.max); }
+function letak(id, v) { $(id).value = v; nilaiEl($(id)).textContent = Math.round(v); hujung($(id)); }
+function gelongsor(id, fn) { $(id).oninput = (e) => { fn(Number(e.target.value)); nilaiEl(e.target).textContent = Math.round(e.target.value); hujung(e.target); lukis(); }; }
+// Butang - dan +: sekali tekan satu langkah, tekan lama untuk terus bergerak.
+for (const b of seksyen.querySelectorAll('[data-langkah]')) {
+  const e = b.parentElement.querySelector('input');
+  let masa;
+  const henti = () => clearTimeout(masa);
+  const gerakkan = () => { const v = had(Math.round(Number(e.value)) + Number(b.dataset.langkah), Number(e.min), Number(e.max)); if (v === Number(e.value)) return false; e.value = v; e.dispatchEvent(new Event('input')); return true; };
+  b.onpointerdown = (p) => { if (p.button > 0) return; henti(); gerakkan(); let jeda = 400; const ulang = () => { if (!gerakkan()) return; jeda = jeda > 100 ? 80 : Math.max(25, jeda - 3); masa = setTimeout(ulang, jeda); }; masa = setTimeout(ulang, jeda); };
+  b.onpointerup = b.onpointerleave = b.onpointercancel = henti;
+  b.onclick = (k) => { if (!k.detail) gerakkan(); }; // papan kekunci
+  b.oncontextmenu = (k) => k.preventDefault();
+}
 
 /* ---------- 1. Latar ---------- */
 async function buka(fail) {
@@ -161,7 +181,7 @@ gelongsor('n-kabur', (v) => { s.kabur = v; }); gelongsor('n-gelap', (v) => { s.g
 /* ---------- 2. Teks ---------- */
 function tambahTeks() {
   const n = s.teks.length, asal = s.teks.at(-1);
-  pilih = { x: n ? 420 : 430, y: n ? 560 : 330, r: 0, saiz: n ? 84 : 128, isi: n ? 'Teks baharu' : 'Tajuk awak', warna: n ? '#FFFFFF' : '#FFE600', garis: '#000000', garisTebal: 55, bayangWarna: '#000000', bayang: 55, glowWarna: '#FF7A00', glow: 0, ...(asal && { garis: asal.garis, garisTebal: asal.garisTebal }) };
+  pilih = { x: n ? 420 : 430, y: n ? 560 : 330, r: 0, saiz: n ? 84 : 128, isi: n ? 'Teks baharu' : 'Tajuk awak', warna: n ? '#FFFFFF' : '#FFE600', garis: '#000000', garisTebal: 55, bayangWarna: '#000000', bayang: 55, glowWarna: '#FF7A00', glow: 0, ...(asal && { garis: asal.garis, garisTebal: asal.garisTebal }), ...lalai.teks?.[n] };
   s.teks.push(pilih);
 }
 const GAYA = { warna: ['warna'], outline: ['garis', 'garisTebal', 'Tebal'], shadow: ['bayangWarna', 'bayang', 'Kuat'], glow: ['glowWarna', 'glow', 'Kuat'] };
@@ -171,13 +191,13 @@ function cip(senarai, nama, el) {
 function segarTeks() {
   const t = pilih;
   cip(s.teks, (x) => x.isi.replace(/\s+/g, ' ').slice(0, 14) || 'Kosong', $('n-cipteks'));
-  $('n-tambahteks').hidden = s.teks.length >= 5; $('n-buangteks').hidden = s.teks.length < 2;
+  $('n-tambahteks').hidden = $('n-dupteks').hidden = s.teks.length >= MAKS_TEKS; $('n-buangteks').hidden = s.teks.length < 2;
   if ($('n-isi').value !== t.isi) $('n-isi').value = t.isi;
   const g = GAYA[gaya];
   $('n-warna').hidden = $('n-kuatkotak').hidden = !g; $('n-saizkotak').hidden = !!g;
   if (!g) { letak('n-saizteks', t.saiz); letak('n-putarteks', t.r); return; }
   $('n-kuatkotak').hidden = !g[1];
-  if (g[1]) { $('n-kuatnama').textContent = g[2]; letak('n-kuat', t[g[1]]); }
+  if (g[1]) { $('n-kuatnama').textContent = g[2]; $('n-kuat').setAttribute('aria-label', g[2]); letak('n-kuat', t[g[1]]); }
   const ada = WARNA.some(([w]) => w === t[g[0]]);
   for (const b of $('n-warna').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.w === t[g[0]]);
   $('n-warnalain').value = t[g[0]].toLowerCase(); $('n-warnalain').classList.toggle('aktif', !ada);
@@ -191,6 +211,11 @@ $('n-warna').prepend(...WARNA.map(([w, n]) => { const b = document.createElement
 $('n-warnalain').oninput = (e) => tetapWarna(e.target.value.toUpperCase());
 $('n-isi').oninput = (e) => { pilih.isi = e.target.value; cip(s.teks, (x) => x.isi.replace(/\s+/g, ' ').slice(0, 14) || 'Kosong', $('n-cipteks')); lukis(); };
 $('n-tambahteks').onclick = () => { tambahTeks(); segar(); $('n-isi').focus({ preventScroll: true }); $('n-isi').select(); };
+$('n-dupteks').onclick = () => { // salinan penuh, dialihkan sedikit supaya kedua-duanya nampak
+  const [, t] = saizItem(pilih), bawah = pilih.y + t * 1.1;
+  const baru = { ...pilih, x: pilih.x, y: bawah + t / 2 <= H ? bawah : had(pilih.y - t * 1.1, t / 2, H) };
+  s.teks.splice(s.teks.indexOf(pilih) + 1, 0, baru); pilih = baru; segar();
+};
 $('n-buangteks').onclick = () => { s.teks.splice(s.teks.indexOf(pilih), 1); pilih = s.teks[0]; segar(); };
 for (const r of seksyen.querySelectorAll('input[name=ngaya]')) r.onchange = () => { gaya = r.value; segarTeks(); };
 gelongsor('n-kuat', (v) => { pilih[GAYA[gaya][1]] = v; });
@@ -203,7 +228,7 @@ const simpanSendiri = () => { try { localStorage.setItem(SIMPAN, JSON.stringify(
 const dipilih = {}; // templat terakhir bagi setiap bilangan gambar
 function guna(t) { dipilih[s.app.length] = t; s.app.forEach((a, i) => { const o = t.slot[i]; Object.assign(a, { x: o.x * W, y: o.y * H, t: o.t * H, r: o.r }); }); }
 const JENIS = [['kiri', 'Tangan kiri'], ['kanan', 'Tangan kanan'], ['bingkai', 'Bingkai telefon'], ['asal', 'Tanpa bingkai']];
-let jenisAkhir = 'kiri';
+let jenisAkhir = lalai.app?.[1]?.[0]?.jenis || 'kiri';
 fotoTangan.onload = () => { if (langkah === 'app') segarJenis(); lukis(); };
 /** Kad jenis menunjukkan screenshot pengguna sendiri. "Tanpa bingkai" hanya untuk gambar lutsinar. */
 function segarJenis() {
@@ -238,13 +263,20 @@ function segarApp() {
   $('n-bayangapp').checked = pilih.bayang;
 }
 $('n-app').onchange = async (e) => {
+  const ada = s.app.length;
   const fail = [...e.target.files].slice(0, MAKS_APP - s.app.length); e.target.value = '';
   for (const f of fail) {
     const img = await buka(f); if (!img) continue;
     salah(''); pilih = { img, x: W / 2, y: H / 2, t: H * 0.8, r: 0, jenis: /png|webp/.test(f.type) && lutsinar(img) ? 'asal' : jenisAkhir, bayang: true }; pilih.lutsinar = pilih.jenis === 'asal'; s.app.push(pilih);
   }
   if (!s.app.length) return;
-  guna(dipilih[s.app.length] || [...TEMPLAT, ...sendiri].find((t) => t.slot.length === s.app.length)); segar();
+  const n = s.app.length, d = lalai.app?.[n];
+  if (d && !dipilih[n]) {
+    const baru = n - ada;
+    s.app.forEach((a, i) => { const { jenis, ...o } = d[i]; Object.assign(a, o); if (i >= n - baru && !a.lutsinar && jenis !== 'asal') a.jenis = jenis; });
+    segar(); return;
+  }
+  guna(dipilih[n] || [...TEMPLAT, ...sendiri].find((t) => t.slot.length === s.app.length)); segar();
 };
 function lutsinar(i) { const k = kanvasBaru(24, 24), c = k.getContext('2d'); c.drawImage(i, 0, 0, 24, 24); const d = c.getImageData(0, 0, 24, 24).data; let n = 0; for (let j = 3; j < d.length; j += 4) n += d[j] < 40; return n > 40; }
 gelongsor('n-saizapp', (v) => { pilih.t = v / 100 * H; }); gelongsor('n-putarapp', (v) => { pilih.r = v; });
@@ -271,10 +303,39 @@ async function eksport() {
 const kongsi = pasangKongsi($('n-kongsi'), async () => [await eksport()]);
 $('n-turun').onclick = async () => { $('n-turun').disabled = true; try { const h = await eksport(); muatTurun(h.blob, h.nama); } finally { $('n-turun').disabled = false; } };
 for (const r of seksyen.querySelectorAll('input[name=nsaiz]')) r.onchange = () => { kongsi.semula(); $('n-nota').textContent = ''; };
+/* ---------- Default ---------- */
+const STAIL = ['x', 'y', 'r', 'saiz', 'warna', 'garis', 'garisTebal', 'bayangWarna', 'bayang', 'glowWarna', 'glow'];
+const petik = (o, k) => Object.fromEntries(k.map((x) => [x, typeof o[x] === 'number' ? Math.round(o[x] * 10) / 10 : o[x]]));
+const ISI_LALAI = { latar: 'Tahap kabur dan gelap', teks: 'Gaya, saiz dan kedudukan teks', app: 'Jenis, saiz dan kedudukan gambar', simpan: 'Saiz gambar' };
+const saizEksport = () => seksyen.querySelector('input[name=nsaiz]:checked').value;
+const AMBIL = {
+  latar: () => petik(s, ['kabur', 'gelap']),
+  teks: () => s.teks.map((t) => petik(t, STAIL)),
+  app: () => ({ ...lalai.app, [s.app.length]: s.app.map((a) => petik(a, ['x', 'y', 't', 'r', 'jenis', 'bayang'])) }), // satu susunan bagi setiap bilangan gambar
+  simpan: () => ({ saiz: saizEksport() }),
+};
+const adaLalai = () => (langkah === 'app' ? !!lalai.app?.[s.app.length] : !!lalai[langkah]);
+function segarLalai(mesej) {
+  $('n-lalai').hidden = !s.latar || (langkah === 'app' && !s.app.length);
+  $('n-lalaiisi').textContent = mesej || `${ISI_LALAI[langkah]}${langkah === 'app' && s.app.length > 1 ? ` bagi ${s.app.length} gambar` : ''}. ${adaLalai() ? 'Default awak sudah disimpan.' : 'Simpan untuk thumbnail seterusnya.'}`;
+  $('n-tetaplalai').textContent = adaLalai() ? 'Kemas kini default' : 'Jadikan default';
+  $('n-buanglalai').hidden = !adaLalai();
+}
+$('n-tetaplalai').onclick = () => {
+  lalai[langkah] = AMBIL[langkah]();
+  if (langkah === 'app') { dipilih[s.app.length] = null; if (s.app[0].jenis !== 'asal') jenisAkhir = s.app[0].jenis; }
+  const ok = simpanLalai(); segar(); segarLalai(ok ? 'Disimpan. Thumbnail seterusnya akan bermula begini.' : 'Pelayar tak benarkan simpan. Semak sama ada awak guna mod Incognito.');
+};
+$('n-buanglalai').onclick = () => {
+  if (langkah === 'app') { delete lalai.app[s.app.length]; if (!Object.keys(lalai.app).length) delete lalai.app; } else delete lalai[langkah];
+  simpanLalai(); segarLalai('Default dibuang. Thumbnail seterusnya guna tetapan asal app.');
+};
+if (['1', '3'].includes(lalai.simpan?.saiz)) seksyen.querySelector(`input[name=nsaiz][value="${lalai.simpan.saiz}"]`).checked = true;
+
 let sah;
 $('n-baharu').onclick = () => {
   if (!sah) { $('n-baharu').textContent = 'Tekan lagi untuk padam semua'; sah = setTimeout(() => { sah = 0; $('n-baharu').textContent = 'Thumbnail baharu'; }, 4000); return; }
-  clearTimeout(sah); sah = 0; $('n-baharu').textContent = 'Thumbnail baharu'; s = awal(); pilih = null; latarSimpan = null; $('n-nota').textContent = ''; seksyen.dataset.keadaan = 'mula'; pergi('latar');
+  clearTimeout(sah); sah = 0; $('n-baharu').textContent = 'Thumbnail baharu'; s = awal(); pilih = null; latarSimpan = null; for (const k of Object.keys(dipilih)) delete dipilih[k]; $('n-nota').textContent = ''; seksyen.dataset.keadaan = 'mula'; pergi('latar');
 };
 
 /* ---------- Seret, cubit dan putar terus pada gambar ---------- */

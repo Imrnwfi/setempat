@@ -9,7 +9,7 @@ Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana 
 - **Buang latar** daripada gambar, atau video hingga 20 saat. Latar boleh jadi lutsinar atau satu warna.
 - **Video ke gambar.** Ambil gambar setiap 0,5, 1 atau 2 saat daripada video hingga 20 saat, dalam JPG, PNG atau WebP.
 - **Teks ke .txt.** Tampal teks, beri nama dan simpan.
-- **Thumbnail YouTube.** Latar kabur, teks Luckiest Guy dengan outline, shadow dan glow, dan screenshot app dalam tangan kiri, tangan kanan atau bingkai telefon. Kedudukan siap ada dalam `js/templat.js`.
+- **Thumbnail YouTube.** Latar kabur, teks Luckiest Guy dengan outline, shadow dan glow, dan screenshot app dalam tangan kiri, tangan kanan atau bingkai telefon. Kedudukan siap ada dalam `js/templat.js`. Setiap langkah boleh disimpan sebagai default.
 - **Description YouTube.** Susun tajuk, aplikasi, video berkaitan, link Shopee, link penutup dan hashtag menjadi description sedia tampal.
 - **Tag YouTube.** Jana tag tutorial dan kewangan daripada tajuk video, kemudian salin satu tag atau semuanya. Tag boleh dibuang atau ditambah, dan tag saluran disimpan untuk setiap video. Tag dibina dalam pelayar dengan pola biasa, bukan data trending.
 

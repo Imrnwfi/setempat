@@ -101,7 +101,11 @@ details label{display:block;padding-top:8px;font-size:15px}
 .n-panel [hidden]{display:none}
 .luncur>span{display:flex;justify-content:space-between}
 .luncur output{font-weight:400;color:var(--malap);font-variant-numeric:tabular-nums}
-.n-panel .luncur input{height:40px}
+.n-panel .luncur input{flex:1;min-width:0;height:44px}
+.n-laras{display:flex;align-items:center;gap:12px;padding-top:4px}
+.n-laras button{flex:0 0 48px;height:44px;padding:0;border:2px solid var(--biru-teks);border-radius:10px;background:var(--kertas);color:var(--biru-teks);font:inherit;font-size:24px;line-height:1;font-weight:700;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.n-laras button:active{background:var(--biru);color:#fff}
+.n-laras button:disabled{border-color:var(--pasif);background:var(--kertas);color:var(--pasif-teks);cursor:default}
 .n-cip{display:flex;align-items:center;gap:14px;overflow-x:auto;margin:0 -16px;padding:2px 16px}
 .n-cip>div{display:flex;gap:8px}.n-cip>div:empty{display:none}
 .n-cip>div button{min-height:44px;padding:0 14px;border:2px solid var(--garis);border-radius:10px;background:var(--kertas);color:var(--dakwat);font:inherit;font-weight:600;white-space:nowrap;cursor:pointer}
@@ -119,6 +123,8 @@ details label{display:block;padding-top:8px;font-size:15px}
 .n-warna input::-webkit-color-swatch-wrapper{padding:11px 9px}.n-warna input::-webkit-color-swatch{border:2px solid #fff;border-radius:4px}
 .n-warna [aria-pressed=true],.n-warna .aktif{outline:3px solid var(--biru-teks);outline-offset:2px}
 .pautan.kiri{align-self:flex-start}
+#n-lalai{margin-top:18px;padding-top:12px;border-top:1px solid var(--garis);font-size:15px}
+#n-lalai button{font-size:16px}
 .n-jenis{display:flex;gap:10px;padding-top:8px}
 .n-jenis button{flex:1 1 0;min-width:0;max-width:130px;padding:0;border:0;background:none;color:var(--dakwat);font:inherit;font-size:15px;line-height:1.25;text-align:center;cursor:pointer}
 .n-jenis canvas{display:block;width:100%;height:auto;margin-bottom:6px}
