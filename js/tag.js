@@ -1,3 +1,4 @@
+import { t as tr } from './bahasa.js';
 import { $ } from './util.js';
 
 const HAD = 500;
@@ -98,51 +99,51 @@ export async function salin(teks) {
 }
 
 const tajuk = $('g-tajuk'), senarai = $('g-senarai'), nota = $('g-nota'), semua = $('g-semua'), tetapEl = $('g-tetap');
-const NOTA = 'Tekan tag untuk salin. Tekan tanda pangkah untuk buang.', SIMPAN = 'setempat-tag-saluran';
+const NOTA = tr('Tekan tag untuk salin. Tekan tanda pangkah untuk buang.'), SIMPAN = 'setempat-tag-saluran';
 let tag = [], tetap = [], masa;
 
 function semulaKeadaan() {
   clearTimeout(masa);
   senarai.querySelector('.disalin')?.classList.remove('disalin');
-  semua.textContent = 'Salin semua tag'; nota.textContent = NOTA;
+  semua.textContent = tr('Salin semua tag'); nota.textContent = NOTA;
 }
 function beritahu(teks, fn) { semulaKeadaan(); fn?.(); nota.textContent = teks; masa = setTimeout(semulaKeadaan, 3000); }
-const hasilSalin = (ok, teks, fn) => (ok ? beritahu(teks, fn) : beritahu('Pelayar tak benarkan salin. Tekan lama pada teks untuk menyalinnya.'));
+const hasilSalin = (ok, teks, fn) => (ok ? beritahu(teks, fn) : beritahu(tr('Pelayar tak benarkan salin. Tekan lama pada teks untuk menyalinnya.')));
 
 function cip(t) {
   const c = document.createElement('span'), b = document.createElement('button'), x = document.createElement('button');
   c.className = tetap.includes(t) ? 'cip tetap' : 'cip';
-  b.type = x.type = 'button'; b.className = 'salin'; b.textContent = t; x.className = 'buang'; x.setAttribute('aria-label', `Buang ${t}`);
-  b.onclick = async () => hasilSalin(await salin(t), `"${t}" disalin.`, () => c.classList.add('disalin'));
+  b.type = x.type = 'button'; b.className = 'salin'; b.textContent = t; x.className = 'buang'; x.setAttribute('aria-label', tr('Buang {0}', t));
+  b.onclick = async () => hasilSalin(await salin(t), tr('"{0}" disalin.', t), () => c.classList.add('disalin'));
   x.onclick = () => {
-    const i = tag.indexOf(t); tag.splice(i, 1); c.remove(); kira(); beritahu(`"${t}" dibuang.`);
+    const i = tag.indexOf(t); tag.splice(i, 1); c.remove(); kira(); beritahu(tr('"{0}" dibuang.', t));
     (senarai.children[Math.min(i, tag.length - 1)]?.querySelector('.buang') || $('g-baru')).focus({ preventScroll: true });
   };
   c.append(b, x); return c;
 }
-function kira() { $('g-kira').textContent = `${tag.length} tag, ${jumlah(tag)} daripada ${HAD} aksara`; semua.disabled = !tag.length; }
+function kira() { $('g-kira').textContent = tr('{0} tag, {1} daripada {2} aksara', tag.length, jumlah(tag), HAD); semua.disabled = !tag.length; }
 function papar() { senarai.replaceChildren(...tag.map(cip)); kira(); semulaKeadaan(); }
 
 function jana() {
   const t = tajuk.value.trim(), baru = t ? janaTag(t, tetap) : [], ada = baru.length > 0;
   $('g-hasil').hidden = !ada; $('g-kosong').hidden = ada;
-  $('g-kosong').textContent = t ? 'Tiada tag untuk tajuk ini. Guna huruf atau nombor dalam tajuk.' : 'Taip tajuk video dahulu.';
+  $('g-kosong').textContent = t ? tr('Tiada tag untuk tajuk ini. Guna huruf atau nombor dalam tajuk.') : tr('Taip tajuk video dahulu.');
   tag = baru;
   if (ada) { papar(); tajuk.blur(); } else tajuk.focus();
 }
 $('g-borang').onsubmit = (e) => { e.preventDefault(); jana(); };
-semua.onclick = async () => hasilSalin(await salin(tag.join(', ')), `${tag.length} tag disalin.`, () => { semua.textContent = 'Disalin'; });
+semua.onclick = async () => hasilSalin(await salin(tag.join(', ')), tr('{0} tag disalin.', tag.length), () => { semua.textContent = tr('Disalin'); });
 
 $('g-tambah').onsubmit = (e) => {
   e.preventDefault();
   const ada = new Set(tag.map((t) => t.toLowerCase())), baru = pecah($('g-baru').value).filter((t) => !ada.has(t.toLowerCase()));
-  if (!baru.length) { if ($('g-baru').value.trim()) beritahu('Tag itu sudah ada.'); return; }
+  if (!baru.length) { if ($('g-baru').value.trim()) beritahu(tr('Tag itu sudah ada.')); return; }
   const muat = [];
   for (const t of baru) if (jumlah(tag) + jumlah(muat) + kos(t) <= HAD) muat.push(t);
-  if (!muat.length) { beritahu(`Tak muat. Buang beberapa tag dahulu, hadnya ${HAD} aksara.`); return; }
+  if (!muat.length) { beritahu(tr('Tak muat. Buang beberapa tag dahulu, hadnya {0} aksara.', HAD)); return; }
   tag.splice(tag.filter((t) => tetap.includes(t)).length, 0, ...muat);
   papar(); const lebih = baru.filter((t) => !muat.includes(t)); $('g-baru').value = lebih.join(', ');
-  beritahu(lebih.length ? `${muat.length} tag ditambah, ${lebih.length} lagi tak muat.` : muat.length > 1 ? `${muat.length} tag ditambah.` : `"${muat[0]}" ditambah.`);
+  beritahu(lebih.length ? tr('{0} tag ditambah, {1} lagi tak muat.', muat.length, lebih.length) : muat.length > 1 ? tr('{0} tag ditambah.', muat.length) : tr('"{0}" ditambah.', muat[0]));
 };
 $('g-baru').onpaste = (e) => { // senarai satu tag sebaris: kekalkan pemisahnya
   const t = e.clipboardData.getData('text');
@@ -151,7 +152,7 @@ $('g-baru').onpaste = (e) => { // senarai satu tag sebaris: kekalkan pemisahnya
 };
 
 // Tag saluran: diisi sekali, masuk dalam setiap video.
-function kiraTetap() { $('g-kiratetap').textContent = tetap.length ? `Tag saluran: ${tetap.length} disimpan` : 'Tambah tag saluran untuk setiap video'; }
+function kiraTetap() { $('g-kiratetap').textContent = tetap.length ? tr('Tag saluran: {0} disimpan', tetap.length) : tr('Tambah tag saluran untuk setiap video'); }
 try { tetapEl.value = localStorage.getItem(SIMPAN) || ''; } catch { /* simpanan disekat */ }
 tetap = pecah(tetapEl.value); kiraTetap();
 tetapEl.oninput = () => {

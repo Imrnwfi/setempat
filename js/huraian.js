@@ -1,4 +1,5 @@
 // Description YouTube: susun maklumat video menjadi teks sedia tampal.
+import { t as tr } from './bahasa.js';
 import { $ } from './util.js';
 import { salin } from './tag.js';
 
@@ -49,19 +50,19 @@ export function susun(d) {
   const sebaris = (b) => (b.nama ? `${b.nama}: ${b.pautan}` : b.pautan), duaBaris = (b) => (b.nama ? `${b.nama}\n${b.pautan}` : b.pautan);
   return [
     bersih(d.tajuk),
-    senarai('APLIKASI DAN LAMAN WEB', sah(d.app), sebaris),
-    senarai('VIDEO BERKAITAN', sah(d.video), duaBaris),
-    senarai('SENARAI LINK SHOPEE', sah(d.shopee), (b, i) => `${i + 1}. ${sebaris(b)}`),
+    senarai(tr('APLIKASI DAN LAMAN WEB'), sah(d.app), sebaris),
+    senarai(tr('VIDEO BERKAITAN'), sah(d.video), duaBaris),
+    senarai(tr('SENARAI LINK SHOPEE'), sah(d.shopee), (b, i) => `${i + 1}. ${sebaris(b)}`),
     [...sah(d.penutup).map(sebaris), kemasHashtag(d.hashtag).join(' ')].filter(Boolean).join('\n'), // hashtag rapat di bawah link penutup
   ].filter(Boolean).join('\n\n');
 }
 
 /* ---------- Borang ---------- */
 const JENIS = {
-  app: { nama: 'Nama, contoh CapCut', pautan: 'Pautan', satu: 'aplikasi atau laman web' },
-  video: { nama: 'Tajuk video', pautan: 'Pautan video', satu: 'video' },
-  shopee: { nama: 'Nama barang', pautan: 'Pautan Shopee', satu: 'barang', tetap: true },
-  penutup: { nama: 'Nama, contoh Telegram', pautan: 'Pautan', satu: 'link', tetap: true },
+  app: { nama: tr('Nama, contoh CapCut'), pautan: tr('Pautan'), satu: tr('aplikasi atau laman web') },
+  video: { nama: tr('Tajuk video'), pautan: tr('Pautan video'), satu: 'video' },
+  shopee: { nama: tr('Nama barang'), pautan: tr('Pautan Shopee'), satu: tr('barang'), tetap: true },
+  penutup: { nama: tr('Nama, contoh Telegram'), pautan: tr('Pautan'), satu: 'link', tetap: true },
 };
 const draf = baca(DRAF), simpanan = baca(TETAP);
 const data = { tajuk: draf.tajuk || '', hashtag: draf.hashtag || '' };
@@ -72,14 +73,14 @@ let masa;
 function segar() {
   tulis(DRAF, { tajuk: data.tajuk, hashtag: data.hashtag, app: data.app, video: data.video });
   tulis(TETAP, { shopee: data.shopee.filter((b) => !kosong(b)), penutup: data.penutup.filter((b) => !kosong(b)) });
-  for (const k of ['shopee', 'penutup']) { const n = data[k].filter((b) => kemasPautan(b.pautan)).length; $(`p-kira-${k}`).textContent = n ? `${n} link, default` : 'Belum ditetapkan'; }
+  for (const k of ['shopee', 'penutup']) { const n = data[k].filter((b) => kemasPautan(b.pautan)).length; $(`p-kira-${k}`).textContent = n ? tr('{0} link, default', n) : tr('Belum ditetapkan'); }
   const teks = susun(data), h = kemasHashtag(data.hashtag).length, lebih = teks.length > HAD;
-  $('p-hasil').textContent = teks || 'Description akan tersusun di sini bila awak mula mengisi.';
+  $('p-hasil').textContent = teks || tr('Description akan tersusun di sini bila awak mula mengisi.');
   $('p-hasil').classList.toggle('malap', !teks);
-  $('p-kira').textContent = `${teks.length} daripada ${HAD} aksara`;
-  $('p-amaran').textContent = lebih ? `Terlalu panjang. Kurangkan ${teks.length - HAD} aksara.` : h > MAKS_HASHTAG ? `${h} hashtag terlalu banyak. YouTube abaikan semuanya jika melebihi ${MAKS_HASHTAG}.` : '';
+  $('p-kira').textContent = tr('{0} daripada {1} aksara', teks.length, HAD);
+  $('p-amaran').textContent = lebih ? tr('Terlalu panjang. Kurangkan {0} aksara.', teks.length - HAD) : h > MAKS_HASHTAG ? tr('{0} hashtag terlalu banyak. YouTube abaikan semuanya jika melebihi {1}.', h, MAKS_HASHTAG) : '';
   $('p-salin').disabled = !teks || lebih;
-  clearTimeout(masa); $('p-salin').textContent = 'Salin description';
+  clearTimeout(masa); $('p-salin').textContent = tr('Salin description');
 }
 
 function papar(k, fokus) {
@@ -106,11 +107,11 @@ function papar(k, fokus) {
     });
     const semak = () => {
       const p = b.pautan.trim();
-      salah.textContent = p && !kemasPautan(p) ? 'Ini bukan pautan yang lengkap.' : b.nama.trim() && !p ? 'Pautan belum diisi, jadi baris ini tak dimasukkan.' : '';
+      salah.textContent = p && !kemasPautan(p) ? tr('Ini bukan pautan yang lengkap.') : b.nama.trim() && !p ? tr('Pautan belum diisi, jadi baris ini tak dimasukkan.') : '';
       salah.hidden = !salah.textContent;
     };
     div.addEventListener('focusout', (e) => { if (!div.contains(e.relatedTarget)) semak(); });
-    x.type = 'button'; x.className = 'buang'; x.setAttribute('aria-label', `Buang ${j.satu} ${i + 1}`);
+    x.type = 'button'; x.className = 'buang'; x.setAttribute('aria-label', tr('Buang {0}', `${j.satu} ${i + 1}`));
     x.onclick = () => { data[k].splice(i, 1); if (!data[k].length) data[k].push({ nama: '', pautan: '' }); papar(k, Math.min(i, data[k].length - 1)); segar(); };
     div.append(...medan, x, salah);
     if (!kosong(b)) semak();
@@ -130,18 +131,18 @@ $('p-hashtag').oninput = (e) => { data.hashtag = e.target.value; segar(); };
 $('p-lihat').onclick = () => $('p-kotak').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 $('p-salin').onclick = async () => {
   const ok = await salin(susun(data));
-  $('p-salin').textContent = ok ? 'Disalin' : 'Tak dapat disalin';
-  if (!ok) $('p-amaran').textContent = 'Pelayar tak benarkan salin. Tekan lama pada teks untuk menyalinnya.';
-  masa = setTimeout(() => { $('p-salin').textContent = 'Salin description'; }, 2500);
+  $('p-salin').textContent = ok ? tr('Disalin') : tr('Tak dapat disalin');
+  if (!ok) $('p-amaran').textContent = tr('Pelayar tak benarkan salin. Tekan lama pada teks untuk menyalinnya.');
+  masa = setTimeout(() => { $('p-salin').textContent = tr('Salin description'); }, 2500);
 };
 $('p-borang').onsubmit = (e) => e.preventDefault();
 let lama;
 $('p-baharu').onclick = () => {
-  if (lama) { Object.assign(data, lama); lama = undefined; $('p-baharu').textContent = 'Video baharu'; } else {
+  if (lama) { Object.assign(data, lama); lama = undefined; $('p-baharu').textContent = tr('Video baharu'); } else {
     lama = { tajuk: data.tajuk, hashtag: data.hashtag, app: data.app, video: data.video };
     Object.assign(data, { tajuk: '', hashtag: '', app: [{ nama: '', pautan: '' }], video: [{ nama: '', pautan: '' }] });
-    $('p-baharu').textContent = 'Undur';
-    setTimeout(() => { lama = undefined; $('p-baharu').textContent = 'Video baharu'; }, 8000);
+    $('p-baharu').textContent = tr('Undur');
+    setTimeout(() => { lama = undefined; $('p-baharu').textContent = tr('Video baharu'); }, 8000);
   }
   paparSemua(); scrollTo(0, 0);
 };

@@ -1,3 +1,4 @@
+import { t as tr } from './bahasa.js';
 import { muatTurun } from './util.js';
 
 const contoh = (nama, jenis) => new File(['x'], nama, { type: jenis });
@@ -11,7 +12,7 @@ export const bolehKongsi = (() => { try { return !!navigator.canShare?.({ files:
 export function pasangKongsi(btn, buat) {
   let sedia = null, sibuk = false;
   btn.hidden = !bolehKongsi;
-  const semula = () => { sedia = null; btn.textContent = 'Kongsi'; };
+  const semula = () => { sedia = null; btn.textContent = tr('Kongsi'); };
   btn.onclick = async () => {
     if (sibuk) return;
     sibuk = true;
@@ -22,9 +23,9 @@ export function pasangKongsi(btn, buat) {
       const files = hasil.map((h) => new File([h.blob], h.nama, { type: h.blob.type }));
       if (!navigator.canShare({ files })) { hasil.forEach((h) => muatTurun(h.blob, h.nama)); return; }
       await navigator.share({ files });
-      btn.textContent = 'Kongsi';
+      btn.textContent = tr('Kongsi');
     } catch (e) {
-      if (e.name === 'NotAllowedError') btn.textContent = 'Sedia, tekan lagi';
+      if (e.name === 'NotAllowedError') btn.textContent = tr('Sedia, tekan lagi');
       else if (e.name !== 'AbortError') { console.warn(e); sedia?.forEach((h) => muatTurun(h.blob, h.nama)); }
     } finally { sibuk = false; }
   };

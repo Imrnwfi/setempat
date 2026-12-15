@@ -1,7 +1,8 @@
+import { t as tr, pasangBahasa } from './bahasa.js';
 import { $ } from './util.js';
 import { bukaLatar, modLatar } from './latar.js';
 import { bukaKeGambar } from './video.js';
-import { jagaVersi } from './kemaskini.js';
+import { jagaVersi, lapang } from './kemaskini.js';
 import { ambilTerima, iaVideo } from './terima.js';
 import './teks.js';
 import './tag.js';
@@ -10,15 +11,15 @@ import { modPenyunting } from './thumbnail.js';
 
 const ALAT = {
   utama: { tajuk: 'Setempat', seksyen: 'utama', warna: '#FFFFFF' },
-  latar: { tajuk: 'Buang latar gambar', seksyen: 'latar', warna: '#1747D1' },
-  'latar-video': { tajuk: 'Buang latar video', seksyen: 'latar', warna: '#0B1F5E' },
-  video: { tajuk: 'Video ke gambar', seksyen: 'video', warna: '#F2BE3A' },
-  teks: { tajuk: 'Teks ke .txt', seksyen: 'teks', warna: '#A9C4FF' },
-  terima: { tajuk: 'Video dari galeri', seksyen: 'terima', warna: '#0B1F5E' },
-  thumbnail: { tajuk: 'Thumbnail YouTube', seksyen: 'thumbnail', warna: '#F28C38' },
-  poster: { tajuk: 'Poster TikTok', seksyen: 'thumbnail', warna: '#F4A6C1' },
-  huraian: { tajuk: 'Description YouTube', seksyen: 'huraian', warna: '#1F6B4C' },
-  tag: { tajuk: 'Tag YouTube', seksyen: 'tag', warna: '#C9352A' },
+  latar: { tajuk: tr('Buang latar gambar'), seksyen: 'latar', warna: '#1747D1' },
+  'latar-video': { tajuk: tr('Buang latar video'), seksyen: 'latar', warna: '#0B1F5E' },
+  video: { tajuk: tr('Video ke gambar'), seksyen: 'video', warna: '#F2BE3A' },
+  teks: { tajuk: tr('Teks ke .txt'), seksyen: 'teks', warna: '#A9C4FF' },
+  terima: { tajuk: tr('Video dari galeri'), seksyen: 'terima', warna: '#0B1F5E' },
+  thumbnail: { tajuk: tr('Thumbnail YouTube'), seksyen: 'thumbnail', warna: '#F28C38' },
+  poster: { tajuk: tr('Poster TikTok'), seksyen: 'thumbnail', warna: '#F4A6C1' },
+  huraian: { tajuk: tr('Description YouTube'), seksyen: 'huraian', warna: '#1F6B4C' },
+  tag: { tajuk: tr('Tag YouTube'), seksyen: 'tag', warna: '#C9352A' },
 };
 
 const GELAP = matchMedia('(prefers-color-scheme: dark)');
@@ -29,7 +30,7 @@ function laluan() {
   for (const s of document.querySelectorAll('main > section')) s.hidden = s.id !== a.seksyen;
   document.body.dataset.alat = id;
   $('tajuk').textContent = a.tajuk;
-  document.title = id === 'utama' ? 'Setempat: alat fail dalam pelayar' : `${a.tajuk}, Setempat`;
+  document.title = id === 'utama' ? tr('Setempat: alat fail dalam pelayar') : `${a.tajuk}, Setempat`;
   document.querySelector('meta[name=theme-color]').content = id === 'utama' && GELAP.matches ? '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
   if (a.seksyen === 'thumbnail') modPenyunting(id);
@@ -60,4 +61,5 @@ for (const [id, buka] of [['latar', bukaLatar], ['video', bukaKeGambar]]) {
   s.addEventListener('drop', (e) => { e.preventDefault(); s.classList.remove('jatuh'); const f = e.dataTransfer.files[0]; if (f) buka(f); });
 }
 
+pasangBahasa(() => !lapang());
 jagaVersi();

@@ -20,6 +20,7 @@
   <a class="balik" href="#utama" aria-label="Kembali ke semua alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
   <img class="logo" src="ikon/ikon.svg" alt="" width="34" height="34">
   <h1 id="tajuk">Setempat</h1>
+  <div id="bahasa" role="group" aria-label="Bahasa / Language"><button type="button" data-b="ms" aria-label="Bahasa Melayu" lang="ms">BM</button><button type="button" data-b="en" aria-label="English" lang="en">EN</button></div>
   <span id="langkah-kini" aria-hidden="true"></span>
 </header>
 <div id="kemaskini" role="status" hidden>Versi baharu sudah sedia.<button type="button">Kemas kini</button></div>
@@ -37,7 +38,7 @@
   <a href="#tag" class="petak-tag"><span><b>Tag YouTube</b>Jana dan salin</span><img src="ikon/petak-tag.svg" alt="" width="160" height="90"></a>
   <a href="#huraian" class="petak-huraian"><span><b>Description YouTube</b>Isi, susun, salin</span><img src="ikon/petak-huraian.svg" alt="" width="160" height="90"></a>
  </nav>
- <p class="malap">Fail awak tidak dimuat naik ke mana-mana.</p>
+ <p class="malap">© Setempat 2026</p>
 </section>
 
 <!-- Video dikongsi dari galeri -->
@@ -193,7 +194,7 @@
     <p class="salah" id="n-salah" role="alert" hidden></p>
     <div data-p="latar">
       <div id="n-tiada" class="n-susun"><p class="besar">Mula dengan gambar latar.</p><p class="malap" data-hanya="thumbnail">App akan kaburkannya supaya teks mudah dibaca. Tahap kabur boleh dilaras.</p><label class="btn">Pilih gambar latar<input id="n-latar1" type="file" accept="image/*"></label>
-        <div class="n-templatsaya" data-hanya="poster" hidden><h2>Templat saya</h2><div id="n-senaraitemplat"></div><div id="n-templatkosong"><img src="ikon/petak-poster.svg" alt="" width="160" height="90"><p class="malap">Belum ada templat. Siapkan satu poster, kemudian simpan sebagai templat di langkah Simpan.</p></div></div></div>
+        <div class="n-templatsaya"><h2>Templat saya</h2><div id="n-senaraitemplat"></div><div id="n-templatkosong"><img id="n-gambarkosong" src="ikon/petak-thumbnail.svg" alt="" width="160" height="90"><p class="malap" data-hanya="thumbnail">Belum ada templat. Siapkan satu thumbnail, kemudian simpan sebagai templat di langkah Simpan.</p><p class="malap" data-hanya="poster" hidden>Belum ada templat. Siapkan satu poster, kemudian simpan sebagai templat di langkah Simpan.</p></div></div></div>
       <div id="n-ada" class="n-susun" hidden><div class="luncur"><span><span>Kabur</span><output>35</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Kabur">−</button><input id="n-kabur" type="range" min="0" max="100" value="35" aria-label="Kabur"><button type="button" data-langkah="1" aria-label="Tambah Kabur">+</button></div></div><div class="luncur"><span><span>Gelapkan</span><output>20</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Gelapkan">−</button><input id="n-gelap" type="range" min="0" max="80" value="20" aria-label="Gelapkan"><button type="button" data-langkah="1" aria-label="Tambah Gelapkan">+</button></div></div><div class="luncur"><span><span>Zum</span><output>100</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Zum">−</button><input id="n-zum" type="range" min="100" max="300" value="100" aria-label="Zum"><button type="button" data-langkah="1" aria-label="Tambah Zum">+</button></div></div><label class="btn dua">Tukar gambar latar<input id="n-latar2" type="file" accept="image/*"></label></div>
     </div>
     <div data-p="teks" class="n-susun" hidden>
@@ -230,7 +231,7 @@
       <div id="n-appada" class="n-susun" hidden><div class="luncur"><span><span>Saiz</span><output>80</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Saiz">−</button><input id="n-saizapp" type="range" min="15" max="180" value="80" aria-label="Saiz"><button type="button" data-langkah="1" aria-label="Tambah Saiz">+</button></div></div><div class="luncur"><span><span>Putar</span><output>0</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Putar">−</button><input id="n-putarapp" type="range" min="-90" max="90" value="0" aria-label="Putar"><button type="button" data-langkah="1" aria-label="Tambah Putar">+</button></div></div>
         <div class="n-tanda"><label><input type="checkbox" id="n-bayangapp">Bayang</label></div>
         <details><summary>Kedudukan siap</summary><div id="n-templat" class="n-templat"></div><div class="baris"><button type="button" class="pautan" id="n-simpantemplat">Simpan kedudukan ini</button><button type="button" class="pautan kanan" id="n-buangtemplat" hidden>Buang</button></div></details>
-        <div class="baris"><button type="button" class="pautan" id="n-cropapp" data-hanya="poster" hidden>Crop</button><label class="n-tambah" data-hanya="poster" hidden>Tukar gambar<input id="n-tukarapp" type="file" accept="image/*"></label><button type="button" class="pautan" id="n-buangapp">Buang</button></div></div>
+        <div class="baris"><button type="button" class="pautan" id="n-cropapp" data-hanya="poster" hidden>Crop</button><label class="n-tambah">Tukar gambar<input id="n-tukarapp" type="file" accept="image/*"></label><button type="button" class="pautan" id="n-buangapp">Buang</button></div></div>
     </div>
     <div data-p="ikon" class="n-susun" hidden>
       <div><p class="tebal">Tekan untuk tambah ikon</p><div id="n-pustaka" class="n-pustaka"><label class="n-muatikon">Ikon sendiri<input id="n-ikon" type="file" accept="image/*"></label></div></div>
@@ -243,7 +244,7 @@
       <div class="n-kecil"><div><canvas data-kecil width="504" height="283"></canvas></div><p data-hanya="poster" hidden>Begini poster nampak dalam grid profil TikTok. Bahagian atas dan bawah dipotong.</p><p data-hanya="thumbnail">Semak pada saiz kecil. Kalau teks susah dibaca di sini, besarkan atau pendekkan.</p></div>
       <fieldset data-hanya="thumbnail"><legend>Saiz gambar</legend><div class="pilih"><label><input type="radio" name="nsaiz" value="3" checked><span>4K, disarankan</span></label><label><input type="radio" name="nsaiz" value="1"><span>HD, 1280 × 720</span></label></div></fieldset>
       <p class="malap"><span data-hanya="thumbnail">JPG di bawah 2 MB, muat untuk YouTube di telefon.</span><span data-hanya="poster" hidden>JPG 1080 × 1920, saiz penuh TikTok.</span> <span id="n-nota" role="status"></span></p>
-      <div class="n-reka" data-hanya="poster" hidden><h2>Simpan sebagai templat</h2><p class="malap">Kedudukan, saiz dan gaya semua teks, gambar dan ikon disimpan dalam telefon ini.</p>
+      <div class="n-reka"><h2>Simpan sebagai templat</h2><p class="malap">Kedudukan, saiz dan gaya semua teks, gambar dan ikon disimpan dalam telefon ini.</p>
         <label class="medan">Nama templat<span><input id="n-namatemplat" type="text" maxlength="30" placeholder="Contoh: Tutorial app" autocomplete="off"></span></label>
         <button type="button" class="btn dua" id="n-simpanreka">Simpan templat baharu</button><button type="button" class="btn dua" id="n-kemastemplat" hidden></button>
         <p id="n-notatemplat" class="tebal" role="status" hidden></p><button type="button" class="pautan kiri" id="n-hapustemplat" hidden>Buang templat ini</button></div>

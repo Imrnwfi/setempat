@@ -1,3 +1,4 @@
+import { t as tr } from './bahasa.js';
 import { RalatPengguna } from './util.js';
 
 const ASAS = new URL('../', import.meta.url).href;
@@ -69,6 +70,6 @@ export async function topeng(sumber, nama, isyarat, maklum) {
     isyarat?.throwIfAborted();
     console.error(e);
     if (nama === 'halus') return topeng(sumber, 'pantas', isyarat, maklum);
-    throw new RalatPengguna('Alat buang latar tak dapat dimuat turun.', 'Semak sambungan internet, kemudian cuba lagi. Internet hanya diperlukan kali pertama.');
+    throw new RalatPengguna(tr('Alat buang latar tak dapat dimuat turun.'), tr('Semak sambungan internet, kemudian cuba lagi. Internet hanya diperlukan kali pertama.'));
   }
 }

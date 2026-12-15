@@ -1,3 +1,4 @@
+import { t as tr } from './bahasa.js';
 import { $, RalatPengguna, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, namaAsas, nombor, tunjukRalat } from './util.js';
 import { buatZip } from './zip.js';
 import { pasangKongsi } from './kongsi.js';
@@ -11,9 +12,9 @@ function status(teks, n) { $('v-status').textContent = teks; $('v-maju').value =
 
 function segar() {
   const n = terpilih().length, f = { jpeg: 'JPG', png: 'PNG', webp: 'WebP' }[nilai('format')];
-  $('v-kira').textContent = n ? `${n} daripada ${bingkai.length} dipilih` : 'Tanda gambar yang awak nak';
-  $('v-semua').textContent = n === bingkai.length ? 'Nyahpilih semua' : 'Pilih semua';
-  $('v-turun').textContent = n ? `Muat turun ${n} gambar ${f}` : 'Belum ada gambar dipilih';
+  $('v-kira').textContent = n ? tr('{0} daripada {1} dipilih', n, bingkai.length) : tr('Tanda gambar yang awak nak');
+  $('v-semua').textContent = n === bingkai.length ? tr('Nyahpilih semua') : tr('Pilih semua');
+  $('v-turun').textContent = n ? tr('Muat turun {0} gambar {1}', n, f) : tr('Belum ada gambar dipilih');
   $('v-turun').disabled = $('v-kongsi').disabled = !n;
   kongsi?.semula();
 }
@@ -28,7 +29,7 @@ async function ambil() { // lukis imej kecil; imej penuh dibuat semasa muat turu
   jalur.replaceChildren(); jalur.scrollLeft = 0; bingkai = [];
   const bil = Math.max(1, Math.ceil((tempoh - 0.02) / jarak));
   for (let i = 0; i < bil; i++) {
-    status(`Mengambil gambar ${i + 1} daripada ${bil}`, i / bil);
+    status(tr('Mengambil gambar {0} daripada {1}', i + 1, bil), i / bil);
     const t = i * jarak;
     await keMasa(v, t, ini.signal);
     const k = document.createElement('canvas');
@@ -54,11 +55,11 @@ export function bukaKeGambar(fail) {
   kerja?.abort();
   const ini = kerja = new AbortController();
   return jalankan(async () => {
-    status('Membuka video', 0); keadaan(seksyen, 'kerja');
-    if (fail.type.startsWith('image/')) throw new RalatPengguna('Fail ini gambar, bukan video.', 'Pilih fail MP4, MOV atau WebM.');
+    status(tr('Membuka video'), 0); keadaan(seksyen, 'kerja');
+    if (fail.type.startsWith('image/')) throw new RalatPengguna(tr('Fail ini gambar, bukan video.'), tr('Pilih fail MP4, MOV atau WebM.'));
     nama = namaAsas(fail.name);
     tempoh = await bukaVideo(v, fail, ini.signal);
-    $('v-info').textContent = `${fail.name}, ${nombor(tempoh)} saat, ${v.videoWidth} × ${v.videoHeight} px.`;
+    $('v-info').textContent = tr('{0}, {1} saat, {2} × {3} px.', fail.name, nombor(tempoh), v.videoWidth, v.videoHeight);
     await ambil();
   });
 }
@@ -69,7 +70,7 @@ async function hasilkan() {
   k.width = v.videoWidth; k.height = v.videoHeight;
   keadaan(seksyen, 'kerja');
   for (const [i, b] of pilihan.entries()) {
-    status(`Menyimpan gambar ${i + 1} daripada ${pilihan.length}`, i / pilihan.length);
+    status(tr('Menyimpan gambar {0} daripada {1}', i + 1, pilihan.length), i / pilihan.length);
     await keMasa(v, b.t, ini.signal);
     k.getContext('2d').drawImage(v, 0, 0);
     hasil.push({ nama: `${nama}-${b.t.toFixed(1).padStart(4, '0').replace('.', '_')}s.${ext}`, blob: await keBlob(k, 'image/' + jenis, 0.92) });

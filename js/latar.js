@@ -1,3 +1,4 @@
+import { t as tr } from './bahasa.js';
 import { $, RalatPengguna, bakiMasa, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, nafas, namaAsas, nombor, tunjukRalat } from './util.js';
 import { topeng } from './model.js';
 import { pasangKongsi } from './kongsi.js';
@@ -45,15 +46,15 @@ function status(teks, nilai, nota = '') {
   if (nilai == null) $('l-maju').removeAttribute('value'); else $('l-maju').value = nilai;
 }
 const maklum = (m) => {
-  if (m.maju) status(`Memuat turun alat, ${Math.round(m.maju[0] / 1e6)} daripada ${Math.round(m.maju[1] / 1e6)} MB`, m.maju[0] / m.maju[1], 'Sekali sahaja. Lain kali alat ini terus sedia, walaupun tanpa internet.');
-  else status('Mencari objek utama', null, 'Biasanya beberapa saat, lebih lama di telefon lama.');
+  if (m.maju) status(tr('Memuat turun alat, {0} daripada {1} MB', Math.round(m.maju[0] / 1e6), Math.round(m.maju[1] / 1e6)), m.maju[0] / m.maju[1], tr('Sekali sahaja. Lain kali alat ini terus sedia, walaupun tanpa internet.'));
+  else status(tr('Mencari objek utama'), null, tr('Biasanya beberapa saat, lebih lama di telefon lama.'));
 };
 
 /* ---------- Gambar ---------- */
 async function bukaGambar(fail) {
   let bmp;
   try { bmp = await createImageBitmap(fail); } catch {
-    throw new RalatPengguna('Gambar ini tak dapat dibuka.', 'Cuba gambar JPG, PNG atau WebP. Gambar HEIC dari iPhone perlu ditukar kepada JPG dahulu di pelayar ini.');
+    throw new RalatPengguna(tr('Gambar ini tak dapat dibuka.'), tr('Cuba gambar JPG, PNG atau WebP. Gambar HEIC dari iPhone perlu ditukar kepada JPG dahulu di pelayar ini.'));
   }
   const k = Math.min(1, Math.sqrt(MAKS_PIKSEL / (bmp.width * bmp.height))), w = Math.floor(bmp.width * k), h = Math.floor(bmp.height * k);
   sediaPentas(w, h);
@@ -124,7 +125,7 @@ async function bukaVid(fail, isyarat) {
       const kini = performance.now();
       if (i) purata = purata ? purata * 0.9 + (kini - mula) * 0.1 : kini - mula;
       mula = kini;
-      status(i < 4 && bil > 4 ? 'Mengira masa yang diperlukan' : bakiMasa((bil - i - 1) * purata / 1000), (i + 1) / bil, `${i + 1} daripada ${bil} bingkai siap. Biarkan halaman ini terbuka.`);
+      status(i < 4 && bil > 4 ? tr('Mengira masa yang diperlukan') : bakiMasa((bil - i - 1) * purata / 1000), (i + 1) / bil, tr('{0} daripada {1} bingkai siap. Biarkan halaman ini terbuka.', i + 1, bil));
       await nafas();
     }
     senarai = s;
@@ -163,7 +164,7 @@ async function bukaVid(fail, isyarat) {
         isy.addEventListener('abort', () => gagal(isy.reason), { once: true });
         r.onerror = (e) => gagal(e.error || new Error('rakam')); r.onstop = ok;
         v.onended = () => setTimeout(() => r.state !== 'inactive' && r.stop(), 80);
-        v.ontimeupdate = () => status(`Menyimpan video. ${bakiMasa(tempoh - v.currentTime)}`, v.currentTime / tempoh, 'Biarkan halaman ini terbuka sehingga siap.');
+        v.ontimeupdate = () => status(tr('Menyimpan video. {0}', bakiMasa(tempoh - v.currentTime)), v.currentTime / tempoh, tr('Biarkan halaman ini terbuka sehingga siap.'));
         r.start(500);
         v.play().catch(gagal);
       });
@@ -177,12 +178,12 @@ async function bukaVid(fail, isyarat) {
   }
 
   const g = {
-    jenis: 'video', nama: namaAsas(fail.name), info: `${fail.name}, ${nombor(tempoh)} saat.`,
+    jenis: 'video', nama: namaAsas(fail.name), info: tr('{0}, {1} saat.', fail.name, nombor(tempoh)),
     kunci: kesanWarna(v, vw, vh), cara: 'objek',
     async bina(isy) {
       if (g.cara === 'warna') {
         gpu ??= kunciVideo(ew, eh);
-        if (!gpu) throw new RalatPengguna('Pelayar ini tak menyokong cara satu warna untuk video.', 'Pilih fail semula dan guna Kesan objek, atau cuba Chrome.');
+        if (!gpu) throw new RalatPengguna(tr('Pelayar ini tak menyokong cara satu warna untuk video.'), tr('Pilih fail semula dan guna Kesan objek, atau cuba Chrome.'));
       } else if (!senarai) { henti(); await cariObjek(isy); }
       main();
     },
@@ -209,13 +210,13 @@ function segar() {
   $('l-kotakpeka').hidden = semasa.cara !== 'warna';
   $('l-kemas').hidden = vid;
   $('l-undur').disabled = !semasa.calit?.length;
-  const jenis = vid ? (mime ? (mime.includes('mp4') ? 'video MP4' : 'video WebM') : 'video') : 'PNG';
-  $('l-turun').textContent = `Muat turun ${jenis}`;
+  const jenis = vid ? (mime ? (mime.includes('mp4') ? tr('video MP4') : tr('video WebM')) : 'video') : 'PNG';
+  $('l-turun').textContent = tr('Muat turun {0}', jenis);
   $('l-turun').disabled = $('l-kongsi').disabled = vid && !mime;
   const a = $('l-amaran');
   a.hidden = !vid || (!!mime && !!warna);
-  a.textContent = mime ? 'Video lutsinar disimpan sebagai WebM dan tak semua app boleh membukanya. Pilih warna latar jika video nak terus dikongsi.'
-    : warna ? 'Pelayar ini tak boleh menyimpan video. Cuba Chrome.' : 'Pelayar ini tak boleh menyimpan video lutsinar. Pilih warna latar, atau guna Chrome.';
+  a.textContent = mime ? tr('Video lutsinar disimpan sebagai WebM dan tak semua app boleh membukanya. Pilih warna latar jika video nak terus dikongsi.')
+    : warna ? tr('Pelayar ini tak boleh menyimpan video. Cuba Chrome.') : tr('Pelayar ini tak boleh menyimpan video lutsinar. Pilih warna latar, atau guna Chrome.');
 }
 
 function tetapkanWarna(w, lain) {
@@ -241,8 +242,8 @@ export function modLatar(m) {
   mod = m; mula();
   const vid = m === 'video';
   $('l-fail').accept = vid ? 'video/*' : 'image/*';
-  $('l-pilih').textContent = vid ? 'Pilih video' : 'Pilih gambar';
-  $('l-ajak').textContent = vid ? 'Pilih video hingga 20 saat untuk dibuang latarnya.' : 'Pilih gambar untuk dibuang latarnya.';
+  $('l-pilih').textContent = vid ? tr('Pilih video') : tr('Pilih gambar');
+  $('l-ajak').textContent = vid ? tr('Pilih video hingga 20 saat untuk dibuang latarnya.') : tr('Pilih gambar untuk dibuang latarnya.');
   $('l-contoh').src = vid ? 'ikon/petak-video.svg' : 'ikon/contoh.svg';
 }
 
@@ -250,12 +251,12 @@ export function bukaLatar(fail) {
   tutup(); tetapkanWarna(''); $('l-peka').value = 30;
   for (const k of [asal, potong]) k.width = k.width;
   return jalankan(async (isyarat) => {
-    geser(100); status('Membuka fail', null); keadaan(seksyen, 'kerja');
+    geser(100); status(tr('Membuka fail'), null); keadaan(seksyen, 'kerja');
     const t = fail.type, ext = /\.(mp4|mov|webm|m4v|mkv|3gp)$/i.test(fail.name);
     let g;
     if (t.startsWith('image/')) g = await bukaGambar(fail);
     else if (t.startsWith('video/') || ext) g = await bukaVid(fail, isyarat);
-    else throw new RalatPengguna('Fail ini bukan gambar atau video.', 'Pilih fail JPG, PNG, WebP, MP4, MOV atau WebM.');
+    else throw new RalatPengguna(tr('Fail ini bukan gambar atau video.'), tr('Pilih fail JPG, PNG, WebP, MP4, MOV atau WebM.'));
     if (isyarat.aborted) { g.tutup(); return; }
     semasa = g;
     if (g.kunci.sesuai && (g.kunci.tepu || g.jenis === 'gambar')) g.cara = 'warna';
@@ -274,7 +275,7 @@ $('l-warnalain').oninput = $('l-warnalain').onclick = (e) => tetapkanWarna(e.tar
 for (const b of seksyen.querySelectorAll('[data-semula]')) b.onclick = mula;
 for (const r of seksyen.querySelectorAll('input[name=cara]')) r.onchange = () => {
   semasa.cara = r.value;
-  jalankan(async (isy) => { if (r.value === 'objek') { status('Mencari objek utama', null); keadaan(seksyen, 'kerja'); } await semasa.bina(isy); });
+  jalankan(async (isy) => { if (r.value === 'objek') { status(tr('Mencari objek utama'), null); keadaan(seksyen, 'kerja'); } await semasa.bina(isy); });
 };
 let tangguh;
 $('l-peka').oninput = () => { clearTimeout(tangguh); tangguh = setTimeout(async () => { if (semasa?.jenis === 'gambar') await semasa.bina(); if (semasa) segar(); }, 60); };
@@ -282,7 +283,7 @@ async function hasilkan() {
   if (kongsi.ada()) return kongsi.ada(); // video yang sudah siap tak perlu dirakam semula
   const g = semasa; let f = null;
   g.sedangSimpan = true;
-  await jalankan(async (isy) => { if (g.jenis === 'video') { status('Menyimpan video', 0); keadaan(seksyen, 'kerja'); } f = await g.simpan(isy); });
+  await jalankan(async (isy) => { if (g.jenis === 'video') { status(tr('Menyimpan video'), 0); keadaan(seksyen, 'kerja'); } f = await g.simpan(isy); });
   g.sedangSimpan = false;
   return f && semasa === g ? [f] : null;
 }

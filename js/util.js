@@ -1,3 +1,4 @@
+import { bahasa, t as tr } from './bahasa.js';
 export const HAD_SAAT = 20;
 export const $ = (id) => document.getElementById(id);
 
@@ -11,11 +12,11 @@ export function keadaan(seksyen, nama) { seksyen.dataset.keadaan = nama; }
 export function tunjukRalat(seksyen, e) {
   if (!(e instanceof RalatPengguna)) console.error(e);
   const kenal = e instanceof RalatPengguna;
-  seksyen.querySelector('[data-ralat]').textContent = kenal ? e.message : 'Fail ini tak dapat diproses.';
-  seksyen.querySelector('[data-cara]').textContent = kenal ? e.cara : 'Cuba fail yang lebih kecil, atau guna pelayar lain seperti Chrome.';
+  seksyen.querySelector('[data-ralat]').textContent = kenal ? e.message : tr('Fail ini tak dapat diproses.');
+  seksyen.querySelector('[data-cara]').textContent = kenal ? e.cara : tr('Cuba fail yang lebih kecil, atau guna pelayar lain seperti Chrome.');
   const b = seksyen.querySelector('[data-butir]');
   b.hidden = kenal;
-  b.textContent = kenal ? '' : `Butiran untuk pembaikan: ${e?.message || e?.name || e}`;
+  b.textContent = kenal ? '' : tr('Butiran untuk pembaikan: {0}', e?.message || e?.name || e);
   keadaan(seksyen, 'ralat');
 }
 
@@ -38,7 +39,7 @@ export function muatTurun(blob, nama) {
 export const keBlob = (kanvas, jenis, mutu) => new Promise((ok, gagal) =>
   kanvas.toBlob((b) => (b ? ok(b) : gagal(new Error('toBlob gagal'))), jenis, mutu));
 
-export const nombor = (n, titik = 1) => n.toLocaleString('en-US', { minimumFractionDigits: titik, maximumFractionDigits: titik, useGrouping: false }).replace('.', ',');
+export const nombor = (n, titik = 1) => n.toLocaleString('en-US', { minimumFractionDigits: titik, maximumFractionDigits: titik, useGrouping: false }).replace('.', bahasa === 'en' ? '.' : ',');
 
 function tunggu(el, peristiwa, ms, isyarat) {
   return new Promise((ok, gagal) => {
@@ -105,16 +106,16 @@ export async function bukaVideo(video, fail, isyarat) {
     });
   } catch (e) {
     if (isyarat?.aborted) throw e;
-    throw new RalatPengguna('Video ini tak dapat dibuka.', 'Pelayar ini mungkin tak menyokong formatnya. Cuba video MP4 (H.264).');
+    throw new RalatPengguna(tr('Video ini tak dapat dibuka.'), tr('Pelayar ini mungkin tak menyokong formatnya. Cuba video MP4 (H.264).'));
   }
-  if (!video.videoWidth) throw new RalatPengguna('Fail ini tiada gambar video.', 'Pilih fail video, bukan audio.');
+  if (!video.videoWidth) throw new RalatPengguna(tr('Fail ini tiada gambar video.'), tr('Pilih fail video, bukan audio.'));
   if (!Number.isFinite(video.duration)) { // rakaman WebM kadang-kadang tiada tempoh
     await keMasa(video, 1e7, isyarat);
     await keMasa(video, 0, isyarat);
   }
   const tempoh = video.duration;
   if (tempoh > HAD_SAAT + 0.1) {
-    throw new RalatPengguna(`Video ini ${nombor(tempoh, tempoh < 21 ? 1 : 0)} saat. Hadnya ${HAD_SAAT} saat.`, 'Pendekkan video dalam galeri telefon dahulu, atau pilih video lain.');
+    throw new RalatPengguna(tr('Video ini {0} saat. Hadnya {1} saat.', nombor(tempoh, tempoh < 21 ? 1 : 0), HAD_SAAT), tr('Pendekkan video dalam galeri telefon dahulu, atau pilih video lain.'));
   }
   return tempoh;
 }
@@ -126,9 +127,9 @@ export async function kekalHidup() {
 
 /** Baki masa yang mudah dibaca, dibundarkan supaya teks tak berkelip setiap bingkai. */
 export function bakiMasa(saat) {
-  if (saat < 4) return 'Hampir siap';
-  if (saat < 55) return `Kira-kira ${Math.ceil(saat / 5) * 5} saat lagi`;
-  return `Kira-kira ${Math.max(1, Math.round(saat / 60))} minit lagi`;
+  if (saat < 4) return tr('Hampir siap');
+  if (saat < 55) return tr('Kira-kira {0} saat lagi', Math.ceil(saat / 5) * 5);
+  return tr('Kira-kira {0} minit lagi', Math.max(1, Math.round(saat / 60)));
 }
 
 export const nafas = () => new Promise((r) => setTimeout(r));
