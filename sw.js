@@ -1,7 +1,7 @@
 // Naikkan nombor versi setiap kali app dikemas kini.
-const APP = 'setempat-v2', ENJIN = 'setempat-enjin-1.23.0';
+const APP = 'setempat-v3', ENJIN = 'setempat-enjin-1.23.0';
 const FAIL = ['./', 'gaya.css', 'manifest.webmanifest', 'font/schibsted.woff', 'ikon/ikon.svg', 'ikon/ikon-192.png', 'ikon/contoh.svg',
-  'js/app.js', 'js/util.js', 'js/model.js', 'js/latar.js', 'js/video.js', 'js/teks.js', 'js/zip.js'];
+  'js/app.js', 'js/util.js', 'js/model.js', 'js/enjin.js', 'js/pekerja.js', 'js/kunci.js', 'js/latar.js', 'js/video.js', 'js/teks.js', 'js/zip.js'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(APP).then((c) => c.addAll(FAIL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()

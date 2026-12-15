@@ -21,6 +21,7 @@ nav a[aria-current] svg{stroke-width:2.4}
 .alat[data-keadaan="mula"] [class*="bila-"]:not(.bila-mula),
 .alat[data-keadaan="kerja"] [class*="bila-"]:not(.bila-kerja),
 .alat[data-keadaan="hasil"] [class*="bila-"]:not(.bila-hasil),
+.alat[data-keadaan="kemas"] [class*="bila-"]:not(.bila-kemas),
 .alat[data-keadaan="ralat"] [class*="bila-"]:not(.bila-ralat){display:none!important}
 .pentas{min-width:0}
 .panel{flex:1;padding:14px var(--ip) 18px}
@@ -45,6 +46,14 @@ nav a[aria-current] svg{stroke-width:2.4}
 .banding canvas{position:absolute;inset:0;width:100%;height:100%}
 #l-asal{clip-path:inset(0 calc(100% - var(--geser)) 0 0)}
 .garis{position:absolute;top:0;bottom:0;left:var(--geser);width:4px;margin-left:-2px;background:var(--biru)}
+.berus{position:absolute;aspect-ratio:1;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 2px #000;transform:translate(-50%,-50%);pointer-events:none}
+[data-keadaan=kemas] .banding{touch-action:none;cursor:none;overflow:hidden;background:conic-gradient(#DDE2E8 25%,#fff 0 50%,#DDE2E8 0 75%,#fff 0) 0 0/20px 20px}
+[data-keadaan=kemas] #l-asal{clip-path:none;opacity:.3;z-index:0}
+[data-keadaan=kemas] #l-potong{background:none;z-index:1}
+[data-keadaan=kemas] .garis{display:none}
+[data-keadaan=kemas] .berus{z-index:2}
+.luncur{display:flex;flex-direction:column;font-weight:600}
+.luncur input{width:100%;height:44px;margin:0;accent-color:var(--biru)}
 .gelongsor{display:flex;align-items:center;gap:12px;padding:0 var(--ip);white-space:nowrap}
 .gelongsor input{flex:1;min-width:0;height:48px;margin:0;accent-color:var(--biru);cursor:ew-resize}
 progress{width:100%;height:14px;accent-color:var(--biru)}
@@ -69,16 +78,18 @@ legend{padding:0 0 8px;font-weight:600}
 #v-papar{display:block;width:100%;max-height:46vh;background:#000;object-fit:contain}
 .jalur{display:flex;gap:10px;overflow-x:auto;padding:14px var(--ip) 4px}
 .jalur label{position:relative;flex:0 0 112px;cursor:pointer}
-.jalur canvas{display:block;width:100%;height:auto;opacity:.4}
-.jalur .ya canvas{opacity:1}
-.jalur .kini canvas{outline:4px solid var(--biru)}
+.jalur canvas{display:block;width:100%;height:auto}
+.jalur .ya canvas{box-shadow:0 0 0 4px var(--biru)}
+.jalur .ya span{font-weight:700}
+.jalur .kini canvas{outline:2px solid #000;outline-offset:4px}
 .jalur span{display:flex;align-items:center;gap:8px;min-height:36px;white-space:nowrap}
 .jalur input{width:18px;height:18px;margin:0;accent-color:var(--biru)}
 
 #t-isi{flex:1;min-height:240px;width:100%;resize:none;border:0;border-top:1px solid var(--garis);padding:18px var(--ip);background:#fff;color:#000;font:inherit;font-size:18px;outline-offset:-3px}
 #t-isi::placeholder{color:#59606E}
 .panel.biru{flex:0 0 auto;display:flex;flex-direction:column;gap:14px;padding-top:8px;background:var(--biru-lembut)}
-.baris{display:flex;align-items:center;gap:20px}.baris .malap{margin-left:auto}
+.baris{display:flex;align-items:center;gap:20px}.baris .malap,.baris .kanan{margin-left:auto}
+#v-kira{font-weight:700}
 .medan{display:flex;flex-direction:column;gap:8px;font-weight:600}
 .medan>span{display:flex;align-items:center;border:2px solid #000;border-radius:10px;background:#fff}
 .medan input{flex:1;min-width:0;height:46px;padding:0 0 0 12px;border:0;border-radius:8px;background:none;color:#000;font:inherit;font-weight:400}

@@ -31,10 +31,11 @@
 <section id="latar" class="alat" data-keadaan="mula">
   <div class="pentas">
     <img class="bila-mula contoh" src="ikon/contoh.svg" alt="Cawan kopi, separuh latarnya sudah dibuang" width="600" height="440">
-    <div class="bila-kerja bila-hasil banding" id="l-banding">
+    <div class="bila-kerja bila-hasil bila-kemas banding" id="l-banding">
       <canvas id="l-potong" class="petak" role="img" aria-label="Hasil tanpa latar"></canvas>
       <canvas id="l-asal" role="img" aria-label="Fail asal"></canvas>
       <div class="garis" aria-hidden="true"></div>
+      <div class="berus bila-kemas" id="l-berus" aria-hidden="true"></div>
     </div>
     <label class="bila-hasil gelongsor"><span>Asal</span><input id="l-geser" type="range" min="0" max="100" value="50" aria-label="Bandingkan asal dengan hasil"><span>Tanpa latar</span></label>
   </div>
@@ -50,8 +51,18 @@
       <p class="malap" id="l-nota"></p>
       <button type="button" class="btn dua" id="l-batal">Batalkan</button>
     </div>
+    <div class="bila-kemas timbun">
+      <p class="malap">Sapu pada gambar. Bahagian yang sudah dibuang nampak pudar.</p>
+      <div class="pilih"><label><input type="radio" name="berus" value="padam" checked><span>Padam</span></label><label><input type="radio" name="berus" value="pulih"><span>Pulihkan</span></label></div>
+      <label class="luncur">Saiz berus<input id="l-saiz" type="range" min="1" max="20" value="6"></label>
+      <button type="button" class="btn" id="l-siap">Siap</button>
+      <button type="button" class="btn dua" id="l-undur" disabled>Undur</button>
+    </div>
     <div class="bila-hasil timbun">
       <p class="malap" id="l-info"></p>
+      <fieldset><legend>Cara potong</legend><div class="pilih">
+        <label><input type="radio" name="cara" value="objek" checked><span>Kesan objek</span></label><label><input type="radio" name="cara" value="warna"><span>Buang satu warna</span></label></div></fieldset>
+      <label class="luncur" id="l-kotakpeka" hidden>Kepekaan warna<input id="l-peka" type="range" min="0" max="100" value="30"></label>
       <fieldset><legend>Latar baharu</legend><div class="warna" id="l-warna">
         <button type="button" data-w="" aria-pressed="true"><span class="petak"></span>Lutsinar</button>
         <button type="button" data-w="#ffffff" aria-pressed="false"><span style="background:#ffffff"></span>Putih</button>
@@ -60,6 +71,7 @@
       </div></fieldset>
       <p class="malap" id="l-amaran" hidden></p>
       <button type="button" class="btn" id="l-turun">Muat turun</button>
+      <button type="button" class="btn dua" id="l-kemas">Kemaskan dengan jari</button>
       <button type="button" class="btn dua" data-semula>Pilih fail lain</button>
     </div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih fail lain</button></div>
@@ -81,6 +93,7 @@
     </div>
     <div class="bila-kerja timbun"><p class="besar" id="v-status" role="status"></p><progress id="v-maju" max="1" value="0" aria-label="Kemajuan"></progress><button type="button" class="btn dua" id="v-batal">Batalkan</button></div>
     <div class="bila-hasil timbun">
+      <div class="baris"><p id="v-kira" role="status"></p><button type="button" class="pautan kanan" id="v-semua">Pilih semua</button></div>
       <p class="malap" id="v-info"></p>
       <fieldset><legend>Ambil satu gambar setiap</legend><div class="pilih">
         <label><input type="radio" name="jarak" value="0.5"><span>0,5 saat</span></label><label><input type="radio" name="jarak" value="1" checked><span>1 saat</span></label><label><input type="radio" name="jarak" value="2"><span>2 saat</span></label></div></fieldset>

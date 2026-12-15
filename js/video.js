@@ -10,7 +10,9 @@ function status(teks, n) { $('v-status').textContent = teks; $('v-maju').value =
 
 function segar() {
   const n = terpilih().length, f = { jpeg: 'JPG', png: 'PNG', webp: 'WebP' }[nilai('format')];
-  $('v-turun').textContent = n ? `Muat turun ${n} gambar ${f}` : 'Pilih sekurang-kurangnya satu gambar';
+  $('v-kira').textContent = n ? `${n} daripada ${bingkai.length} dipilih` : 'Tanda gambar yang awak nak';
+  $('v-semua').textContent = n === bingkai.length ? 'Nyahpilih semua' : 'Pilih semua';
+  $('v-turun').textContent = n ? `Muat turun ${n} gambar ${f}` : 'Belum ada gambar dipilih';
   $('v-turun').disabled = !n;
 }
 function kini(b) {
@@ -31,10 +33,10 @@ async function ambil() { // lukis imej kecil; imej penuh dibuat semasa muat turu
     k.width = 224; k.height = Math.max(1, Math.round(224 * v.videoHeight / v.videoWidth));
     k.getContext('2d').drawImage(v, 0, 0, k.width, k.height);
     const el = document.createElement('label'), s = document.createElement('span'), c = document.createElement('input');
-    c.type = 'checkbox'; c.checked = true; el.className = 'ya';
+    c.type = 'checkbox';
     s.append(c, `${nombor(t)} s`); el.append(k, s); jalur.append(el);
-    const b = { t, ya: true, el };
-    c.onchange = () => { b.ya = c.checked; el.classList.toggle('ya', b.ya); kini(b); segar(); };
+    const b = { t, ya: false, el, tanda(ya) { b.ya = c.checked = ya; el.classList.toggle('ya', ya); } };
+    c.onchange = () => { b.tanda(c.checked); kini(b); segar(); };
     bingkai.push(b);
   }
   kini(bingkai[0]); segar(); keadaan(seksyen, 'hasil');
@@ -76,6 +78,7 @@ async function simpan() {
 }
 
 $('v-fail').onchange = (e) => e.target.files[0] && bukaKeGambar(e.target.files[0]);
+$('v-semua').onclick = () => { const ya = terpilih().length < bingkai.length; bingkai.forEach((b) => b.tanda(ya)); segar(); };
 $('v-batal').onclick = mula;
 $('v-turun').onclick = () => jalankan(simpan);
 for (const b of seksyen.querySelectorAll('[data-semula]')) b.onclick = mula;

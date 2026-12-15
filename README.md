@@ -13,7 +13,8 @@ Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana 
 ## Had yang perlu tahu
 
 - Kali pertama buang latar, pelayar memuat turun enjin dan model. Selepas itu alat ini boleh digunakan tanpa internet.
-- Model yang digunakan kecil supaya laju di telefon. Rambut halus dan objek yang sama warna dengan latar mungkin tak terpotong kemas.
+- Gambar guna model ISNet (47 MB, dimuat turun sekali). Video guna U²-Netp yang lebih kecil dan pantas. Latar satu warna, seperti skrin hijau, dibuang ikut warna tanpa model.
+- Rambut halus mungkin tak terpotong kemas. Guna "Kemaskan dengan jari" untuk padam atau pulihkan bahagian gambar.
 - Video lutsinar disimpan sebagai WebM dan tak disokong di Safari. Pilih warna latar untuk video yang nak dikongsi.
 - Video diproses satu bingkai demi satu bingkai, kemudian disimpan pada kelajuan main biasa. Biarkan halaman terbuka.
 
@@ -51,6 +52,7 @@ Kod app: [MIT](LICENSE).
 
 | Bahagian | Lesen |
 |---|---|
+| Model [ISNet](https://github.com/xuebinqin/DIS) (`isnet-general-use`), format ONNX daripada rembg; berat ditukar kepada int8 untuk repo ini | Apache 2.0 (`model/LICENSE`) |
 | Model [U²-Netp](https://github.com/xuebinqin/U-2-Net), format ONNX daripada [rembg](https://github.com/danielgatis/rembg) | Apache 2.0 (`model/LICENSE`) |
 | [ONNX Runtime Web](https://github.com/microsoft/onnxruntime), dimuat dari jsDelivr | MIT |
 | Fon [Schibsted Grotesk](https://github.com/schibsted/schibsted-grotesk) | SIL OFL 1.1 (`font/OFL.txt`) |

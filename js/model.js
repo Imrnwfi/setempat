@@ -1,54 +1,74 @@
 import { RalatPengguna } from './util.js';
 
-// Enjin ONNX Runtime Web dimuat dari CDN pada versi tetap; model ada dalam repo ini.
-const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/dist/';
-export const SISI = 320;
-const PURATA = [0.485, 0.456, 0.406], SISIHAN = [0.229, 0.224, 0.225];
-let sesi;
+const ASAS = new URL('../', import.meta.url).href;
+let pekerja, nombor = 0, tiadaPekerja = false;
 
-const muatSkrip = (src) => new Promise((ok, gagal) => {
-  const s = document.createElement('script');
-  s.src = src; s.onload = ok; s.onerror = () => { s.remove(); gagal(new Error('skrip')); };
-  document.head.append(s);
-});
+function hentikan() { pekerja?.terminate(); pekerja = undefined; }
 
-async function sedia() {
-  if (!globalThis.ort) await muatSkrip(ORT + 'ort.wasm.min.js');
-  ort.env.wasm.wasmPaths = ORT;
-  ort.env.wasm.numThreads = 1; // GitHub Pages tiada pengepala untuk berbilang bebenang
-  const r = await fetch('model/u2netp.onnx');
-  if (!r.ok) throw new Error('model ' + r.status);
-  return ort.InferenceSession.create(await r.arrayBuffer(), { executionProviders: ['wasm'] });
-}
-
-export function sediaModel() {
-  sesi ??= sedia().catch((e) => {
-    sesi = undefined;
-    console.error(e);
-    throw new RalatPengguna('Alat buang latar tak dapat dimuat turun.', 'Semak sambungan internet, kemudian cuba lagi. Internet hanya diperlukan kali pertama.');
+function melaluiPekerja(nama, rgba, isyarat, maklum) {
+  return new Promise((ok, gagal) => {
+    pekerja ??= new Worker(new URL('pekerja.js', import.meta.url));
+    const p = pekerja, id = ++nombor;
+    const tamat = (fn, v) => { p.removeEventListener('message', mesej); p.removeEventListener('error', rosak); isyarat?.removeEventListener('abort', batal); fn(v); };
+    const mesej = ({ data: d }) => {
+      if (d.id !== id) return;
+      if (d.maju) maklum?.({ maju: d.maju });
+      else if (d.sedia) maklum?.({ sedia: true });
+      else if (d.hasil) tamat(ok, d.hasil);
+      else tamat(gagal, Object.assign(new Error(d.ralat), { peringkat: d.peringkat }));
+    };
+    const rosak = (e) => { e.preventDefault?.(); tamat(gagal, Object.assign(new Error(e.message || 'pekerja'), { peringkat: 'muat' })); };
+    const batal = () => { hentikan(); tamat(gagal, isyarat.reason); };
+    p.addEventListener('message', mesej); p.addEventListener('error', rosak); isyarat?.addEventListener('abort', batal);
+    p.postMessage({ id, nama, rgba, asas: ASAS });
   });
-  return sesi;
 }
 
-const kecil = document.createElement('canvas');
-kecil.width = kecil.height = SISI;
-const kc = kecil.getContext('2d', { willReadFrequently: true });
+async function muatEnjin() {
+  if (self.Enjin) return;
+  await new Promise((ok, gagal) => {
+    const s = document.createElement('script');
+    s.src = new URL('enjin.js', import.meta.url).href; s.onload = ok; s.onerror = gagal;
+    document.head.append(s);
+  });
+}
 
-/** Pulangkan topeng SISI x SISI (0 = latar, 255 = subjek). */
-export async function topeng(sumber) {
-  const s = await sediaModel(), n = SISI * SISI;
+const kecil = document.createElement('canvas'), kc = kecil.getContext('2d', { willReadFrequently: true });
+const SISI = { halus: 1024, pantas: 320 };
+function piksel(sumber, nama) {
+  const n = SISI[nama];
+  kecil.width = kecil.height = n;
   kc.imageSmoothingQuality = 'high';
-  kc.fillStyle = '#fff'; kc.fillRect(0, 0, SISI, SISI);
-  kc.drawImage(sumber, 0, 0, SISI, SISI);
-  const px = kc.getImageData(0, 0, SISI, SISI).data, x = new Float32Array(3 * n);
-  let maks = 1;
-  for (let i = 0; i < px.length; i += 4) maks = Math.max(maks, px[i], px[i + 1], px[i + 2]);
-  for (let i = 0; i < n; i++) for (let c = 0; c < 3; c++) x[c * n + i] = (px[i * 4 + c] / maks - PURATA[c]) / SISIHAN[c];
-  const keluar = await s.run({ [s.inputNames[0]]: new ort.Tensor('float32', x, [1, 3, SISI, SISI]) });
-  const y = keluar[s.outputNames[0]].data;
-  let lo = Infinity, hi = -Infinity;
-  for (let i = 0; i < n; i++) { if (y[i] < lo) lo = y[i]; if (y[i] > hi) hi = y[i]; }
-  const hasil = new Uint8ClampedArray(n), j = hi - lo || 1;
-  for (let i = 0; i < n; i++) hasil[i] = ((y[i] - lo) / j) * 255;
-  return hasil;
+  kc.fillStyle = '#fff'; kc.fillRect(0, 0, n, n);
+  kc.drawImage(sumber, 0, 0, n, n);
+  return kc.getImageData(0, 0, n, n).data;
+}
+
+/**
+ * Cari objek utama. nama: 'halus' (gambar) atau 'pantas' (video).
+ * Memulangkan { nilai, sisi, nama }; nama ialah model yang akhirnya digunakan.
+ */
+export async function topeng(sumber, nama, isyarat, maklum) {
+  if (!tiadaPekerja) {
+    try { return { nilai: await melaluiPekerja(nama, piksel(sumber, nama), isyarat, maklum), sisi: SISI[nama], nama }; } catch (e) {
+      isyarat?.throwIfAborted();
+      console.warn('Pekerja gagal', e.peringkat, e);
+      hentikan(); // bebaskan memorinya
+      if (e.peringkat === 'jalan' && nama === 'halus') return topeng(sumber, 'pantas', isyarat, maklum); // telefon kurang memori
+      tiadaPekerja = true;
+    }
+  }
+  try {
+    await muatEnjin();
+    const lapor = (n, j) => maklum?.({ maju: [n, j] });
+    await Enjin.sedia(nama, ASAS, lapor);
+    maklum?.({ sedia: true });
+    await new Promise((r) => setTimeout(r, 50)); // beri skrin peluang dikemas kini
+    return { nilai: await Enjin.jalan(nama, piksel(sumber, nama), ASAS), sisi: SISI[nama], nama };
+  } catch (e) {
+    isyarat?.throwIfAborted();
+    console.error(e);
+    if (nama === 'halus') return topeng(sumber, 'pantas', isyarat, maklum);
+    throw new RalatPengguna('Alat buang latar tak dapat dimuat turun.', 'Semak sambungan internet, kemudian cuba lagi. Internet hanya diperlukan kali pertama.');
+  }
 }

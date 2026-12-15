@@ -1,129 +1,148 @@
 import { $, RalatPengguna, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, nafas, namaAsas, nombor, tunjukRalat } from './util.js';
-import { SISI, sediaModel, topeng } from './model.js';
+import { topeng } from './model.js';
+import { bersihPantulan, kesanWarna, kunciVideo, topengWarna } from './kunci.js';
 
-const seksyen = $('latar'), asal = $('l-asal'), potong = $('l-potong');
-const MAKS_PIKSEL = 16e6;     // had kanvas Safari di iPhone
-const MAKS_PAPAR = 1200, MAKS_VIDEO = 1280, TOPENG_SESAAT = 12;
+const seksyen = $('latar'), asal = $('l-asal'), potong = $('l-potong'), banding = $('l-banding'), berus = $('l-berus');
+const MAKS_PIKSEL = 12e6, MAKS_TOPENG = 2048, MAKS_PAPAR = 1200, MAKS_VIDEO = 1280, TOPENG_SESAAT = 12;
 const safari = /^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 let kerja, semasa, warna = '';
 
 const kanvas = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
 const muat = (w, h, maks) => { const k = Math.min(1, maks / Math.max(w, h)); return [Math.round(w * k), Math.round(h * k)]; };
-// Tajamkan sempadan: model memberi tepi yang lembut kerana resolusinya kecil.
-const TAJAM = Uint8ClampedArray.from({ length: 256 }, (_, i) => { const t = Math.min(1, Math.max(0, (i / 255 - 0.2) / 0.6)); return t * t * (3 - 2 * t) * 255; });
+const salin = (s, w, h) => { const k = kanvas(w, h), c = k.getContext('2d', { willReadFrequently: true }); c.imageSmoothingQuality = 'high'; c.drawImage(s, 0, 0, k.width, k.height); return k; };
+const lengkung = (a, b) => Uint8ClampedArray.from({ length: 256 }, (_, i) => { const t = Math.min(1, Math.max(0, (i / 255 - a) / (b - a))); return t * t * (3 - 2 * t) * 255; });
+const TAJAM = { pantas: lengkung(0.2, 0.8), halus: lengkung(0.08, 0.88) };
+const kepekaan = () => $('l-peka').value / 100;
 
-function topengKanvas(nilai, jadual) {
-  const k = kanvas(SISI, SISI), c = k.getContext('2d'), d = c.createImageData(SISI, SISI);
-  for (let i = 0; i < nilai.length; i++) d.data[i * 4 + 3] = jadual ? jadual[nilai[i]] : nilai[i];
+function topengKanvas({ nilai, sisi, nama }) {
+  const k = kanvas(sisi, sisi), c = k.getContext('2d'), d = c.createImageData(sisi, sisi);
+  for (let i = 0; i < nilai.length; i++) d.data[i * 4 + 3] = nama ? TAJAM[nama][nilai[i]] : nilai[i];
   c.putImageData(d, 0, 0);
   return k;
 }
 
-/** Lukis sumber, potong ikut topeng, kemudian isi latar di belakangnya. */
+/** Lukis sumber, potong ikut topeng (jika ada), kemudian isi latar di belakangnya. */
 function gubah(k, sumber, topengK, latar) {
   const c = k.getContext('2d');
   c.globalCompositeOperation = 'copy';
   c.imageSmoothingQuality = 'high';
   c.drawImage(sumber, 0, 0, k.width, k.height);
-  c.globalCompositeOperation = 'destination-in';
-  c.drawImage(topengK, 0, 0, k.width, k.height);
+  if (topengK) { c.globalCompositeOperation = 'destination-in'; c.drawImage(topengK, 0, 0, k.width, k.height); }
   if (latar) { c.globalCompositeOperation = 'destination-over'; c.fillStyle = latar; c.fillRect(0, 0, k.width, k.height); }
   c.globalCompositeOperation = 'source-over';
-}
-
-function topengHalus(nilai, w, h) { // besarkan dahulu, baru tajamkan
-  const k = kanvas(w, h), c = k.getContext('2d', { willReadFrequently: true });
-  c.imageSmoothingQuality = 'high';
-  c.drawImage(topengKanvas(nilai), 0, 0, k.width, k.height);
-  const d = c.getImageData(0, 0, k.width, k.height);
-  for (let i = 3; i < d.data.length; i += 4) d.data[i] = TAJAM[d.data[i]];
-  c.putImageData(d, 0, 0);
-  return k;
 }
 
 function sediaPentas(w, h) {
   const [a, b] = muat(w, h, MAKS_PAPAR);
   for (const k of [asal, potong]) { k.width = a; k.height = b; }
-  $('l-banding').style.setProperty('--nisbah', w / h);
+  banding.style.setProperty('--nisbah', w / h);
 }
-function geser(v) { $('l-geser').value = v; $('l-banding').style.setProperty('--geser', v + '%'); }
+function geser(v) { $('l-geser').value = v; banding.style.setProperty('--geser', v + '%'); }
 function status(teks, nilai, nota = '') {
   $('l-status').textContent = teks; $('l-nota').textContent = nota;
   if (nilai == null) $('l-maju').removeAttribute('value'); else $('l-maju').value = nilai;
 }
+const maklum = (m) => {
+  if (m.maju) status(`Memuat turun alat, ${Math.round(m.maju[0] / 1e6)} daripada ${Math.round(m.maju[1] / 1e6)} MB`, m.maju[0] / m.maju[1], 'Sekali sahaja. Lain kali alat ini terus sedia, walaupun tanpa internet.');
+  else status('Mencari objek utama', null, 'Biasanya beberapa saat, lebih lama di telefon lama.');
+};
 
-async function gambar(fail, isyarat) {
+/* ---------- Gambar ---------- */
+async function bukaGambar(fail) {
   let bmp;
   try { bmp = await createImageBitmap(fail); } catch {
     throw new RalatPengguna('Gambar ini tak dapat dibuka.', 'Cuba gambar JPG, PNG atau WebP. Gambar HEIC dari iPhone perlu ditukar kepada JPG dahulu di pelayar ini.');
   }
-  const k = Math.min(1, Math.sqrt(MAKS_PIKSEL / (bmp.width * bmp.height)));
-  const w = Math.floor(bmp.width * k), h = Math.floor(bmp.height * k);
-  sediaPentas(w, h); geser(100);
+  const k = Math.min(1, Math.sqrt(MAKS_PIKSEL / (bmp.width * bmp.height))), w = Math.floor(bmp.width * k), h = Math.floor(bmp.height * k);
+  sediaPentas(w, h);
   asal.getContext('2d').drawImage(bmp, 0, 0, asal.width, asal.height);
-  keadaan(seksyen, 'kerja');
-  const nilai = await topeng(bmp);
-  isyarat.throwIfAborted();
-  const halus = topengHalus(nilai, potong.width, potong.height);
-  semasa = {
-    jenis: 'gambar', nama: namaAsas(fail.name),
-    lukis: () => gubah(potong, asal, halus, warna),
-    simpan: async () => {
-      const penuh = kanvas(w, h);
-      gubah(penuh, bmp, topengHalus(nilai, w, h), warna);
-      muatTurun(await keBlob(penuh, 'image/png'), `${semasa.nama}-tanpa-latar.png`);
+  const [mw, mh] = muat(w, h, MAKS_TOPENG);
+  let objek, dasar, depan = null, kerjaK = kanvas(mw, mh);
+  const calit = [];
+
+  function binaDepan() { // salinan gambar tanpa pantulan warna latar
+    depan = null;
+    if (g.cara === 'warna' && g.kunci.tepu) { depan = salin(bmp, w, h); bersihPantulan(depan, g.kunci, kepekaan()); }
+  }
+  function satuCalit(c, s) {
+    c.lineWidth = s.saiz * c.canvas.width; c.lineCap = c.lineJoin = 'round';
+    c.beginPath();
+    s.titik.forEach(([x, y], i) => (i ? c.lineTo(x * c.canvas.width, y * c.canvas.height) : c.moveTo(x * c.canvas.width, y * c.canvas.height)));
+    if (s.titik.length === 1) c.lineTo(s.titik[0][0] * c.canvas.width + 0.01, s.titik[0][1] * c.canvas.height);
+    c.stroke();
+  }
+  function terap(s) {
+    const c = kerjaK.getContext('2d');
+    c.globalCompositeOperation = s.pulih ? 'source-over' : 'destination-out'; c.strokeStyle = '#000';
+    satuCalit(c, s);
+    if (s.pulih && depan) { const d = depan.getContext('2d'); d.strokeStyle = d.createPattern(bmp, 'no-repeat'); if (k < 1) d.strokeStyle.setTransform(new DOMMatrix().scale(k)); satuCalit(d, s); }
+  }
+  function semula() { gubah(kerjaK, dasar, null, ''); calit.forEach(terap); }
+
+  const g = {
+    jenis: 'gambar', nama: namaAsas(fail.name), info: `${fail.name}, ${w} × ${h} px.`,
+    kunci: kesanWarna(bmp, w, h), cara: 'objek', calit,
+    async bina(isyarat) {
+      if (g.cara === 'warna') dasar = topengWarna(salin(bmp, mw, mh), g.kunci, kepekaan());
+      else { objek ??= topengKanvas(await topeng(bmp, 'halus', isyarat, maklum)); isyarat?.throwIfAborted(); dasar = objek; }
+      calit.length = 0; binaDepan(); semula();
     },
+    lukis: () => gubah(potong, depan || bmp, kerjaK, warna),
+    tambah(s) { calit.push(s); terap(s); },
+    sambung(s) { terap({ ...s, titik: s.titik.slice(-2) }); },
+    undur() { if (calit.pop()?.pulih) binaDepan(); semula(); },
+    async simpan() { const p = kanvas(w, h); gubah(p, depan || bmp, kerjaK, warna); muatTurun(await keBlob(p, 'image/png'), `${g.nama}-tanpa-latar.png`); },
     tutup: () => bmp.close(),
   };
-  $('l-info').textContent = `${fail.name}, ${w} × ${h} px.`;
+  return g;
 }
 
-async function video(fail, isyarat) {
+/* ---------- Video ---------- */
+async function bukaVid(fail, isyarat) {
   const v = document.createElement('video');
   Object.assign(v, { muted: true, playsInline: true, preload: 'auto' });
-  const tempoh = await bukaVideo(v, fail, isyarat);
-  const bil = Math.max(1, Math.ceil(tempoh * TOPENG_SESAAT)), senarai = [];
-  sediaPentas(v.videoWidth, v.videoHeight); geser(50);
+  const tempoh = await bukaVideo(v, fail, isyarat), vw = v.videoWidth, vh = v.videoHeight;
+  const [ew, eh] = muat(vw, vh, MAKS_VIDEO).map((n) => n - (n % 2));
+  sediaPentas(vw, vh);
   asal.getContext('2d').drawImage(v, 0, 0, asal.width, asal.height);
-  keadaan(seksyen, 'kerja');
-  await sediaModel();
-  const nota = 'Biarkan halaman ini terbuka. Video ambil masa lebih lama daripada gambar.';
-  for (let i = 0; i < bil; i++) {
-    await keMasa(v, Math.min((i + 0.5) / TOPENG_SESAAT, Math.max(0, tempoh - 0.02)), isyarat);
-    const t = topengKanvas(await topeng(v), TAJAM);
-    senarai.push(t);
-    asal.getContext('2d').drawImage(v, 0, 0, asal.width, asal.height);
-    gubah(potong, v, t, '');
-    status(`${i + 1} daripada ${bil} bingkai siap`, (i + 1) / bil, nota);
-    await nafas(); isyarat.throwIfAborted();
+  const campur = kanvas(320, 320), cc = campur.getContext('2d');
+  let senarai, gpu, bingkai, sasaran = null, audio;
+
+  async function cariObjek(isy) {
+    const bil = Math.max(1, Math.ceil(tempoh * TOPENG_SESAAT)), s = [];
+    v.pause();
+    for (let i = 0; i < bil; i++) {
+      await keMasa(v, Math.min((i + 0.5) / TOPENG_SESAAT, Math.max(0, tempoh - 0.02)), isy);
+      const t = topengKanvas(await topeng(v, 'pantas', isy, s.length ? undefined : maklum));
+      isy.throwIfAborted(); s.push(t);
+      asal.getContext('2d').drawImage(v, 0, 0, asal.width, asal.height);
+      gubah(potong, v, t, '');
+      status(`${i + 1} daripada ${bil} bingkai siap`, (i + 1) / bil, 'Biarkan halaman ini terbuka. Video ambil masa lebih lama daripada gambar.');
+      await nafas();
+    }
+    senarai = s;
   }
-  const campur = kanvas(SISI, SISI), cc = campur.getContext('2d');
   const topengPada = (t) => { // campur dua topeng terdekat supaya gerakan licin
-    const p = Math.max(0, Math.min(bil - 1, t * TOPENG_SESAAT - 0.5)), a = Math.floor(p), f = p - a;
+    const bil = senarai.length, p = Math.max(0, Math.min(bil - 1, t * TOPENG_SESAAT - 0.5)), a = Math.floor(p), f = p - a;
     cc.globalCompositeOperation = 'copy'; cc.globalAlpha = 1 - f; cc.drawImage(senarai[a], 0, 0);
     if (f > 0) { cc.globalCompositeOperation = 'lighter'; cc.globalAlpha = f; cc.drawImage(senarai[a + 1], 0, 0); }
     return campur;
   };
-  let bingkai, sasaran = null;
   const lukis = () => {
-    const t = topengPada(v.currentTime);
-    if (sasaran) gubah(sasaran, v, t, warna);
+    if (v.readyState < 2) return;
+    const kunci = g.cara === 'warna', s = kunci ? gpu(v, g.kunci.warna, kepekaan()) : v, t = kunci ? null : topengPada(v.currentTime);
+    if (sasaran) gubah(sasaran, s, t, warna);
     asal.getContext('2d').drawImage(v, 0, 0, asal.width, asal.height);
-    gubah(potong, v, t, warna);
+    gubah(potong, s, t, warna);
   };
-  const ulang = () => { lukis(); bingkai = requestAnimationFrame(ulang); };
-  let audio;
-  semasa = {
-    jenis: 'video', nama: namaAsas(fail.name), lukis,
-    simpan: (isy) => rakam(isy),
-    tutup: () => { cancelAnimationFrame(bingkai); v.pause(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); audio?.ctx.close(); },
-  };
+  const henti = () => { cancelAnimationFrame(bingkai); v.pause(); };
+  const main = () => { cancelAnimationFrame(bingkai); v.loop = true; v.play().catch(() => {}); const ulang = () => { lukis(); bingkai = requestAnimationFrame(ulang); }; ulang(); };
+
   async function rakam(isy) {
     const mime = pilihMime(!warna);
-    const [w, h] = muat(v.videoWidth, v.videoHeight, MAKS_VIDEO).map((n) => n - (n % 2));
     v.pause(); v.loop = false;
     await keMasa(v, 0, isy);
-    sasaran = kanvas(w, h); lukis();
+    sasaran = kanvas(ew, eh); lukis();
     const aliran = sasaran.captureStream(30);
     try {
       audio ??= (() => { const ctx = new AudioContext(), d = ctx.createMediaStreamDestination(); ctx.createMediaElementSource(v).connect(d); return { ctx, d }; })();
@@ -134,8 +153,7 @@ async function video(fail, isyarat) {
     r.ondataavailable = (e) => e.data.size && cebis.push(e.data);
     try {
       await new Promise((ok, gagal) => {
-        const batal = () => gagal(isy.reason);
-        isy.addEventListener('abort', batal, { once: true });
+        isy.addEventListener('abort', () => gagal(isy.reason), { once: true });
         r.onerror = (e) => gagal(e.error || new Error('rakam')); r.onstop = ok;
         v.onended = () => setTimeout(() => r.state !== 'inactive' && r.stop(), 80);
         v.ontimeupdate = () => status('Menyimpan video', v.currentTime / tempoh, 'Biarkan halaman ini terbuka sehingga siap.');
@@ -144,14 +162,27 @@ async function video(fail, isyarat) {
       });
     } finally {
       if (r.state !== 'inactive') r.stop();
-      v.onended = v.ontimeupdate = null; sasaran = null; v.muted = true; v.loop = true;
+      v.onended = v.ontimeupdate = null; sasaran = null; v.muted = true;
       aliran.getVideoTracks().forEach((t) => t.stop());
-      v.play().catch(() => {});
+      if (semasa === g) main();
     }
-    muatTurun(new Blob(cebis, { type: mime.split(';')[0] }), `${semasa.nama}-tanpa-latar.${mime.includes('mp4') ? 'mp4' : 'webm'}`);
+    muatTurun(new Blob(cebis, { type: mime.split(';')[0] }), `${g.nama}-tanpa-latar.${mime.includes('mp4') ? 'mp4' : 'webm'}`);
   }
-  v.loop = true; v.currentTime = 0; v.play().catch(() => {}); ulang();
-  $('l-info').textContent = `${fail.name}, ${nombor(tempoh)} saat.`;
+
+  const g = {
+    jenis: 'video', nama: namaAsas(fail.name), info: `${fail.name}, ${nombor(tempoh)} saat.`,
+    kunci: kesanWarna(v, vw, vh), cara: 'objek',
+    async bina(isy) {
+      if (g.cara === 'warna') {
+        gpu ??= kunciVideo(ew, eh);
+        if (!gpu) throw new RalatPengguna('Pelayar ini tak menyokong cara satu warna untuk video.', 'Pilih fail semula dan guna Kesan objek, atau cuba Chrome.');
+      } else if (!senarai) { henti(); await cariObjek(isy); }
+      main();
+    },
+    lukis, simpan: rakam,
+    tutup: () => { henti(); gpu?.tutup(); URL.revokeObjectURL(v.src); v.removeAttribute('src'); audio?.ctx.close(); },
+  };
+  return g;
 }
 
 function pilihMime(lutsinar) {
@@ -161,9 +192,15 @@ function pilihMime(lutsinar) {
   return typeof MediaRecorder === 'undefined' ? undefined : senarai.find((m) => MediaRecorder.isTypeSupported(m));
 }
 
+/* ---------- Paparan hasil ---------- */
 function segar() {
   semasa.lukis();
   const vid = semasa.jenis === 'video', mime = vid && pilihMime(!warna);
+  $('l-info').textContent = semasa.info;
+  seksyen.querySelector(`input[name=cara][value=${semasa.cara}]`).checked = true;
+  $('l-kotakpeka').hidden = semasa.cara !== 'warna';
+  $('l-kemas').hidden = vid;
+  $('l-undur').disabled = !semasa.calit?.length;
   const jenis = vid ? (mime ? (mime.includes('mp4') ? 'video MP4' : 'video WebM') : 'video') : 'PNG';
   $('l-turun').textContent = `Muat turun ${jenis}`;
   $('l-turun').disabled = vid && !mime;
@@ -183,31 +220,69 @@ function tetapkanWarna(w, lain) {
 function tutup() { kerja?.abort(); kerja = undefined; semasa?.tutup(); semasa = undefined; $('l-fail').value = ''; }
 function mula() { tutup(); keadaan(seksyen, 'mula'); }
 
-export async function bukaLatar(fail) {
-  tutup(); tetapkanWarna('');
+async function jalankan(fn) {
+  kerja?.abort();
   const ini = kerja = new AbortController(), lepas = await kekalHidup();
+  try { await fn(ini.signal); ini.signal.throwIfAborted(); segar(); keadaan(seksyen, 'hasil'); } catch (e) { if (!ini.signal.aborted) tunjukRalat(seksyen, e); } finally { lepas(); }
+}
+
+export function bukaLatar(fail) {
+  tutup(); tetapkanWarna(''); $('l-peka').value = 30;
   for (const k of [asal, potong]) k.width = k.width;
-  status('Membuang latar', null, 'Kali pertama lebih lama kerana alat ini perlu dimuat turun sekali.');
-  try {
+  return jalankan(async (isyarat) => {
+    geser(100); status('Membuka fail', null); keadaan(seksyen, 'kerja');
     const t = fail.type, ext = /\.(mp4|mov|webm|m4v|mkv|3gp)$/i.test(fail.name);
-    if (t.startsWith('image/')) await gambar(fail, ini.signal);
-    else if (t.startsWith('video/') || ext) await video(fail, ini.signal);
+    let g;
+    if (t.startsWith('image/')) g = await bukaGambar(fail);
+    else if (t.startsWith('video/') || ext) g = await bukaVid(fail, isyarat);
     else throw new RalatPengguna('Fail ini bukan gambar atau video.', 'Pilih fail JPG, PNG, WebP, MP4, MOV atau WebM.');
-    geser(50); segar(); keadaan(seksyen, 'hasil');
-  } catch (e) { if (!ini.signal.aborted) tunjukRalat(seksyen, e); } finally { lepas(); }
+    if (isyarat.aborted) { g.tutup(); return; }
+    semasa = g;
+    if (g.kunci.sesuai && (g.kunci.tepu || g.jenis === 'gambar')) g.cara = 'warna';
+    await g.bina(isyarat); geser(g.jenis === 'video' ? 50 : 25);
+  });
 }
 
 $('l-fail').onchange = (e) => e.target.files[0] && bukaLatar(e.target.files[0]);
 $('l-geser').oninput = (e) => geser(e.target.value);
-$('l-batal').onclick = () => { if (semasa) { kerja?.abort(); } else mula(); };
+$('l-batal').onclick = () => {
+  if (!semasa?.sedangSimpan) return mula();
+  kerja?.abort(); segar(); keadaan(seksyen, 'hasil');
+};
 $('l-warna').onclick = (e) => { const b = e.target.closest('button'); if (b) tetapkanWarna(b.dataset.w); };
 $('l-warnalain').oninput = $('l-warnalain').onclick = (e) => tetapkanWarna(e.target.value, true);
 for (const b of seksyen.querySelectorAll('[data-semula]')) b.onclick = mula;
-$('l-turun').onclick = async () => {
-  const ini = kerja = new AbortController(), vid = semasa.jenis === 'video', lepas = await kekalHidup();
-  if (vid) { status('Menyimpan video', 0); keadaan(seksyen, 'kerja'); }
-  $('l-turun').disabled = true;
-  try { await semasa.simpan(ini.signal); keadaan(seksyen, 'hasil'); } catch (e) {
-    if (ini.signal.aborted) { if (semasa) keadaan(seksyen, 'hasil'); } else tunjukRalat(seksyen, e);
-  } finally { $('l-turun').disabled = false; lepas(); }
+for (const r of seksyen.querySelectorAll('input[name=cara]')) r.onchange = () => {
+  semasa.cara = r.value;
+  jalankan(async (isy) => { if (r.value === 'objek') { status('Mencari objek utama', null); keadaan(seksyen, 'kerja'); } await semasa.bina(isy); });
 };
+let tangguh;
+$('l-peka').oninput = () => { clearTimeout(tangguh); tangguh = setTimeout(async () => { if (semasa?.jenis === 'gambar') await semasa.bina(); if (semasa) segar(); }, 60); };
+$('l-turun').onclick = async () => {
+  const g = semasa; $('l-turun').disabled = true; g.sedangSimpan = true;
+  await jalankan(async (isy) => { if (g.jenis === 'video') { status('Menyimpan video', 0); keadaan(seksyen, 'kerja'); } await g.simpan(isy); });
+  g.sedangSimpan = false; if (semasa === g) $('l-turun').disabled = false;
+};
+
+/* ---------- Kemaskan dengan jari ---------- */
+let kini = null, lukisNanti = 0;
+const saiz = () => $('l-saiz').value / 100;
+const titik = (e) => { const r = banding.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height]; };
+function gerakBerus([x, y]) { berus.style.left = x * 100 + '%'; berus.style.top = y * 100 + '%'; berus.style.width = saiz() * 100 + '%'; }
+function lukisSemula() { lukisNanti ||= requestAnimationFrame(() => { lukisNanti = 0; semasa?.lukis(); }); }
+$('l-kemas').onclick = () => { keadaan(seksyen, 'kemas'); gerakBerus([0.5, 0.5]); scrollTo(0, 0); };
+$('l-siap').onclick = () => { segar(); geser(0); keadaan(seksyen, 'hasil'); };
+$('l-undur').onclick = () => { semasa.undur(); $('l-undur').disabled = !semasa.calit.length; semasa.lukis(); };
+$('l-saiz').oninput = () => gerakBerus([0.5, 0.5]);
+banding.onpointerdown = (e) => {
+  if (seksyen.dataset.keadaan !== 'kemas' || !e.isPrimary) return;
+  e.preventDefault(); banding.setPointerCapture(e.pointerId);
+  kini = { pulih: seksyen.querySelector('input[name=berus]:checked').value === 'pulih', saiz: saiz(), titik: [titik(e)] };
+  semasa.tambah(kini); $('l-undur').disabled = false; gerakBerus(kini.titik[0]); lukisSemula();
+};
+banding.onpointermove = (e) => {
+  if (seksyen.dataset.keadaan !== 'kemas' || !e.isPrimary) return;
+  const t = titik(e); gerakBerus(t);
+  if (kini) { kini.titik.push(t); semasa.sambung(kini); lukisSemula(); }
+};
+banding.onpointerup = banding.onpointercancel = () => { kini = null; };
