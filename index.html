@@ -186,7 +186,7 @@
     <div id="n-pentas"><div id="n-isian"><canvas id="n-kanvas" width="1280" height="720" role="img" aria-label="Pratonton thumbnail"></canvas>
       <p id="n-ajak">Thumbnail awak akan nampak di sini</p>
       <i id="n-grid" hidden></i><div id="n-panduan" aria-hidden="true"></div>
-      <div id="n-kotak" hidden><span id="n-pemegang" aria-hidden="true"></span></div></div><b id="n-berus" aria-hidden="true" hidden></b></div>
+      <div id="n-kotak" hidden><span id="n-pemegang" aria-hidden="true"></span></div></div><b id="n-berus" aria-hidden="true" hidden></b><div id="n-sensor" aria-hidden="true" hidden><i></i><canvas id="n-kanta" width="220" height="220"></canvas></div></div>
     <nav class="n-langkah" aria-label="Langkah"><button type="button" data-l="latar">1. Latar</button><button type="button" data-l="teks">2. Teks</button><button type="button" data-l="app">3. App</button><button type="button" data-l="ikon" hidden>Ikon</button><button type="button" data-l="simpan">4. Simpan</button></nav>
   </div>
   <div class="n-panel">
@@ -200,10 +200,22 @@
       <div class="n-cip"><div id="n-cipteks"></div><button type="button" class="pautan" id="n-tambahteks">Tambah teks</button></div>
       <textarea id="n-isi" rows="2" maxlength="120" aria-label="Isi teks" placeholder="Taip teks di sini"></textarea>
       <div class="pilih"><label><input type="radio" name="ngaya" value="warna" checked><span>Warna</span></label><label><input type="radio" name="ngaya" value="outline"><span id="n-namastroke">Outline</span></label><label><input type="radio" name="ngaya" value="shadow"><span>Shadow</span></label><label><input type="radio" name="ngaya" value="glow"><span>Glow</span></label><label><input type="radio" name="ngaya" value="saiz"><span>Saiz</span></label></div>
-      <div id="n-warna" class="n-warna"><input type="color" id="n-warnalain" aria-label="Pilih warna lain"></div>
+      <div id="n-warna" class="n-warna"><button type="button" id="n-warnalain" aria-label="Lagi warna"></button></div>
+      <div id="n-warnabaris" class="n-warnabaris"><button type="button" class="n-tiru" id="n-tiru"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6L18 10M12.5 7.5L16.5 11.5L8 20H4V16ZM15 5L16.5 3.5A2.1 2.1 0 0 1 20.5 7.5L19 9"/></svg>Tiru warna</button><div id="n-terkini" role="group" aria-label="Warna baru digunakan"></div></div>
       <div id="n-kuatkotak"><div class="luncur"><span><span id="n-kuatnama">Kuat</span><output>50</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Kuat">−</button><input id="n-kuat" type="range" min="0" max="100" value="50" aria-label="Kuat"><button type="button" data-langkah="1" aria-label="Tambah Kuat">+</button></div></div></div>
       <div id="n-saizkotak" hidden><div class="luncur"><span><span>Saiz</span><output>128</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Saiz">−</button><input id="n-saizteks" type="range" min="30" max="320" value="128" aria-label="Saiz"><button type="button" data-langkah="1" aria-label="Tambah Saiz">+</button></div></div><div class="luncur"><span><span>Putar</span><output>0</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Putar">−</button><input id="n-putarteks" type="range" min="-90" max="90" value="0" aria-label="Putar"><button type="button" data-langkah="1" aria-label="Tambah Putar">+</button></div></div></div>
       <div class="baris"><button type="button" class="pautan" id="n-dupteks">Duplikat</button><button type="button" class="pautan" id="n-eraser">Eraser</button><button type="button" class="pautan kanan" id="n-buangteks">Buang teks</button></div>
+    </div>
+    <div data-p="warna" class="n-susun" hidden>
+      <div class="w-atas"><span id="w-contoh"></span><input id="w-hex" type="text" aria-label="Kod warna" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button" class="n-tiru" id="w-tiru"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 6L18 10M12.5 7.5L16.5 11.5L8 20H4V16ZM15 5L16.5 3.5A2.1 2.1 0 0 1 20.5 7.5L19 9"/></svg>Tiru warna</button></div>
+      <div id="w-kotakterkini"><p class="tebal">Baru digunakan</p><div id="w-terkini"></div></div>
+      <div class="pilih"><label><input type="radio" name="wcara" value="grid" checked><span>Grid</span></label><label><input type="radio" name="wcara" value="spektrum"><span>Spektrum</span></label></div>
+      <div id="w-grid" role="group" aria-label="Grid warna"></div>
+      <div id="w-spektrum" hidden><div id="w-kotak" role="slider" tabindex="0" aria-label="Ketepuan dan kecerahan" aria-valuenow="0"><i id="w-titik"></i></div><input id="w-rona" type="range" min="0" max="359" aria-label="Rona"></div>
+    </div>
+    <div data-p="tiru" class="n-susun" hidden>
+      <p class="besar">Letak sensor pada warna.</p><p class="malap">Tekan pada gambar, atau seret di mana-mana untuk gerakkan sensor dengan halus.</p>
+      <div class="w-atas"><span id="n-contohtiru"></span><b id="n-kodtiru"></b></div>
     </div>
     <div data-p="padam" class="n-susun" hidden>
       <p class="malap">Sapu pada teks dengan satu jari. Cubit dengan dua jari untuk zum. Latar dan gambar app tak terpadam.</p>
@@ -239,7 +251,7 @@
     </div>
     <div id="n-lalai" hidden><p class="malap" id="n-lalaiisi" role="status"></p><div class="baris"><button type="button" class="pautan" id="n-tetaplalai">Jadikan default</button><button type="button" class="pautan kanan" id="n-buanglalai" hidden>Buang default</button></div></div>
   </div>
-  <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
+  <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
 <dialog id="crop" aria-labelledby="c-tajuk">

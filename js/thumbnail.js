@@ -3,6 +3,7 @@
 import { $, keBlob, muatTurun } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { TEMPLAT, TEMPLAT_POSTER } from './templat.js';
+import { bukaWarna, warnaKini, catatWarna, warnaTerkini, petakWarna, keHex } from './warna.js';
 import { potong } from './crop.js';
 import { semua, letakRekod, buangRekod } from './simpanan.js';
 
@@ -42,6 +43,7 @@ const simpanLalai = () => { try { localStorage.setItem(M.default, JSON.stringify
 
 const awal = () => ({ latar: null, kabur: lalai.latar?.kabur ?? 35, gelap: lalai.latar?.gelap ?? 20, zum: 100, px: 0, py: 0, teks: [], app: [], ikon: [] });
 let s = awal(), pilih = null, langkah = 'latar', gaya = 'warna', latarSimpan = null, nanti = 0, padam = false;
+let pemilih = null; // skrin warna yang terbuka: 'warna', 'tiru' atau null
 
 /* ---------- Lukisan ---------- */
 function tempatLatar() {
@@ -162,7 +164,7 @@ function lukis() {
   nanti ||= requestAnimationFrame(() => {
     nanti = 0; kongsi.semula();
     gubah(kanvas.getContext('2d'), 1);
-    kotak.hidden = !pilih || padam || langkah === 'simpan' || langkah === 'latar';
+    kotak.hidden = !pilih || padam || !!pemilih || langkah === 'simpan' || langkah === 'latar';
     if (pilih) { const [w, h] = saizItem(pilih); Object.assign(kotak.style, { left: pilih.x / W * 100 + '%', top: pilih.y / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%', transform: `translate(-50%,-50%) rotate(${pilih.r}deg)` }); }
     if (langkah === 'simpan') for (const k of seksyen.querySelectorAll('[data-kecil]')) { const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; const t = iaPoster() ? W * 4 / 3 : H; c.drawImage(kanvas, 0, (H - t) / 2, W, t, 0, 0, k.width, k.height); } // grid profil TikTok memotong 3:4 di tengah
   });
@@ -171,7 +173,7 @@ function lukis() {
 /* ---------- Langkah ---------- */
 function pergi(l) {
   if (l !== 'latar' && !s.latar) return;
-  tamatPadam(); langkah = l;
+  tamatPadam(); tamatWarna(true); langkah = l;
   if (l === 'teks') { if (!s.teks.length) tambahTeks(); if (!s.teks.includes(pilih)) pilih = s.teks[0]; }
   if (l === 'app' && !fotoTangan.src) fotoTangan.src = 'gambar/tangan.webp';
   if (l === 'app' && !s.app.includes(pilih)) pilih = s.app[0] || null;
@@ -181,10 +183,11 @@ function pergi(l) {
 function segar() {
   const i = LANGKAH.indexOf(langkah);
   for (const b of seksyen.querySelectorAll('[data-l]')) { if (b.dataset.l === langkah) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.disabled = b.dataset.l !== 'latar' && !s.latar; }
-  for (const p of seksyen.querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== (padam ? 'padam' : langkah);
-  $('langkah-kini').textContent = iaPoster() && s.latar ? (padam ? 'Eraser' : M.langkah[langkah]) : '';
+  for (const p of seksyen.querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== (pemilih || (padam ? 'padam' : langkah));
+  $('langkah-kini').textContent = iaPoster() && s.latar ? (pemilih ? 'Warna' : padam ? 'Eraser' : M.langkah[langkah]) : '';
   $('n-tiada').hidden = !!s.latar; $('n-ada').hidden = !s.latar; $('n-ajak').hidden = !!s.latar;
-  $('n-balik').hidden = !i || padam; $('n-terus').hidden = langkah === 'simpan' || padam;
+  $('n-balik').hidden = !i || padam || !!pemilih; $('n-terus').hidden = langkah === 'simpan' || padam || !!pemilih;
+  $('n-batalwarna').hidden = $('n-gunawarna').hidden = !pemilih; $('n-sensor').hidden = pemilih !== 'tiru'; seksyen.classList.toggle('pilih-warna', !!pemilih);
   $('n-undurpadam').hidden = $('n-siappadam').hidden = !padam; $('n-berus').hidden = !padam;
   if (padam) { $('n-undurpadam').disabled = !pilih.padam?.length; $('n-pulihsemua').hidden = !pilih.padam?.length; } $('n-terus').disabled = !s.latar;
   $('n-terus').textContent = `Seterusnya: ${M.terus[LANGKAH[i + 1]] || ''}`;
@@ -242,13 +245,13 @@ function segarTeks() {
   $('n-tambahteks').hidden = $('n-dupteks').hidden = s.teks.length >= MAKS_TEKS; $('n-buangteks').hidden = s.teks.length < 2;
   if ($('n-isi').value !== t.isi) $('n-isi').value = t.isi;
   const g = GAYA[gaya];
-  $('n-warna').hidden = $('n-kuatkotak').hidden = !g; $('n-saizkotak').hidden = !!g;
+  $('n-warna').hidden = $('n-warnabaris').hidden = $('n-kuatkotak').hidden = !g; $('n-saizkotak').hidden = !!g;
   if (!g) { letak('n-saizteks', t.saiz); letak('n-putarteks', t.r); return; }
   $('n-kuatkotak').hidden = !g[1];
   if (g[1]) { $('n-kuatnama').textContent = g[2]; $('n-kuat').setAttribute('aria-label', g[2]); letak('n-kuat', t[g[1]]); }
-  const ada = WARNA.some(([w]) => w === t[g[0]]);
-  for (const b of $('n-warna').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.w === t[g[0]]);
-  $('n-warnalain').value = t[g[0]].toLowerCase(); $('n-warnalain').classList.toggle('aktif', !ada);
+  for (const b of $('n-warna').querySelectorAll('[data-w]')) b.setAttribute('aria-pressed', b.dataset.w === t[g[0]]);
+  $('n-warnalain').classList.toggle('aktif', !WARNA.some(([w]) => w === t[g[0]]) && !warnaTerkini().includes(t[g[0]]));
+  $('n-terkini').replaceChildren(...warnaTerkini().map((w) => petakWarna(w, tetapWarna, t[g[0]])));
 }
 function tetapWarna(w) {
   const g = GAYA[gaya]; pilih[g[0]] = w;
@@ -256,7 +259,51 @@ function tetapWarna(w) {
   segarTeks(); lukis();
 }
 $('n-warna').prepend(...WARNA.map(([w, n]) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.w = w; b.style.background = w; b.setAttribute('aria-label', n); b.onclick = () => tetapWarna(w); return b; }));
-$('n-warnalain').oninput = (e) => tetapWarna(e.target.value.toUpperCase());
+/* Pemilih warna dan sensor tiru warna. Teks berubah terus semasa memilih; Batal memulangkan warna asal. */
+let warnaAsal = null, salinan = null, sensor = { x: W / 2, y: H / 2 }, tarikSensor = null, ditiru = '#FFFFFF';
+function cubaWarna(w) { const g = GAYA[gaya]; pilih[g[0]] = w; if (g[1] && !pilih[g[1]]) pilih[g[1]] = 50; lukis(); }
+function bukaPemilih(apa) {
+  const g = GAYA[gaya];
+  warnaAsal ||= { i: pilih, nilai: Object.fromEntries([g[0], g[1]].filter(Boolean).map((k) => [k, pilih[k]])) };
+  if (apa === 'warna') bukaWarna(pilih[g[0]], cubaWarna);
+  pemilih = apa; segar();
+  if (apa === 'tiru') { // salinan gambar yang nampak sekarang, supaya warna yang ditiru tak berubah bila teks bertukar warna
+    salinan = kanvasBaru(W, H).getContext('2d', { willReadFrequently: true }); gubah(salinan, 1);
+    sensor = { x: W / 2, y: H / 2 }; gerakSensor();
+  }
+  scrollTo(0, 0);
+}
+function tamatWarna(guna) {
+  if (!pemilih) return;
+  const { i, nilai } = warnaAsal, k = Object.keys(nilai)[0];
+  if (!guna) Object.assign(i, nilai); else if (i[k] !== nilai[k] && !WARNA.some(([w]) => w === i[k])) catatWarna(i[k]);
+  pemilih = warnaAsal = salinan = tarikSensor = null;
+}
+function gerakSensor() {
+  sensor = { x: had(sensor.x, 0, W - 1), y: had(sensor.y, 0, H - 1) };
+  const x = Math.round(sensor.x), y = Math.round(sensor.y), t = salinan.getImageData(x, y, 1, 1).data, d = salinan.getImageData(had(x - 1, 0, W - 3), had(y - 1, 0, H - 3), 3, 3).data, j = [0, 0, 0];
+  let bil = 0; // purata 3 x 3 piksel melicinkan bintik foto, tapi piksel di seberang tepi warna tak dikira
+  for (let n = 0; n < 36; n += 4) if (Math.abs(d[n] - t[0]) + Math.abs(d[n + 1] - t[1]) + Math.abs(d[n + 2] - t[2]) < 45) { bil++; for (let c = 0; c < 3; c++) j[c] += d[n + c]; }
+  ditiru = keHex(...j.map((v) => v / bil));
+  const e = $('n-sensor'), kaca = $('n-kanta'), c = kaca.getContext('2d'), w = 13 * W / pentas.clientWidth, px = x / W * pentas.clientWidth, py = y / H * pentas.clientHeight;
+  c.fillStyle = '#0A1024'; c.fillRect(0, 0, 220, 220); c.imageSmoothingEnabled = false; c.drawImage(salinan.canvas, x - w / 2, y - w / 2, w, w, 0, 0, 220, 220);
+  c.lineWidth = 8; c.strokeStyle = '#000'; c.strokeRect(96, 96, 28, 28); c.lineWidth = 4; c.strokeStyle = '#fff'; c.strokeRect(96, 96, 28, 28);
+  e.style.left = px + 'px'; e.style.top = py + 'px'; kaca.style.borderColor = ditiru;
+  kaca.style.left = had(-47, 4 - px, pentas.clientWidth - px - 98) + 'px'; kaca.style.top = (py > 122 ? -118 : 24) + 'px'; // kanta di atas sensor, atau di bawah bila dekat tepi atas
+  $('n-contohtiru').style.background = ditiru; $('n-kodtiru').textContent = ditiru;
+  cubaWarna(ditiru);
+}
+const sensorTurun = (e) => { if (e.button > 0 || tarikSensor) return; e.preventDefault(); try { pentas.setPointerCapture(e.pointerId); } catch { /* penunjuk sudah tiada */ } tarikSensor = { id: e.pointerId, p: titik(e), s: { ...sensor }, x: e.clientX, y: e.clientY }; };
+function sensorGerak(e) {
+  const t = tarikSensor; if (t?.id !== e.pointerId) return;
+  if (!t.jalan && Math.hypot(e.clientX - t.x, e.clientY - t.y) < 6) return;
+  t.jalan = true; const p = titik(e); sensor = { x: t.s.x + p.x - t.p.x, y: t.s.y + p.y - t.p.y }; gerakSensor();
+}
+function sensorNaik(e) { const t = tarikSensor; if (t?.id !== e.pointerId) return; tarikSensor = null; if (!t.jalan && e.type === 'pointerup') { sensor = t.p; gerakSensor(); } }
+$('n-warnalain').onclick = () => bukaPemilih('warna');
+$('n-tiru').onclick = $('w-tiru').onclick = () => bukaPemilih('tiru');
+$('n-batalwarna').onclick = () => { tamatWarna(false); segar(); };
+$('n-gunawarna').onclick = () => { if (pemilih === 'warna') cubaWarna(warnaKini()); tamatWarna(true); segar(); };
 $('n-isi').oninput = (e) => { pilih.isi = e.target.value; cip(s.teks, (x) => x.isi.replace(/\s+/g, ' ').slice(0, 14) || 'Kosong', $('n-cipteks')); lukis(); };
 $('n-tambahteks').onclick = () => { tambahTeks(); segar(); $('n-isi').focus({ preventScroll: true }); $('n-isi').select(); };
 $('n-dupteks').onclick = () => { // salinan penuh, dialihkan sedikit supaya kedua-duanya nampak
@@ -485,7 +532,7 @@ const AMBIL = {
 const Benda = () => M.benda[0].toUpperCase() + M.benda.slice(1);
 const adaLalai = () => (langkah === 'app' ? !!lalai.app?.[s.app.length] : !!lalai[langkah]);
 function segarLalai(mesej) {
-  $('n-lalai').hidden = !s.latar || padam || (langkah === 'app' && !s.app.length) || (langkah === 'ikon' && !s.ikon.length) || (iaPoster() && langkah === 'simpan');
+  $('n-lalai').hidden = !s.latar || padam || !!pemilih || (langkah === 'app' && !s.app.length) || (langkah === 'ikon' && !s.ikon.length) || (iaPoster() && langkah === 'simpan');
   $('n-lalaiisi').textContent = mesej || `${langkah === 'app' && iaPoster() ? 'Saiz dan kedudukan gambar' : ISI_LALAI[langkah]}${langkah === 'app' && s.app.length > 1 ? ` bagi ${s.app.length} gambar` : ''}. ${adaLalai() ? 'Default awak sudah disimpan.' : `Simpan untuk ${M.benda} seterusnya.`}`;
   $('n-tetaplalai').textContent = adaLalai() ? 'Kemas kini default' : 'Jadikan default';
   $('n-buanglalai').hidden = !adaLalai();
@@ -608,6 +655,7 @@ function garisan(garis = [], seret) {
 }
 
 pentas.onpointerdown = (e) => {
+  if (pemilih) { if (pemilih === 'tiru') sensorTurun(e); return; }
   if (padam) { padamTurun(e); return; }
   if (!s.latar || langkah === 'simpan' || e.button > 0) return;
   e.preventDefault(); try { pentas.setPointerCapture(e.pointerId); } catch { /* penunjuk sudah tiada */ }
@@ -619,6 +667,7 @@ pentas.onpointerdown = (e) => {
   if (i) { pilih = i; langkah = i.ikon ? 'ikon' : i.img ? 'app' : 'teks'; gerak = { item: i, mula: p, x: i.x, y: i.y }; segar(); } else gerak = langkah === 'latar' ? { mula: p, x: s.px, y: s.py } : null;
 };
 pentas.onpointermove = (e) => {
+  if (pemilih) { sensorGerak(e); return; }
   if (padam) { padamGerak(e); return; }
   if (!jari.has(e.pointerId) || !gerak) return;
   const p = titik(e), i = gerak.item; jari.set(e.pointerId, p);
@@ -637,6 +686,7 @@ pentas.onpointermove = (e) => {
   lukis();
 };
 pentas.onpointerup = pentas.onpointercancel = (e) => {
+  if (pemilih) { sensorNaik(e); return; }
   if (padam) { padamNaik(e); return; }
   if (!jari.delete(e.pointerId)) return;
   if (!jari.size) { if (gerak) { garisan(); if (langkah !== 'latar' || gerak.cubit) segar(); } gerak = null; } else if (gerak?.cubit) gerak = { cubit: null, mula: null, item: null, habis: true };
@@ -648,7 +698,7 @@ $('n-balik').onclick = () => pergi(LANGKAH[LANGKAH.indexOf(langkah) - 1]);
 /** Tukar antara thumbnail dan poster. Kerja dalam kedua-duanya kekal. */
 export function modPenyunting(id) {
   if (M === MOD[id]) return;
-  tamatPadam(); Object.assign(M, { kini: { s, pilih, langkah, dipilih, jenisAkhir } });
+  tamatPadam(); tamatWarna(true); Object.assign(M, { kini: { s, pilih, langkah, dipilih, jenisAkhir } });
   M = MOD[id]; ({ W, H } = M); LANGKAH = Object.keys(M.langkah); lalai = bacaLalai(); sendiri = bacaSendiri(); latarSimpan = null; gerak = null; jari.clear();
   ({ s, pilih, langkah, dipilih, jenisAkhir } = M.kini || { s: awal(), pilih: null, langkah: 'latar', dipilih: {}, jenisAkhir: lalai.app?.[1]?.[0]?.jenis || 'kiri' });
   Object.assign(kanvas, { width: W, height: H }); kanvas.setAttribute('aria-label', `Pratonton ${M.benda}`);
