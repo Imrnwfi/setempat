@@ -1,6 +1,7 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Tarikh lahir': 'Date of birth',
   'Auto Sensor': 'Auto Blur',
   'Kaburkan maklumat peribadi': 'Blur personal details',
   'Screenshot dengan maklumat ditutup': 'Screenshot with details covered',
@@ -11,10 +12,7 @@ const KAMUS = {
   'Cara tutup': 'Cover method',
   'Tekan kotak untuk batalkan. Seret pada gambar untuk tambah kotak.': 'Tap a box to uncover it. Drag on the image to add a box.',
   'Semak sekali lagi sebelum terbitkan. App mungkin terlepas sesuatu.': 'Check again before publishing. The app may have missed something.',
-  'Guna dalam thumbnail': 'Use in thumbnail',
-  'Guna dalam poster': 'Use in poster',
   'Pilih screenshot lain': 'Choose another screenshot',
-  'Screenshot sedia. Pilih gambar latar atau templat, dan ia terus dimasukkan.': 'Screenshot ready. Choose a background image or template and it will be added.',
   'Mencari maklumat peribadi': 'Looking for personal details',
   'Screenshot awak dibaca dalam telefon ini sahaja.': 'Your screenshot is read on this phone only.',
   '{0} maklumat dijumpai': '{0} details found',

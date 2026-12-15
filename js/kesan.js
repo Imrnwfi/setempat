@@ -56,17 +56,30 @@ const CORAK = [
   ['wang', /(?<![\d.,/])\d{1,3}(?:,\d{3})*\.\d{2}(?![\d.%])/g],
 ];
 const LABEL = [
-  ['nama', /^(?:nama(?: penuh| pemilik| pemegang(?: akaun)?| penerima| pengirim| pelanggan)?|(?:full |account |customer )?name|account holder|penerima|pengirim|recipient|beneficiary|payee|sender|dari|kepada|from|to)$/i],
-  ['ic', /^(?:no\.?|nombor)? ?(?:kad pengenalan|mykad|ic|k\/p|pasport|passport|nric)(?: no\.?| number)?$|^passport/i],
-  ['telefon', /^(?:no\.?|nombor)? ?(?:telefon|tel|phone|mobile|h\/p)(?: bimbit| no\.?| number)?$/i],
-  ['emel', /^(?:alamat )?e-?mel$|^e-?mail(?: address)?$/i],
-  ['alamat', /^(?:alamat|(?:home |mailing )?address)(?: .{0,16})?$/i],
-  ['akaun', /^(?:no\.?|nombor)? ?(?:akaun|ahli|pelanggan|cukai)$|^account (?:no\.?|number)$|^(?:user|customer|member) id$|^id (?:pengguna|pelanggan|ahli)$/i],
+  ['nama', /^(?:nama(?: penuh| pemilik| pemegang(?: akaun)?| penerima| pengirim| pelanggan| pemohon| ibu| bapa| suami| isteri| waris| keluarga| pertama)?|(?:full |first |last |given |family |account |customer |applicant |mother'?s |father'?s |spouse'?s? |your )?name|surname|account holder(?: name)?|penerima|pengirim|recipient|beneficiary|payee|sender|dari|kepada|from|to|name as (?:per|in) .{2,20}|nama seperti .{2,24})$/i],
+  ['ic', /^(?:no\.?|nombor)? ?(?:kad pengenalan|mykad|ic|k\/p|pasport|passport|nric|id)(?: \/ ?.{2,16})?(?: no\.?| number)?$|^(?:identification|identity|id)(?: card)? (?:no\.?|number)$|^(?:ic|nric|mykad) ?\/ ?.{2,20}$/i],
+  ['telefon', /^(?:no\.?|nombor)? ?(?:telefon|tel|phone|mobile|contact|h\/p|hp)(?: bimbit| rumah| phone)?(?: no\.?| number)?$/i],
+  ['emel', /^(?:alamat )?e-?mel$|^(?:your )?e-?mail(?: address)?$/i],
+  ['lahir', /^(?:tarikh lahir|date of birth|birth ?date|birthday|dob)$/i],
+  ['alamat', /^(?:alamat|(?:home |mailing |residential |current |permanent |street )?address)(?: .{0,16})?$|^(?:poskod|postcode|postal code|zip code|bandar|city|town)$/i],
+  ['akaun', /^(?:no\.?|nombor)? ?(?:akaun|ahli|pelanggan|cukai)(?: bank)?$|^(?:bank )?account (?:no\.?|number)$|^(?:user|customer|member|employee) id$|^id (?:pengguna|pelanggan|ahli)$|^(?:tax|tin|epf|kwsp)(?: identification)? (?:no\.?|number)$/i],
   ['kad', /^(?:no\.? )?kad(?: debit| kredit| bank)?$|^(?:debit |credit )?card(?: no\.?| number)?$/i],
+  ['wang', /^(?:gaji|pendapatan|baki|jumlah baki)(?: .{0,16})?$|^(?:(?:monthly|annual|gross|net|basic|household) )*(?:salary|income)(?: \(?rm\)?)?$/i],
 ];
-const labelnya = (s) => LABEL.find(([, r]) => r.test(s.teks.replace(/\s*[:：]?\s*$/, '')))?.[0];
+// Borang menulis label dengan tanda wajib atau nota, contohnya "Full Name (as per IC) *"
+const bersihLabel = (t) => t.replace(/\([^)]*\)?/g, ' ').replace(/[*:：]/g, ' ').replace(/\s+/g, ' ').trim();
+const labelnya = (s) => { const t = bersihLabel(s.teks); return LABEL.find(([, r]) => r.test(t))?.[0]; };
+const AJAKAN = /^(?:please |sila |enter |select |choose |pilih |masukkan |e\.g|contoh:)/i; // teks petunjuk dalam kotak kosong
 const berangka = (t) => (t.match(/[\d*•]/g) || []).length >= 4;
-const sesuai = (jenis, t) => (jenis === 'nama' ? /\p{L}{2}/u.test(t) && !/\d|akaun|account|\bbank\b/i.test(t) : jenis === 'emel' ? /@/.test(t) : jenis === 'alamat' ? t.length > 3 : berangka(t));
+function sesuai(jenis, t) {
+  if (AJAKAN.test(t)) return false;
+  if (jenis === 'nama') return /\p{L}{2}/u.test(t) && !/\d|akaun|account|\bbank\b/i.test(t);
+  if (jenis === 'emel') return /@/.test(t);
+  if (jenis === 'alamat') return t.length > 2;
+  if (jenis === 'lahir') return /\d{1,4}[ /.-]+(?:\d{1,2}|\p{L}{3,})[ /.-]+\d{2,4}/u.test(t);
+  if (jenis === 'wang') return /\d/.test(t);
+  return berangka(t);
+}
 
 export function cariPeribadi(kata) {
   const semua = potongan(kata), hasil = [];
@@ -92,7 +105,7 @@ export function cariPeribadi(kata) {
     const j = labelnya(s);
     if (j) { // nilai di kanan label, atau di bawahnya
       const kanan = semua.filter((p) => p.n === s.n && p.x > s.x).sort((a, b) => a.x - b.x)[0];
-      const bawah = semua.filter((p) => p.y > s.y + 0.6 * s.h && p.y - s.y - s.h < 2.2 * s.h && Math.abs(p.x - s.x) < 2 * s.h).sort((a, b) => a.y - b.y)[0];
+      const bawah = semua.filter((p) => p.y > s.y + 0.6 * s.h && p.y - s.y - s.h < 3 * s.h && Math.abs(p.x - s.x) < 3.2 * s.h).sort((a, b) => a.y - b.y)[0];
       let v = [kanan, bawah].find((p) => p && !labelnya(p) && sesuai(j, p.teks));
       for (let n = 0; v && n < (j === 'alamat' ? 4 : 1); n++) {
         tambah(j, v); const a = v;

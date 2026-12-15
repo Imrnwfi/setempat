@@ -186,8 +186,7 @@ function segar() {
   for (const b of seksyen.querySelectorAll('[data-l]')) { if (b.dataset.l === langkah) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.disabled = b.dataset.l !== 'latar' && !s.latar; }
   for (const p of seksyen.querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== (pemilih || (padam ? 'padam' : langkah));
   $('langkah-kini').textContent = iaPoster() && s.latar ? (pemilih ? tr('Warna') : padam ? 'Eraser' : M.langkah[langkah]) : '';
-  if (s.latar) titip = null;
-  $('n-tiada').hidden = !!s.latar; $('n-titip').hidden = !titip || !s.app.some((a) => a.img === titip); $('n-ada').hidden = !s.latar; $('n-ajak').hidden = !!s.latar;
+  $('n-tiada').hidden = !!s.latar; $('n-ada').hidden = !s.latar; $('n-ajak').hidden = !!s.latar;
   $('n-balik').hidden = !i || padam || !!pemilih; $('n-terus').hidden = langkah === 'simpan' || padam || !!pemilih;
   $('n-batalwarna').hidden = $('n-gunawarna').hidden = !pemilih; $('n-sensor').hidden = pemilih !== 'tiru'; seksyen.classList.toggle('pilih-warna', !!pemilih);
   $('n-undurpadam').hidden = $('n-siappadam').hidden = !padam; $('n-berus').hidden = !padam;
@@ -467,15 +466,6 @@ function segarTemplat() {
   $('n-kemastemplat').hidden = $('n-hapustemplat').hidden = !templatKini;
   if (templatKini) $('n-kemastemplat').textContent = tr('Kemas kini "{0}"', templatKini.nama);
 }
-let titip = null; // screenshot dari Auto Sensor yang menunggu gambar latar atau templat
-/** Terima gambar dari alat lain sebagai gambar app. */
-export function titipGambar(img) {
-  if (!s.latar) { titip = img; s.app = []; } else titip = null;
-  if (s.app.length >= MAKS_APP) s.app.pop();
-  pilih = { img, x: W / 2, y: H / 2, t: H * 0.8, r: 0, jenis: iaPoster() ? 'asal' : jenisAkhir, bayang: true, lutsinar: false }; s.app.push(pilih);
-  guna(dipilih[s.app.length] || [...M.susunan, ...sendiri].find((t) => t.slot.length === s.app.length));
-  if (s.latar) pergi('app'); else segar();
-}
 async function gunaTemplat(r) {
   const d = r.reka, baru = { ...awal(), ...d.latar };
   try {
@@ -484,8 +474,7 @@ async function gunaTemplat(r) {
     baru.app = await Promise.all(d.app.map(async (a, i) => ({ ...a, img: await createImageBitmap(r.app[i]) })));
     baru.ikon = await Promise.all(d.ikon.map(async (a, i) => ({ ...a, img: r.ikon[i] ? await createImageBitmap(r.ikon[i]) : await fotoDari(IKON.find((o) => o.id === a.ikon).url) })));
   } catch (e) { console.warn(e); salah(tr('Templat ini tak dapat dibuka.')); return; }
-  if (titip && baru.app[0]) { const a = baru.app[0], [w, t] = saizItem(a); if (a.jenis === 'asal') a.t = Math.min(t, w * titip.height / titip.width); a.img = titip; a.lutsinar = false; } // kedudukan templat kekal, gambarnya diganti
-  titip = null; s = baru; pilih = null; latarSimpan = null; templatKini = r; dipilih = {}; salah('');
+  s = baru; pilih = null; latarSimpan = null; templatKini = r; dipilih = {}; salah('');
   if (s.app.some((a) => a.jenis === 'kiri' || a.jenis === 'kanan')) fotoTangan.src ||= 'gambar/tangan.webp';
   $('n-namatemplat').value = ''; notaTemplat(''); seksyen.dataset.keadaan = 'edit'; pergi('latar'); scrollTo(0, 0);
 }

@@ -3,10 +3,11 @@ import { t as tr } from './bahasa.js';
 import { $, RalatPengguna, keadaan, tunjukRalat, namaAsas, muatTurun, keBlob } from './util.js';
 import { bacaTsv, gabung, cariPeribadi } from './kesan.js';
 import { pasangKongsi } from './kongsi.js';
+import { potong } from './crop.js';
 
 const seksyen = $('sensor'), pentas = $('s-pentas'), isi = $('s-isi'), kanvas = $('s-kanvas'), lapis = $('s-lapis');
 const ASAS = new URL('../', import.meta.url).href;
-const JENIS = { nama: tr('Nama'), ic: tr('No. IC'), telefon: tr('Telefon'), emel: tr('Emel'), alamat: tr('Alamat'), akaun: tr('No. akaun'), kad: tr('No. kad'), wang: tr('Jumlah RM'), qr: tr('Kod QR'), sendiri: tr('Sendiri') };
+const JENIS = { nama: tr('Nama'), ic: tr('No. IC'), telefon: tr('Telefon'), emel: tr('Emel'), alamat: tr('Alamat'), akaun: tr('No. akaun'), lahir: tr('Tarikh lahir'), kad: tr('No. kad'), wang: tr('Jumlah RM'), qr: tr('Kod QR'), sendiri: tr('Sendiri') };
 const had = (v, a, b) => Math.min(b, Math.max(a, v));
 const kanvasBaru = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.round(w)), height: Math.max(1, Math.round(h)) });
 let asal = null, fail, kotak = [], cara = 'blur', henti = null, pekerja = null, nombor = 0;
@@ -49,9 +50,13 @@ function status(t, nota, maju) { $('s-status').textContent = t; $('s-nota').text
 
 export async function bukaSensor(f) {
   henti?.abort(); const kerja = henti = new AbortController(), { signal } = kerja;
+  const dulu = seksyen.dataset.keadaan === 'hasil' ? 'hasil' : 'mula'; // dipulangkan jika crop dibatalkan
   status(tr('Membuka fail'), '', null); keadaan(seksyen, 'kerja');
   try {
-    const k = await buka(f); signal.throwIfAborted();
+    const penuh = await buka(f); signal.throwIfAborted();
+    const dipotong = await potong(penuh); signal.throwIfAborted();
+    if (!dipotong) { keadaan(seksyen, dulu); return; }
+    const k = dipotong.img;
     asal = k; fail = f; kotak = []; kongsi.semula();
     let gagal = false;
     const qr = cariQr(k), { pgm, skala } = kelabu(k), mula = { n: 0 };
@@ -182,6 +187,3 @@ $('s-turun').onclick = async () => { const h = await hasil(); muatTurun(h.blob, 
 $('s-batal').onclick = () => { henti?.abort(); henti = null; keadaan(seksyen, 'mula'); };
 $('s-fail').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) bukaSensor(f); };
 for (const b of seksyen.querySelectorAll('[data-semula]')) b.onclick = () => $('s-fail').click();
-
-/** Hantar hasil ke penyunting thumbnail atau poster. */
-export function pasangHantar(fn) { for (const b of seksyen.querySelectorAll('[data-hantar]')) b.onclick = () => { lukis(); const k = kanvasBaru(kanvas.width, kanvas.height); k.getContext('2d').drawImage(kanvas, 0, 0); fn(k, b.dataset.hantar); }; }

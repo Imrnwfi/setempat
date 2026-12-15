@@ -7,8 +7,8 @@ import { ambilTerima, iaVideo } from './terima.js';
 import './teks.js';
 import './tag.js';
 import './huraian.js';
-import { bukaSensor, pasangHantar } from './sensor.js';
-import { modPenyunting, titipGambar } from './thumbnail.js';
+import { bukaSensor } from './sensor.js';
+import { modPenyunting } from './thumbnail.js';
 
 const ALAT = {
   utama: { tajuk: 'Setempat', seksyen: 'utama', warna: '#FFFFFF' },
@@ -63,6 +63,5 @@ for (const [id, buka] of [['latar', bukaLatar], ['sensor', bukaSensor], ['video'
   s.addEventListener('drop', (e) => { e.preventDefault(); s.classList.remove('jatuh'); const f = e.dataTransfer.files[0]; if (f) buka(f); });
 }
 
-pasangHantar((gambar, alat) => { history.pushState(null, '', '#' + alat); laluan(); titipGambar(gambar); });
 pasangBahasa(() => !lapang());
 jagaVersi();
