@@ -6,7 +6,7 @@ import { ambilTerima, iaVideo } from './terima.js';
 import './teks.js';
 import './tag.js';
 import './huraian.js';
-import './thumbnail.js';
+import { modPenyunting } from './thumbnail.js';
 
 const ALAT = {
   utama: { tajuk: 'Setempat', seksyen: 'utama', warna: '#FFFFFF' },
@@ -16,6 +16,7 @@ const ALAT = {
   teks: { tajuk: 'Teks ke .txt', seksyen: 'teks', warna: '#A9C4FF' },
   terima: { tajuk: 'Video dari galeri', seksyen: 'terima', warna: '#0B1F5E' },
   thumbnail: { tajuk: 'Thumbnail YouTube', seksyen: 'thumbnail', warna: '#F28C38' },
+  poster: { tajuk: 'Poster TikTok', seksyen: 'thumbnail', warna: '#F4A6C1' },
   huraian: { tajuk: 'Description YouTube', seksyen: 'huraian', warna: '#1F6B4C' },
   tag: { tajuk: 'Tag YouTube', seksyen: 'tag', warna: '#C9352A' },
 };
@@ -31,6 +32,7 @@ function laluan() {
   document.title = id === 'utama' ? 'Setempat: alat fail dalam pelayar' : `${a.tajuk}, Setempat`;
   document.querySelector('meta[name=theme-color]').content = id === 'utama' && GELAP.matches ? '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
+  if (a.seksyen === 'thumbnail') modPenyunting(id);
   if (id !== laluan.akhir) scrollTo(0, 0);
   laluan.akhir = id;
 }
