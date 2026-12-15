@@ -18,7 +18,7 @@ try { const d = JSON.parse(localStorage.getItem(DEFAULT)); if (d && typeof d ===
 const simpanLalai = () => { try { localStorage.setItem(DEFAULT, JSON.stringify(lalai)); return true; } catch { return false; } };
 
 const awal = () => ({ latar: null, kabur: lalai.latar?.kabur ?? 35, gelap: lalai.latar?.gelap ?? 20, zum: 100, px: 0, py: 0, teks: [], app: [] });
-let s = awal(), pilih = null, langkah = 'latar', gaya = 'warna', latarSimpan = null, nanti = 0;
+let s = awal(), pilih = null, langkah = 'latar', gaya = 'warna', latarSimpan = null, nanti = 0, padam = false;
 
 /* ---------- Lukisan ---------- */
 function tempatLatar() {
@@ -60,6 +60,16 @@ function baris(t) { // bungkus ikut saiz, jadi susunan baris tak berubah bila te
   }
   return { baris: hasil, lebar: Math.max(...hasil.map((b) => ukur.measureText(b).width), 40) / 100 };
 }
+/** Topeng eraser. Calitan disimpan relatif kepada teks (1 = saiz huruf), jadi ia ikut bila teks digerak, dibesarkan atau diputar. */
+function topengPadam(t, w, h, f) {
+  const k = kanvasBaru(w, h), c = k.getContext('2d'); c.lineCap = c.lineJoin = 'round';
+  for (const p of t.padam) {
+    c.globalCompositeOperation = p.pulih ? 'destination-out' : 'source-over'; c.lineWidth = p.saiz * f; c.beginPath();
+    p.titik.forEach(([x, y], i) => { const a = k.width / 2 + x * f, b = k.height / 2 + y * f; if (i) c.lineTo(a, b); else { c.moveTo(a, b); c.lineTo(a + 0.01, b); } });
+    c.stroke();
+  }
+  return k;
+}
 function lukisTeks(c, t, S) {
   const { baris: b, lebar } = baris(t), f = t.saiz * S, jarak = f * 0.96, p = f * 0.9;
   const k = kanvasBaru(lebar * f + 2 * p, b.length * jarak + 2 * p), x = k.getContext('2d');
@@ -76,7 +86,12 @@ function lukisTeks(c, t, S) {
     x.save(); x.translate(j * 0.55, j); x.shadowColor = t.bayangWarna; x.shadowBlur = j * 0.5; tulis(t.bayangWarna, t.bayangWarna); x.restore();
   }
   tulis(null, t.garis); tulis(t.warna);
-  c.save(); c.translate(t.x * S, t.y * S); c.rotate(t.r * Math.PI / 180); c.drawImage(k, -k.width / 2, -k.height / 2); c.restore();
+  c.save(); c.translate(t.x * S, t.y * S); c.rotate(t.r * Math.PI / 180);
+  if (t.padam?.length) {
+    if (padam && t === pilih && modPulih()) { c.globalAlpha = 0.3; c.drawImage(k, -k.width / 2, -k.height / 2); c.globalAlpha = 1; } // bayangan bahagian yang boleh dipulihkan
+    x.globalCompositeOperation = 'destination-out'; x.drawImage(topengPadam(t, k.width, k.height, f), 0, 0);
+  }
+  c.drawImage(k, -k.width / 2, -k.height / 2); c.restore();
 }
 /* Telefon dilukis dengan kod supaya tajam pada 4K. Hanya tangan menggunakan foto. */
 const TANGAN = { x: -1.71, y: -1.5595, w: 2.3941, h: 3.2212 }; // relatif kepada tengah bawah telefon, unit = lebar telefon
@@ -120,7 +135,7 @@ function lukis() {
   nanti ||= requestAnimationFrame(() => {
     nanti = 0; kongsi.semula();
     gubah(kanvas.getContext('2d'), 1);
-    kotak.hidden = !pilih || langkah === 'simpan' || langkah === 'latar';
+    kotak.hidden = !pilih || padam || langkah === 'simpan' || langkah === 'latar';
     if (pilih) { const [w, h] = saizItem(pilih); Object.assign(kotak.style, { left: pilih.x / W * 100 + '%', top: pilih.y / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%', transform: `translate(-50%,-50%) rotate(${pilih.r}deg)` }); }
     if (langkah === 'simpan') for (const k of seksyen.querySelectorAll('[data-kecil]')) { const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(kanvas, 0, 0, k.width, k.height); }
   });
@@ -129,7 +144,7 @@ function lukis() {
 /* ---------- Langkah ---------- */
 function pergi(l) {
   if (l !== 'latar' && !s.latar) return;
-  langkah = l;
+  tamatPadam(); langkah = l;
   if (l === 'teks') { if (!s.teks.length) tambahTeks(); if (!s.teks.includes(pilih)) pilih = s.teks[0]; }
   if (l === 'app' && !fotoTangan.src) fotoTangan.src = 'gambar/tangan.webp';
   if (l === 'app' && !s.app.includes(pilih)) pilih = s.app[0] || null;
@@ -138,9 +153,11 @@ function pergi(l) {
 function segar() {
   const i = LANGKAH.indexOf(langkah);
   for (const b of seksyen.querySelectorAll('[data-l]')) { if (b.dataset.l === langkah) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.disabled = b.dataset.l !== 'latar' && !s.latar; }
-  for (const p of seksyen.querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== langkah;
+  for (const p of seksyen.querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== (padam ? 'padam' : langkah);
   $('n-tiada').hidden = !!s.latar; $('n-ada').hidden = !s.latar; $('n-ajak').hidden = !!s.latar;
-  $('n-balik').hidden = !i; $('n-terus').hidden = langkah === 'simpan'; $('n-terus').disabled = !s.latar;
+  $('n-balik').hidden = !i || padam; $('n-terus').hidden = langkah === 'simpan' || padam;
+  $('n-undurpadam').hidden = $('n-siappadam').hidden = !padam; $('n-berus').hidden = !padam;
+  if (padam) { $('n-undurpadam').disabled = !pilih.padam?.length; $('n-pulihsemua').hidden = !pilih.padam?.length; } $('n-terus').disabled = !s.latar;
   $('n-terus').textContent = ['Seterusnya: teks', 'Seterusnya: gambar app', 'Seterusnya: simpan'][i] || '';
   $('n-turun').hidden = langkah !== 'simpan'; $('n-kongsikotak').hidden = langkah !== 'simpan';
   for (const k of ['kabur', 'gelap', 'zum']) letak(`n-${k}`, s[k]);
@@ -213,7 +230,7 @@ $('n-isi').oninput = (e) => { pilih.isi = e.target.value; cip(s.teks, (x) => x.i
 $('n-tambahteks').onclick = () => { tambahTeks(); segar(); $('n-isi').focus({ preventScroll: true }); $('n-isi').select(); };
 $('n-dupteks').onclick = () => { // salinan penuh, dialihkan sedikit supaya kedua-duanya nampak
   const [, t] = saizItem(pilih), bawah = pilih.y + t * 1.1;
-  const baru = { ...pilih, x: pilih.x, y: bawah + t / 2 <= H ? bawah : had(pilih.y - t * 1.1, t / 2, H) };
+  const baru = { ...pilih, padam: pilih.padam?.map((p) => ({ ...p, titik: [...p.titik] })), x: pilih.x, y: bawah + t / 2 <= H ? bawah : had(pilih.y - t * 1.1, t / 2, H) };
   s.teks.splice(s.teks.indexOf(pilih) + 1, 0, baru); pilih = baru; segar();
 };
 $('n-buangteks').onclick = () => { s.teks.splice(s.teks.indexOf(pilih), 1); pilih = s.teks[0]; segar(); };
@@ -316,7 +333,7 @@ const AMBIL = {
 };
 const adaLalai = () => (langkah === 'app' ? !!lalai.app?.[s.app.length] : !!lalai[langkah]);
 function segarLalai(mesej) {
-  $('n-lalai').hidden = !s.latar || (langkah === 'app' && !s.app.length);
+  $('n-lalai').hidden = !s.latar || padam || (langkah === 'app' && !s.app.length);
   $('n-lalaiisi').textContent = mesej || `${ISI_LALAI[langkah]}${langkah === 'app' && s.app.length > 1 ? ` bagi ${s.app.length} gambar` : ''}. ${adaLalai() ? 'Default awak sudah disimpan.' : 'Simpan untuk thumbnail seterusnya.'}`;
   $('n-tetaplalai').textContent = adaLalai() ? 'Kemas kini default' : 'Jadikan default';
   $('n-buanglalai').hidden = !adaLalai();
@@ -341,10 +358,62 @@ $('n-baharu').onclick = () => {
 /* ---------- Seret, cubit dan putar terus pada gambar ---------- */
 const jari = new Map();
 let gerak = null;
-const titik = (e) => { const r = pentas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+const titik = (e) => { const r = isian.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
 function kena(p) {
   return [...s.app, ...s.teks].reverse().find((i) => { const [w, h] = saizItem(i), a = -i.r * Math.PI / 180, x = p.x - i.x, y = p.y - i.y; return Math.abs(x * Math.cos(a) - y * Math.sin(a)) <= w / 2 && Math.abs(x * Math.sin(a) + y * Math.cos(a)) <= h / 2; });
 }
+
+/* Eraser teks */
+const isian = $('n-isian'), berus = $('n-berus');
+let zum = { s: 1, x: 0, y: 0 }, calit = null, cubitZum = null;
+const jariPadam = new Map();
+const modPulih = () => seksyen.querySelector('input[name=npadam]:checked').value === 'pulih';
+const saizBerus = () => Number($('n-saizberus').value) / zum.s; // kekal sama besar pada skrin, jadi lebih halus bila dizum
+function tetapZum(z, x, y) {
+  const w = pentas.clientWidth, h = pentas.clientHeight; z = had(z, 1, 6);
+  zum = { s: z, x: had(x, w * (1 - z), 0), y: had(y, h * (1 - z), 0) };
+  isian.style.transform = z === 1 ? '' : `translate(${zum.x}px,${zum.y}px) scale(${z})`;
+  letak('n-zumpadam', z * 100); letakBerus();
+}
+function tamatPadam() { if (!padam) return; padam = false; calit = cubitZum = null; jariPadam.clear(); tetapZum(1, 0, 0); }
+const setempatTeks = (p) => { const a = -pilih.r * Math.PI / 180, x = p.x - pilih.x, y = p.y - pilih.y; return [(x * Math.cos(a) - y * Math.sin(a)) / pilih.saiz, (x * Math.sin(a) + y * Math.cos(a)) / pilih.saiz]; };
+const duaJari = () => { const r = pentas.getBoundingClientRect(), [a, b] = [...jariPadam.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }; };
+let titikBerus = { x: W / 2, y: H / 2 };
+function letakBerus(p = titikBerus) { // di luar lapisan zum supaya bulatan kekal bulat
+  titikBerus = { x: p.x, y: p.y };
+  berus.style.left = zum.x + p.x / W * pentas.clientWidth * zum.s + 'px'; berus.style.top = zum.y + p.y / H * pentas.clientHeight * zum.s + 'px';
+  berus.style.width = $('n-saizberus').value / W * 100 + '%';
+}
+function undurPadam() { pilih.padam.pop(); segar(); }
+function padamTurun(e) {
+  if (e.button > 0) return;
+  e.preventDefault(); try { pentas.setPointerCapture(e.pointerId); } catch { /* penunjuk sudah tiada */ }
+  jariPadam.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (jariPadam.size === 2) { if (calit && calit.titik.length < 8) undurPadam(); calit = null; cubitZum = { ...duaJari(), z: { ...zum } }; return; }
+  if (jariPadam.size > 2) return;
+  const p = titik(e); letakBerus(p);
+  calit = { pulih: modPulih(), saiz: saizBerus() / pilih.saiz, titik: [setempatTeks(p)] };
+  (pilih.padam ||= []).push(calit); lukis();
+}
+function padamGerak(e) {
+  if (jariPadam.has(e.pointerId)) jariPadam.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (cubitZum && jariPadam.size === 2) { const t = duaJari(), z = had(cubitZum.z.s * t.d / cubitZum.d, 1, 6), k = z / cubitZum.z.s; tetapZum(z, t.x - (cubitZum.x - cubitZum.z.x) * k, t.y - (cubitZum.y - cubitZum.z.y) * k); return; }
+  if (jariPadam.size > 1) return;
+  const p = titik(e); letakBerus(p);
+  if (calit) { calit.titik.push(setempatTeks(p)); lukis(); }
+}
+function padamNaik(e) { jariPadam.delete(e.pointerId); if (jariPadam.size < 2) cubitZum = null; if (calit) { calit = null; segar(); } }
+$('n-eraser').onclick = () => { padam = true; tetapZum(1, 0, 0); letakBerus(pilih); segar(); };
+$('n-siappadam').onclick = () => { tamatPadam(); segar(); };
+$('n-undurpadam').onclick = undurPadam;
+$('n-pulihsemua').onclick = () => { pilih.padam = []; segar(); };
+for (const i of seksyen.querySelectorAll('input[name=npadam]')) i.onchange = lukis;
+gelongsor('n-saizberus', () => letakBerus());
+gelongsor('n-zumpadam', (v) => { // zum ke arah teks yang dipilih
+  const z = v / 100, w = pentas.clientWidth, h = pentas.clientHeight;
+  tetapZum(z, w / 2 - pilih.x / W * w * z, h / 2 - pilih.y / H * h * z);
+});
+
 const pasang = () => { const [a, b] = [...jari.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }; };
 const ambilSaiz = (i) => (i.img ? i.t : i.saiz);
 function tetapSaiz(i, v) { if (i.img) i.t = had(v, 0.15 * H, 1.8 * H); else i.saiz = had(v, 30, 320); }
@@ -352,6 +421,7 @@ const putar = (r) => { const x = ((r + 180) % 360 + 360) % 360 - 180; return Mat
 function garisan(x, y) { $('n-gx').hidden = !x; $('n-gy').hidden = !y; }
 
 pentas.onpointerdown = (e) => {
+  if (padam) { padamTurun(e); return; }
   if (!s.latar || langkah === 'simpan' || e.button > 0) return;
   e.preventDefault(); try { pentas.setPointerCapture(e.pointerId); } catch { /* penunjuk sudah tiada */ }
   const p = titik(e); jari.set(e.pointerId, p);
@@ -362,6 +432,7 @@ pentas.onpointerdown = (e) => {
   if (i) { pilih = i; langkah = i.img ? 'app' : 'teks'; gerak = { item: i, mula: p, x: i.x, y: i.y }; segar(); } else gerak = langkah === 'latar' ? { mula: p, x: s.px, y: s.py } : null;
 };
 pentas.onpointermove = (e) => {
+  if (padam) { padamGerak(e); return; }
   if (!jari.has(e.pointerId) || !gerak) return;
   const p = titik(e), i = gerak.item; jari.set(e.pointerId, p);
   if (gerak.cubit) {
@@ -379,6 +450,7 @@ pentas.onpointermove = (e) => {
   lukis();
 };
 pentas.onpointerup = pentas.onpointercancel = (e) => {
+  if (padam) { padamNaik(e); return; }
   if (!jari.delete(e.pointerId)) return;
   if (!jari.size) { if (gerak) { garisan(false, false); if (langkah !== 'latar' || gerak.cubit) segar(); } gerak = null; } else if (gerak?.cubit) gerak = { cubit: null, mula: null, item: null, habis: true };
 };

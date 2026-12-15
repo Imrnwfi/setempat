@@ -181,10 +181,10 @@
 <!-- Penyunting thumbnail -->
 <section id="thumbnail" class="alat" data-keadaan="mula" hidden>
   <div class="n-atas">
-    <div id="n-pentas"><canvas id="n-kanvas" width="1280" height="720" role="img" aria-label="Pratonton thumbnail"></canvas>
+    <div id="n-pentas"><div id="n-isian"><canvas id="n-kanvas" width="1280" height="720" role="img" aria-label="Pratonton thumbnail"></canvas>
       <p id="n-ajak">Thumbnail awak akan nampak di sini</p>
       <i id="n-gx" hidden></i><i id="n-gy" hidden></i>
-      <div id="n-kotak" hidden><span id="n-pemegang" aria-hidden="true"></span></div></div>
+      <div id="n-kotak" hidden><span id="n-pemegang" aria-hidden="true"></span></div></div><b id="n-berus" aria-hidden="true" hidden></b></div>
     <nav class="n-langkah" aria-label="Langkah"><button type="button" data-l="latar">1. Latar</button><button type="button" data-l="teks">2. Teks</button><button type="button" data-l="app">3. App</button><button type="button" data-l="simpan">4. Simpan</button></nav>
   </div>
   <div class="n-panel">
@@ -200,7 +200,13 @@
       <div id="n-warna" class="n-warna"><input type="color" id="n-warnalain" aria-label="Pilih warna lain"></div>
       <div id="n-kuatkotak"><div class="luncur"><span><span id="n-kuatnama">Kuat</span><output>50</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Kuat">−</button><input id="n-kuat" type="range" min="0" max="100" value="50" aria-label="Kuat"><button type="button" data-langkah="1" aria-label="Tambah Kuat">+</button></div></div></div>
       <div id="n-saizkotak" hidden><div class="luncur"><span><span>Saiz</span><output>128</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Saiz">−</button><input id="n-saizteks" type="range" min="30" max="320" value="128" aria-label="Saiz"><button type="button" data-langkah="1" aria-label="Tambah Saiz">+</button></div></div><div class="luncur"><span><span>Putar</span><output>0</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Putar">−</button><input id="n-putarteks" type="range" min="-90" max="90" value="0" aria-label="Putar"><button type="button" data-langkah="1" aria-label="Tambah Putar">+</button></div></div></div>
-      <div class="baris"><button type="button" class="pautan" id="n-dupteks">Duplikat teks</button><button type="button" class="pautan kanan" id="n-buangteks">Buang teks ini</button></div>
+      <div class="baris"><button type="button" class="pautan" id="n-dupteks">Duplikat</button><button type="button" class="pautan" id="n-eraser">Eraser</button><button type="button" class="pautan kanan" id="n-buangteks">Buang teks</button></div>
+    </div>
+    <div data-p="padam" class="n-susun" hidden>
+      <p class="malap">Sapu pada teks dengan satu jari. Cubit dengan dua jari untuk zum. Latar dan gambar app tak terpadam.</p>
+      <div class="pilih"><label><input type="radio" name="npadam" value="padam" checked><span>Padam</span></label><label><input type="radio" name="npadam" value="pulih"><span>Pulihkan</span></label></div>
+      <div class="luncur"><span><span>Saiz eraser</span><output>60</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Saiz eraser">−</button><input id="n-saizberus" type="range" min="5" max="200" value="60" aria-label="Saiz eraser"><button type="button" data-langkah="1" aria-label="Tambah Saiz eraser">+</button></div></div><div class="luncur"><span><span>Zum</span><output>100</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Zum">−</button><input id="n-zumpadam" type="range" min="100" max="600" value="100" aria-label="Zum"><button type="button" data-langkah="1" aria-label="Tambah Zum">+</button></div></div>
+      <button type="button" class="pautan kiri" id="n-pulihsemua">Pulihkan semua</button>
     </div>
     <div data-p="app" class="n-susun" hidden>
       <div class="n-cip"><div id="n-cipapp"></div><label class="n-tambah" id="n-tambahapp">Pilih screenshot app<input id="n-app" type="file" accept="image/*" multiple></label></div>
@@ -218,7 +224,7 @@
     </div>
     <div id="n-lalai" hidden><p class="malap" id="n-lalaiisi" role="status"></p><div class="baris"><button type="button" class="pautan" id="n-tetaplalai">Jadikan default</button><button type="button" class="pautan kanan" id="n-buanglalai" hidden>Buang default</button></div></div>
   </div>
-  <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
+  <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
 <noscript><p class="besar">App ini perlukan JavaScript.</p></noscript>
