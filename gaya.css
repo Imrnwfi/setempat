@@ -549,3 +549,4 @@ legend{padding:0 0 8px;font-weight:600}
 #g-tajukbaru{padding:8px 0 20px}#g-senaraitajuk{margin:8px 0 0;padding:0;list-style:none}#g-senaraitajuk li{border-top:1px solid var(--garis)}#g-senaraitajuk li:last-child{border-bottom:1px solid var(--garis)}
 #g-senaraitajuk button{display:block;width:100%;min-height:48px;padding:10px 0;border:0;background:none;color:var(--malap);font:inherit;text-align:left;cursor:pointer}#g-senaraitajuk b{color:var(--dakwat)}#g-senaraitajuk .disalin::after{content:"✓";float:right;color:var(--dakwat);font-weight:800}
 @media (max-width:360px){.tag-bawah .btn{padding:0 8px;font-size:15px}}
+#j-tukarikon{margin-top:6px}#j-tukarikon summary{margin:0;font-size:15px}#j-tukarikon .btn{min-height:48px;padding:0 8px;font-size:15px}#j-tukarikon .malap{margin-bottom:8px;font-size:15px}.j-untuk img.sendiri{padding:0;border-radius:0;background:none}.j-pf img{object-fit:contain}

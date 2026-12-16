@@ -1,6 +1,11 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Pilih gambar dari galeri. Ia muncul di semua video dalam jadual.': 'Choose an image from your gallery. It appears on every video in the planner.',
+  'Ikon YouTube': 'YouTube icon',
+  'Ikon TikTok': 'TikTok icon',
+  'Guna ikon asal': 'Use original icons',
+  'Ruang telefon penuh, jadi ikon ini tak disimpan.': 'Your phone is full, so this icon isn\'t saved.',
   'Melihat carian YouTube': 'Checking YouTube searches',
   'Penghubung Cloudflare awak belum dikemas kini. Cuba lagi beberapa minit lagi.': 'Your Cloudflare connector isn\'t updated yet. Try again in a few minutes.',
   'Kata laluan penghubung tak sepadan. Sambungkan semula AI di Jana Gambar.': 'The connector password doesn\'t match. Reconnect AI in Generate image.',

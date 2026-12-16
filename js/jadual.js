@@ -29,7 +29,12 @@ const PENUH = { ms: ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai
 const PENDEK = bahasa === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 const namaHari = (d) => (bahasa === 'en' ? d.toLocaleDateString('en-GB', { weekday: 'long' }) : HARI[d.getDay()]);
 const IKON = [['thumbnail'], ['poster'], ['thumbnail', 'poster']];
-const platform = (x) => { const n = PLATFORM[x.platform] ? x.platform : 0; return buat('span', { className: 'j-pf' }, ...IKON[n].map((k) => buat('img', { src: `ikon/alat-${k}.svg`, alt: '' })), PLATFORM[n]); };
+// Ikon pilihan pengguna: { thumbnail, poster } sebagai data URL PNG kecil, diselaraskan bersama tetapan lain.
+const SIMPANIKON = 'setempat-jadual-ikon';
+const ikonSendiri = () => { try { const d = JSON.parse(localStorage.getItem(SIMPANIKON)) || {}; return Object.fromEntries(Object.entries(d).filter(([, v]) => /^data:image\/png;base64,/.test(v))); } catch { return {}; } };
+let sendiri = ikonSendiri();
+const punca = (k) => sendiri[k] || `ikon/alat-${k}.svg`;
+const platform = (x) => { const n = PLATFORM[x.platform] ? x.platform : 0; return buat('span', { className: 'j-pf' }, ...IKON[n].map((k) => buat('img', { src: punca(k), alt: '' })), PLATFORM[n]); };
 const aktif = () => Object.entries(baca()).filter(([, x]) => !x.padam && x.tajuk);
 const ikutTarikh = (a, b) => (a[1].tarikh || '9').localeCompare(b[1].tarikh || '9') || a[1].dibuat - b[1].dibuat;
 
@@ -103,6 +108,22 @@ function undur(teks, fn) {
   const b = $('j-undur'); clearTimeout(jamUndur); b.replaceChildren(buat('span', {}, teks), buat('button', { type: 'button', onclick: () => { b.hidden = true; fn(); } }, tr('Undur'))); b.hidden = false; jamUndur = setTimeout(() => { b.hidden = true; }, 8000);
 }
 
+/* ---------- Ikon sendiri ---------- */
+function segarIkon() { for (const i of dialog.querySelectorAll('[data-ikon]')) { i.src = punca(i.dataset.ikon); i.classList.toggle('sendiri', !!sendiri[i.dataset.ikon]); } $('j-ikonasal').hidden = !Object.keys(sendiri).length; }
+function simpanIkon(d) {
+  try { if (Object.keys(d).length) localStorage.setItem(SIMPANIKON, JSON.stringify(d)); else localStorage.removeItem(SIMPANIKON); } catch { $('j-salahikon').textContent = tr('Ruang telefon penuh, jadi ikon ini tak disimpan.'); $('j-salahikon').hidden = false; return; }
+  sendiri = d; $('j-salahikon').hidden = true; segarIkon(); papar(); dispatchEvent(new Event('setempat-ubah'));
+}
+for (const f of dialog.querySelectorAll('[data-pilih]')) f.onchange = async () => {
+  const fail = f.files[0]; f.value = ''; if (!fail) return; const url = URL.createObjectURL(fail), i = new Image(); i.src = url;
+  try {
+    await i.decode(); const n = 96, k = buat('canvas', { width: n, height: n }), c = k.getContext('2d'), w = i.naturalWidth || n, h = i.naturalHeight || n, z = n / Math.max(w, h); c.imageSmoothingQuality = 'high'; c.drawImage(i, (n - w * z) / 2, (n - h * z) / 2, w * z, h * z); simpanIkon({ ...sendiri, [f.dataset.pilih]: k.toDataURL('image/png') });
+  } catch (e) { console.warn(e); $('j-salahikon').textContent = tr('Gambar ini tak dapat dibuka. Cuba JPG, PNG atau WebP.'); $('j-salahikon').hidden = false; }
+  URL.revokeObjectURL(url);
+};
+$('j-ikonasal').onclick = () => simpanIkon({});
+segarIkon();
+
 /* ---------- Tambah dan sunting ---------- */
 let kini = null;
 const pilih = (n, v) => { for (const r of dialog.querySelectorAll(`[name=${n}]`)) r.checked = Number(r.value) === v; }, nilai = (n) => Number(dialog.querySelector(`[name=${n}]:checked`).value);
@@ -110,7 +131,7 @@ const pilih = (n, v) => { for (const r of dialog.querySelectorAll(`[name=${n}]`)
 function sunting(id, awal = {}) {
   const x = id ? baca()[id] : { tajuk: '', status: 0, platform: 0, ...awal }; if (!x || x.padam) return; kini = id;
   $('j-kepala').textContent = id ? tr('Ubah video') : tr('Video baharu'); $('j-padam').hidden = !id;
-  $('j-tajuk').value = x.tajuk; $('j-tarikh').value = x.tarikh || ''; $('j-nota').value = x.nota || ''; pilih('jplatform', x.platform || 0); pilih('jstatus', x.status); pantas(); dialog.showModal(); if (!id) $('j-tajuk').focus(); else dialog.scrollTop = 0;
+  $('j-tajuk').value = x.tajuk; $('j-tarikh').value = x.tarikh || ''; $('j-nota').value = x.nota || ''; pilih('jplatform', x.platform || 0); pilih('jstatus', x.status); pantas(); $('j-tukarikon').open = false; $('j-salahikon').hidden = true; dialog.showModal(); if (!id) $('j-tajuk').focus(); else dialog.scrollTop = 0;
 }
 function pantas() {
   const v = $('j-tarikh').value, h = new Date().getDay(), senarai = [[tr('Esok'), tempatan(hariLain(1))], [tr('Sabtu ini'), tempatan(hariLain((6 - h + 7) % 7 || 7))], [tr('Minggu depan'), tempatan(isnin(1))], [tr('Tiada'), '']], ada = new Set();
