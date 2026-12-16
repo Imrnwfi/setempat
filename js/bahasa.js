@@ -1,6 +1,13 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Buat semula': 'Redo',
+  '{0} minit': '{0} min',
+  '{0} saat': '{0} sec',
+  '{0} perkataan, kira-kira {1}': '{0} words, about {1}',
+  'Teks dikosongkan.': 'Text cleared.',
+  'Seret untuk susun': 'Drag to arrange',
+  'Susunan asal': 'Original order',
   'Sambung kerja': 'Continue',
   'Kerja terakhir': 'Last work',
   'Disimpan {0}': 'Saved {0}',

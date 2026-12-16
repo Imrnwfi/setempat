@@ -166,7 +166,7 @@ function saizItem(i) {
 function lukis() {
   nanti ||= requestAnimationFrame(() => {
     nanti = 0; kongsi.semula();
-    gubah(kanvas.getContext('2d'), 1); jadualDraf();
+    gubah(kanvas.getContext('2d'), 1); jadualDraf(); jadualSejarah();
     kotak.hidden = !pilih || padam || !!pemilih || langkah === 'simpan' || langkah === 'latar';
     if (pilih) { const [w, h] = saizItem(pilih); Object.assign(kotak.style, { left: pilih.x / W * 100 + '%', top: pilih.y / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%', transform: `translate(-50%,-50%) rotate(${pilih.r}deg)` }); }
     if (langkah === 'simpan') for (const k of seksyen.querySelectorAll('[data-kecil]')) { const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; const t = iaPoster() ? W * 4 / 3 : H; c.drawImage(kanvas, 0, (H - t) / 2, W, t, 0, 0, k.width, k.height); } // grid profil TikTok memotong 3:4 di tengah
@@ -184,7 +184,7 @@ function pergi(l) {
   segar();
 }
 function segar() {
-  const i = LANGKAH.indexOf(langkah);
+  const i = LANGKAH.indexOf(langkah); segarSejarah();
   for (const b of seksyen.querySelectorAll('[data-l]')) { if (b.dataset.l === langkah) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.disabled = b.dataset.l !== 'latar' && !s.latar; }
   for (const p of seksyen.querySelectorAll('[data-p]')) p.hidden = p.dataset.p !== (pemilih || (padam ? 'padam' : langkah));
   $('langkah-kini').textContent = iaPoster() && s.latar ? (pemilih ? tr('Warna') : padam ? 'Eraser' : M.langkah[langkah]) : '';
@@ -540,6 +540,38 @@ $('n-hapustemplat').onclick = async () => {
   const r = templatKini; templatKini = null; templat.splice(templat.indexOf(r), 1); segarTemplat(); notaTemplat(tr(`Templat dibuang. ${Benda()} ini masih ada.`));
   try { await buangBersama('templat', r.id); } catch { /* sudah tiada */ }
 };
+
+/* ---------- Undur dan buat semula: satu sejarah bagi setiap alat, hanya selagi app terbuka ---------- */
+const sejarah = {}, RALIT = ['kabur', 'gelap', 'zum', 'px', 'py'], HAD_SEJARAH = 60; let tundaSejarah = 0;
+const salinS = (x) => ({ ...petik(x, RALIT), latar: x.latar, teks: structuredClone(x.teks), app: x.app.map((a) => ({ ...a })), ikon: x.ikon.map((a) => ({ ...a })) });
+const tandaS = (x) => JSON.stringify([petik(x, RALIT), x.teks, x.app.map(tanpaImg), x.ikon.map(tanpaImg), noImg(x.latar), x.app.map((a) => noImg(a.img)), x.ikon.map((a) => noImg(a.img))]);
+function jadualSejarah() { clearTimeout(tundaSejarah); if (s.latar) tundaSejarah = setTimeout(catatSejarah, 350); segarSejarah(); }
+function catatSejarah() {
+  clearTimeout(tundaSejarah); if (!s.latar) return;
+  if (jari.size || pemilih || padam) { tundaSejarah = setTimeout(catatSejarah, 350); return; } // tunggu gerakan, warna atau eraser selesai
+  let h = sejarah[M.benda]; const tanda = tandaS(s);
+  if (h?.s !== s) h = sejarah[M.benda] = { s, senarai: [], i: -1 }; // gambar baharu, templat atau draf lain
+  if (h.senarai[h.i]?.tanda === tanda) return;
+  h.senarai.splice(h.i + 1); h.senarai.push({ tanda, isi: salinS(s) }); if (h.senarai.length > HAD_SEJARAH) h.senarai.shift();
+  h.i = h.senarai.length - 1; segarSejarah();
+}
+function lompatSejarah(d) {
+  catatSejarah(); const h = sejarah[M.benda], r = h?.senarai[h.i + d]; if (!r || h.s !== s) return;
+  const kumpulan = ['teks', 'app', 'ikon'].find((k) => s[k].includes(pilih)), n = kumpulan ? s[kumpulan].indexOf(pilih) : -1;
+  h.i += d; Object.assign(s, salinS(r.isi)); pilih = s[kumpulan]?.[Math.min(n, s[kumpulan].length - 1)] || s[langkah]?.[0] || null;
+  if (langkah === 'teks' && !pilih) langkah = 'latar';
+  segar();
+}
+function segarSejarah() {
+  const h = sejarah[M.benda], sah = h?.s === s;
+  $('n-ubah').hidden = !s.latar || padam || !!pemilih; $('n-undur').disabled = !(sah && h.i > 0); $('n-buatsemula').disabled = !(sah && h.i < h.senarai.length - 1);
+}
+$('n-undur').onclick = () => lompatSejarah(-1);
+$('n-buatsemula').onclick = () => lompatSejarah(1);
+addEventListener('keydown', (e) => {
+  if (!(e.ctrlKey || e.metaKey) || seksyen.hidden || $('n-ubah').hidden || e.target.matches('input[type=text],textarea') || document.querySelector('dialog[open]')) return;
+  const k = e.key.toLowerCase(), d = k === 'z' ? (e.shiftKey ? 1 : -1) : k === 'y' ? 1 : 0; if (d) { e.preventDefault(); lompatSejarah(d); }
+});
 
 /* ---------- Draf: kerja semasa disimpan sendiri dalam peranti ini, satu bagi setiap alat ---------- */
 let draf = {}, tundaDraf = 0;

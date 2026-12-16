@@ -4,6 +4,7 @@ import { bukaLatar, modLatar } from './latar.js';
 import { bukaKeGambar } from './video.js';
 import { jagaVersi, lapang } from './kemaskini.js';
 import { ambilTerima, iaVideo } from './terima.js';
+import './susun.js';
 import './teks.js';
 import './tag.js';
 import './huraian.js';
