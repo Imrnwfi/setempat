@@ -6,6 +6,7 @@ import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { dari64, ke64, naikAset, turunAset } from './selaras.js';
 
 const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama'].map((k) => `setempat-${k}`);
+const JADUAL = 'setempat-jadual'; TETAPAN.push(JADUAL);
 const REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon'];
 const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 let perluMuat = false, tertangguh = false;
@@ -36,11 +37,22 @@ function satukan(sini, sana) {
   return sana || sini;
 }
 
+/** Jadual digabung satu demi satu video, jadi dua device boleh menambah serentak. Yang terkini menang. */
+export function gabungJadual(a, b) {
+  const senarai = (t) => { try { const d = JSON.parse(t); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } }, x = senarai(a), y = senarai(b), h = {};
+  for (const k of [...new Set([...Object.keys(x), ...Object.keys(y)])].sort()) h[k] = !y[k] || x[k]?.m > y[k].m ? x[k] : y[k];
+  return JSON.stringify(h);
+}
 /** Gabung bahagian ini dalam fail utama. Tiada sambungan internet di sini. */
 export async function gabungLain(jauh) {
   const { r } = catat(), lain = {}, boleh = bolehGuna(); tertangguh = false;
   for (const k of TETAPAN) {
     const a = r[k], b = jauh?.lain?.[k], sah = b && (b.v === null || typeof b.v === 'string') && Number(b.m) > 0; lain[k] = a;
+    if (k === JADUAL && sah && b.v && a?.v && a.v !== b.v) {
+      const v = gabungJadual(a.v, b.v), jadi = { v, m: v === b.v ? b.m : Math.max(a.m, b.m + 1) };
+      if (v !== a.v) { localStorage.setItem(k, v); dispatchEvent(new Event('setempat-jadual')); } r[k] = lain[k] = jadi; continue;
+    }
+    if (k === JADUAL && sah && b.v && !a?.v) { localStorage.setItem(k, b.v); dispatchEvent(new Event('setempat-jadual')); r[k] = lain[k] = { v: b.v, m: b.m }; continue; }
     if (!sah || (a && a.m > b.m) || (a && a.m === b.m && a.v === b.v)) continue;
     const baharu = a && a.m === b.m ? { v: satukan(a.v, b.v), m: b.m + 1 } : { v: b.v, m: b.m };
     // Alat yang terbuka memegang nilai lama, jadi tetapan hanya ditukar di skrin utama. Sementara itu nilai jauh dikekalkan.

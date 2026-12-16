@@ -7,8 +7,8 @@ const id = (a) => a.getAttribute('href').slice(1), ASAL = petak().map(id);
 const dalamMod = () => document.body.classList.contains('menyusun');
 let susunan = petak(), seret = null, masa = 0, mula = null, sudah = false;
 
-/** Petak terakhir melebar jika bilangannya ganjil. Semasa menyeret hanya `order` berubah, supaya sentuhan tak terputus. */
-function letak() { susunan.forEach((a, i) => { a.style.order = i; a.classList.toggle('lebar', i === susunan.length - 1 && susunan.length % 2 === 1); }); }
+/** Petak terakhir selebar dua lajur supaya 14 petak memenuhi grid 3 x 5 dan 5 x 3. Semasa menyeret hanya `order` berubah, supaya sentuhan tak terputus. */
+function letak() { susunan.forEach((a, i) => { a.style.order = i; a.classList.toggle('lebar', i === susunan.length - 1); }); }
 function ikut(senarai) { const peta = new Map(petak().map((a) => [id(a), a])); susunan = [...new Set([...senarai.filter((k) => peta.has(k)), ...ASAL])].map((k) => peta.get(k)); nav.append(...susunan); letak(); }
 function simpan() {
   nav.append(...susunan); const k = susunan.map(id);
@@ -41,7 +41,7 @@ nav.addEventListener('contextmenu', (e) => { if (masa || sudah || dalamMod()) e.
 nav.addEventListener('dragstart', (e) => e.preventDefault());
 nav.addEventListener('click', (e) => { if (sudah || dalamMod()) e.preventDefault(); sudah = false; });
 nav.addEventListener('keydown', (e) => { // papan kekunci: anak panah mengalihkan petak semasa menyusun
-  const a = e.target.closest('a'), d = { ArrowLeft: -1, ArrowUp: -2, ArrowRight: 1, ArrowDown: 2 }[e.key]; if (!dalamMod()) return;
+  const a = e.target.closest('a'), lajur = getComputedStyle(nav).gridTemplateColumns.split(' ').length, d = { ArrowLeft: -1, ArrowUp: -lajur, ArrowRight: 1, ArrowDown: lajur }[e.key]; if (!dalamMod()) return;
   if (e.key === 'Escape') mod(false); else if (a && d) { e.preventDefault(); pindah(a, Math.min(susunan.length - 1, Math.max(0, susunan.indexOf(a) + d))); }
 });
 $('u-siapsusun').onclick = () => mod(false);

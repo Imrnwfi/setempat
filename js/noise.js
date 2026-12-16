@@ -9,7 +9,7 @@ const seksyen = $('noise');
 const baca = (k) => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
 const tulis = (k, v) => { try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); return true; } catch { return false; } };
 const objek = (k) => { try { return JSON.parse(baca(k)) || {}; } catch { return {}; } };
-let kunci = baca(KUNCI), akaun = null, fail = null, hasil = null, henti = null;
+let kunci = baca(KUNCI), akaun = null, fail = null, hasil = null, henti = null, tunda = null; // tunda: rakaman yang menunggu akaun disambung
 
 /* ---------- Auphonic ---------- */
 const perluKunci = () => Object.assign(new RalatPengguna(tr('API key ini tak diterima.'), tr('Salin semula key dari akaun Auphonic, kemudian tampal di sini.')), { kunci: true });
@@ -53,7 +53,7 @@ function ralatKunci(e) { keadaan(seksyen, 'mula'); segarMula(); $('a-salah').tex
 $('a-kunci').onsubmit = async (e) => {
   e.preventDefault(); const b = $('a-simpan'), k = $('a-key').value.trim().replace(/^bearer\s+/i, ''); if (!k) return;
   b.disabled = true; $('a-salah').hidden = true; kunci = k;
-  try { akaun = await tanya('user.json'); $('a-key').value = ''; tulis(KUNCI, k); segarMula(); } catch (x) { kunci = ''; akaun = null; $('a-salah').textContent = `${x.message} ${x.cara || ''}`; $('a-salah').hidden = false; } finally { b.disabled = false; }
+  try { akaun = await tanya('user.json'); $('a-key').value = ''; tulis(KUNCI, k); segarMula(); if (tunda) { const f = tunda; tunda = null; bukaAudio(f); } } catch (x) { kunci = ''; akaun = null; $('a-salah').textContent = `${x.message} ${x.cara || ''}`; $('a-salah').hidden = false; } finally { b.disabled = false; }
 };
 $('a-keluar').onclick = () => { lupaKunci(); tulis(TUNGGU, ''); $('a-salah').hidden = true; segarMula(); };
 
@@ -169,5 +169,7 @@ $('a-turun').onclick = $('a-turun2').onclick = () => {
   const a = Object.assign(document.createElement('a'), { href: hasil.url, download: hasil.nama, target: '_blank', rel: 'noopener noreferrer' }); document.body.append(a); a.click(); a.remove();
 };
 
+/** Terima rakaman daripada Rakam Suara. Jika akaun belum disambung, audio dibuka selepas itu. */
+export function terimaAudio(f) { if (kunci) bukaAudio(f); else { lepas(); tunda = f; keadaan(seksyen, 'mula'); segarMula(); } }
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. */
 export function modNoise(buka) { if (!buka) { mainan.berhenti(); return; } segarMula(); segarSambung(); if (kunci && !akaun) muatAkaun(); }

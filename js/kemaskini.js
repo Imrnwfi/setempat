@@ -11,7 +11,7 @@ const ambil = async () => {
 
 /** Selamat dimuat semula hanya jika pengguna tiada kerja yang akan hilang. */
 export function lapang() {
-  return location.hash !== '#terima' && !document.querySelector('dialog[open]') && [...document.querySelectorAll('[data-keadaan]')].every((s) => s.dataset.keadaan === 'mula' && !s.dataset.lain) && !(location.hash === '#teks' && $('t-isi').value) && !$('g-tajuk').value && !document.body.classList.contains('menyusun');
+  return location.hash !== '#terima' && !document.querySelector('dialog[open]') && [...document.querySelectorAll('[data-keadaan]')].every((s) => s.dataset.keadaan === 'mula' && !s.dataset.lain) && !(['#teks', '#rakam'].includes(location.hash) && $('t-isi').value) && !$('g-tajuk').value && !document.body.classList.contains('menyusun');
 }
 
 async function periksa() {

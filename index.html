@@ -41,8 +41,10 @@
   <a href="#teks" class="petak-teks"><span><b>Teks ke .txt</b>Tampal dan simpan</span><img src="ikon/alat-teks.svg" alt="" width="104" height="104"></a>
   <a href="#tag" class="petak-tag"><span><b>Tag YouTube</b>Jana dan salin</span><img src="ikon/alat-tag.svg" alt="" width="104" height="104"></a>
   <a href="#huraian" class="petak-huraian"><span><b>Description YouTube</b>Isi, susun, salin</span><img src="ikon/alat-huraian.svg" alt="" width="104" height="104"></a>
+  <a href="#rakam" class="petak-rakam"><span><b>Rakam Suara</b>Baca skrip sambil rakam</span><img src="ikon/alat-rakam.svg" alt="" width="104" height="104"></a>
   <a href="#noise" class="petak-noise"><span><b>Buang Noise</b>Voice over lebih jelas</span><img src="ikon/alat-noise.svg" alt="" width="104" height="104"></a>
   <a href="#invois" class="petak-invois"><span><b>Invoice</b>Buat, simpan, PDF</span><img src="ikon/alat-invois.svg" alt="" width="104" height="104"></a>
+  <a href="#jadual" class="petak-jadual"><span><b>Jadual Kandungan</b>Idea hingga siap</span><img src="ikon/alat-jadual.svg" alt="" width="104" height="104"></a>
  </nav>
  <p class="malap">© Setempat 2026</p>
  <div id="u-susun" hidden><span></span><button type="button" class="pautan" id="u-asalsusun">Susunan asal</button><button type="button" class="btn" id="u-siapsusun">Siap</button></div>
@@ -243,6 +245,44 @@
   </div>
 </section>
 
+<!-- Rakam Suara -->
+<section id="rakam" class="alat satu-lajur" data-keadaan="mula" hidden>
+  <div class="bila-mula timbun">
+    <div id="k-lama" class="a-sambung" hidden><p id="k-infolama"></p><div class="s-pautan"><button type="button" class="pautan" id="k-buka">Buka</button><button type="button" class="pautan" id="k-buang">Buang</button></div></div>
+    <label class="medan" id="k-kotakskrip">Skrip<textarea id="k-skrip" placeholder="Tampal skrip di sini, atau terus rakam tanpa skrip"></textarea></label>
+    <p class="salah" id="k-salah" role="alert" hidden></p>
+    <div class="bawah"><button type="button" class="btn" id="k-mula">Mula rakam</button></div>
+  </div>
+  <div class="bila-kerja" id="k-rakam">
+    <div id="k-bacaan" tabindex="0" role="region" aria-label="Skrip"></div>
+    <div id="k-kawal">
+      <div id="k-tahap" aria-hidden="true"><i id="k-aras"></i></div>
+      <div class="baris"><span id="k-tanda"><span id="k-status" role="status"></span></span><output id="k-masa">0:00</output></div>
+      <div id="k-alatskrip"><label>Skrip bergerak<input id="k-laju" type="range" min="0" max="20" value="0"></label><button type="button" id="k-kecil" aria-label="Kecilkan tulisan">A−</button><button type="button" id="k-besar" aria-label="Besarkan tulisan">A+</button></div>
+      <div class="berdua"><button type="button" class="btn dua" id="k-jeda">Jeda</button><button type="button" class="btn" id="k-tamat">Siap</button></div>
+    </div>
+  </div>
+  <div class="bila-hasil timbun">
+    <p class="besar" id="k-info"></p>
+    <audio id="k-main" controls preload="metadata"></audio>
+    <p class="salah" id="k-perlahan" hidden>Suara agak perlahan. Dekatkan telefon ke mulut dan rakam semula.</p>
+    <p class="salah" id="k-simpan" hidden>Ruang telefon penuh, jadi rakaman ini tak disimpan. Muat turun sekarang.</p>
+    <label class="medan">Nama fail<span><input id="k-nama" type="text" value="voice-over" autocomplete="off" spellcheck="false"><b>.wav</b></span></label>
+    <button type="button" class="btn dua" id="k-noise">Bersihkan di Buang Noise</button>
+    <button type="button" class="pautan kiri" id="k-semula">Rakam semula</button>
+    <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="k-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="k-turun">Muat turun</button></div>
+  </div>
+</section>
+
+<!-- Jadual Kandungan -->
+<section id="jadual" class="alat satu-lajur" data-keadaan="mula" hidden>
+  <form id="j-tambah" class="tambah"><input type="text" id="j-baru" aria-label="Idea video baharu" placeholder="Tulis idea video" autocomplete="off" enterkeyhint="done" maxlength="150"><button type="submit">Tambah</button></form>
+  <p class="salah" id="j-salah" role="alert" hidden>Ruang telefon penuh, jadi perubahan ini tak disimpan.</p>
+  <p id="j-kosong" class="malap">Tulis satu idea dahulu. Kemudian gerakkan dari Idea ke Rakam, Edit dan Siap.</p>
+  <div id="j-senarai"></div>
+  <div id="j-undur" role="status" hidden></div>
+</section>
+
 <!-- Jana Gambar -->
 <section id="jana" class="alat" data-keadaan="mula" hidden>
   <div class="pilih" id="ai-mod" role="group" aria-label="Jenis"><label><input type="radio" name="aimod" value="gambar" checked><span>Gambar</span></label><label><input type="radio" name="aimod" value="ikon"><span>Ikon 3D</span></label></div>
@@ -370,6 +410,15 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
+<dialog id="j-dialog" aria-label="Ubah video"><form id="j-borang">
+  <label class="medan">Tajuk video<span><input id="j-tajuk" type="text" maxlength="150" autocomplete="off"></span></label>
+  <fieldset><legend>Peringkat</legend><div class="pilih"><label><input type="radio" name="jstatus" value="0"><span>Idea</span></label><label><input type="radio" name="jstatus" value="1"><span>Rakam</span></label><label><input type="radio" name="jstatus" value="2"><span>Edit</span></label><label><input type="radio" name="jstatus" value="3"><span>Siap</span></label></div></fieldset>
+  <fieldset><legend>Untuk</legend><div class="pilih"><label><input type="radio" name="jplatform" value="0"><span>YouTube</span></label><label><input type="radio" name="jplatform" value="1"><span>TikTok</span></label><label><input type="radio" name="jplatform" value="2"><span>Lain-lain</span></label></div></fieldset>
+  <label class="medan">Tarikh siar<span><input id="j-tarikh" type="date"></span></label>
+  <label class="medan">Nota<textarea id="j-nota" rows="3" maxlength="2000"></textarea></label>
+  <div class="berdua"><button type="button" class="btn dua" id="j-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
+  <button type="button" class="pautan" id="j-padam">Padam video ini</button>
+</form></dialog>
 <dialog id="n-dialogbuang" aria-labelledby="n-tanyabuang">
   <div class="n-tanya"><img id="n-imejbuang" src="ikon/petak-thumbnail.svg" alt=""><div><p class="besar" id="n-tanyabuang"></p><p class="malap" id="n-kesanbuang"></p><p class="salah" id="n-gagalbuang" role="alert" hidden></p></div></div>
   <div class="berdua"><button type="button" class="btn dua" id="n-batalbuang">Batal</button><button type="button" class="btn merah" id="n-sahbuang">Buang</button></div>
