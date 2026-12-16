@@ -1,0 +1,55 @@
+// Tetapan: semua sambungan luar dan versi app di satu tempat. Borang sambungan kekal dalam alat masing-masing.
+import { t as tr } from './bahasa.js';
+import { $, RalatPengguna, nombor } from './util.js';
+import { cariYouTube } from './carian.js';
+import { semakVersi } from './kemaskini.js';
+import { selarasSekarang, statusSelaras } from './invois.js';
+import { alamatAi, bukaSambungAi, putusAi, semakAi } from './jana.js';
+import { akaunAuphonic, putusAuphonic, semakAuphonic } from './noise.js';
+
+const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter(Boolean)); return e; };
+const keadaan = { awan: null, suara: null }; // null: belum disemak, { baik, teks }
+let buka = false, giliran = 0;
+const mesej = (e) => { if (e instanceof RalatPengguna) return `${e.message} ${e.cara || ''}`.trim(); console.warn(e); return tr('Tak menjadi. Cuba lagi.'); };
+
+function kad({ tajuk, guna, ada, s, butiran = [], aksi }) {
+  const jenis = !ada ? 'tiada' : !s ? 'sedang' : s.baik ? 'baik' : 'salah', teks = !ada ? tr('Belum disambung') : !s ? tr('Menyemak') : s.baik ? tr('Disambungkan') : tr('Ada masalah');
+  return buat('section', { className: 'e-kad' }, buat('div', { className: 'e-atas' }, buat('h2', {}, tajuk), buat('span', { className: `e-status ${jenis}` }, teks)), buat('p', { className: 'malap' }, guna),
+    ...butiran.filter(Boolean).map((b) => buat('p', { className: 'e-butir' }, b)), ada && s && !s.baik && buat('p', { className: 'salah', role: 'alert' }, s.teks), buat('div', { className: 's-pautan' }, ...aksi));
+}
+const pautan = (teks, href, onclick) => buat('a', { className: 'pautan', href, onclick: onclick || null }, teks), butang = (teks, onclick) => buat('button', { type: 'button', className: 'pautan', onclick }, teks);
+function putus(fn) { // dua tekanan supaya tak terputus secara tak sengaja
+  let masa = 0; const b = butang(tr('Putuskan'), () => { if (masa) { clearTimeout(masa); fn(); papar(); return; } b.textContent = tr('Tekan lagi untuk putuskan'); masa = setTimeout(() => { masa = 0; b.textContent = tr('Putuskan'); }, 4000); }); b.classList.add('e-putus'); return b;
+}
+function papar() {
+  if (!buka) return; const g = statusSelaras(), ai = alamatAi(), au = akaunAuphonic();
+  $('e-senarai').replaceChildren(
+    kad({ tajuk: 'GitHub', guna: tr('Selaraskan invoice, jadual, templat dan tetapan antara device.'), ada: g.ada, s: g.sedang ? null : { baik: !g.ralat, teks: g.ralat }, butiran: g.ada ? [g.tempat, !g.ralat && g.teks] : [],
+      aksi: g.ada ? [butang(tr('Selaraskan sekarang'), selarasSekarang), pautan(tr('Urus'), '#invois/selaras')] : [pautan(tr('Sambung'), '#invois/selaras')] }),
+    kad({ tajuk: 'Cloudflare', guna: tr('Untuk Jana Gambar dan carian dalam Tag YouTube.'), ada: !!ai, s: keadaan.awan, butiran: ai ? [ai, keadaan.awan?.baik && keadaan.awan.teks] : [],
+      aksi: ai ? [butang(tr('Semak'), semakAwan), putus(() => { putusAi(); keadaan.awan = null; })] : [pautan(tr('Sambung'), '#jana', bukaSambungAi)] }),
+    kad({ tajuk: 'Auphonic', guna: tr('Untuk Buang Noise. Perlu diisi di setiap device.'), ada: !!au, s: keadaan.suara, butiran: [keadaan.suara?.baik && keadaan.suara.teks],
+      aksi: au ? [butang(tr('Semak'), semakSuara), putus(() => { putusAuphonic(); keadaan.suara = null; })] : [pautan(tr('Sambung'), '#noise')] }));
+}
+async function semakAwan() {
+  const no = ++giliran; keadaan.awan = null; papar(); let h;
+  try { await semakAi(); h = { baik: true, teks: await cariYouTube(['kwsp']).then((x) => (x[0]?.length ? tr('Carian YouTube berfungsi.') : tr('Carian YouTube tak menjawab. Jana Gambar masih boleh digunakan.')), (e) => (e.message === 'lama' ? tr('Carian YouTube belum ada dalam worker awak.') : tr('Carian YouTube tak menjawab. Jana Gambar masih boleh digunakan.'))) }; } catch (e) { h = { baik: false, teks: mesej(e) }; }
+  if (no === giliran && alamatAi()) { keadaan.awan = h; papar(); }
+}
+async function semakSuara() {
+  keadaan.suara = null; papar(); let h;
+  try { const a = await semakAuphonic(), n = Number(a?.credits); h = { baik: true, teks: Number.isFinite(n) ? tr('Baki Auphonic: {0} jam.', nombor(n, 1)) : '' }; } catch (e) { h = { baik: false, teks: e.kunci ? tr('API key ini tak diterima. Putuskan, kemudian sambung semula dengan key baharu.') : mesej(e) }; }
+  if (akaunAuphonic()) { keadaan.suara = h; papar(); }
+}
+$('e-semak').onclick = async () => {
+  const b = $('e-semak'); b.disabled = true; $('e-notaversi').textContent = tr('Menyemak');
+  try { const v = await semakVersi(); $('e-versi').textContent = v.kini; $('e-notaversi').textContent = v.baharu ? tr('Versi baharu dijumpai. App dimuat semula.') : tr('App ini sudah versi terkini.'); if (v.baharu) setTimeout(() => location.reload(), 700); } catch { $('e-notaversi').textContent = tr('Tak dapat semak. Pastikan ada internet.'); }
+  b.disabled = false;
+};
+addEventListener('setempat-status', papar);
+/** Dipanggil setiap kali skrin dibuka atau ditinggalkan. */
+export function modTetapan(x) {
+  const baru = x && !buka; buka = x; if (!baru) return;
+  $('e-notaversi').textContent = ''; semakVersi().then((v) => { $('e-versi').textContent = v.asal; }, () => {});
+  papar(); if (alamatAi()) semakAwan(); if (akaunAuphonic()) semakSuara();
+}

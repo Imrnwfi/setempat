@@ -253,7 +253,8 @@ async function gabung(jauh) {
 }
 let perluPapar = false;
 const mesejRalat = (e) => { if (e instanceof RalatPengguna) return e.message; console.warn(e); return tr('Tak dapat diselaraskan. Cuba lagi.'); };
-async function selarasSekarang() {
+export const statusSelaras = () => { const s = sambungan(); return { ada: !!s, tempat: s?.tempat, sedang, ralat: ralatSelaras, teks: teksSelaras() }; };
+export async function selarasSekarang() {
   if (!sambungan()) return;
   if (sedang) { lagi = true; return; }
   sedang = true; tunjukSelaras();
@@ -271,6 +272,7 @@ function teksSelaras() {
   return iso(d) === hariIni() ? tr('Diselaraskan {0}', jam) : tr('Diselaraskan {0}', `${tarikh(iso(d))}, ${jam}`);
 }
 function tunjukSelaras() {
+  dispatchEvent(new Event('setempat-status'));
   // Ikon awan di skrin utama: siap, sedang, gagal atau luar talian
   const u = $('u-selaras'), t = !navigator.onLine ? tr('Belum diselaraskan') : ralatSelaras && !sedang ? tr('Selaras gagal. Semak') : teksSelaras();
   u.hidden = !sambungan(); u.dataset.s = !navigator.onLine ? 'luar' : sedang ? 'sedang' : ralatSelaras ? 'gagal' : 'siap'; u.setAttribute('aria-label', t); u.title = t;

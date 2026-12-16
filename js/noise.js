@@ -55,7 +55,10 @@ $('a-kunci').onsubmit = async (e) => {
   b.disabled = true; $('a-salah').hidden = true; kunci = k;
   try { akaun = await tanya('user.json'); $('a-key').value = ''; tulis(KUNCI, k); segarMula(); if (tunda) { const f = tunda; tunda = null; bukaAudio(f); } } catch (x) { kunci = ''; akaun = null; $('a-salah').textContent = `${x.message} ${x.cara || ''}`; $('a-salah').hidden = false; } finally { b.disabled = false; }
 };
-$('a-keluar').onclick = () => { lupaKunci(); tulis(TUNGGU, ''); $('a-salah').hidden = true; segarMula(); };
+export function putusAuphonic() { lupaKunci(); tulis(TUNGGU, ''); $('a-salah').hidden = true; segarMula(); }
+$('a-keluar').onclick = putusAuphonic;
+export const akaunAuphonic = () => kunci;
+export async function semakAuphonic() { akaun = await tanya('user.json'); return akaun; }
 
 /* ---------- Pilih dan tetapan ---------- */
 const pilihan = { cara: 'speech_isolation', format: 'mp3', kuat: true, ...objek(TETAPAN) };

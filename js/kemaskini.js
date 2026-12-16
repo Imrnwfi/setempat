@@ -25,6 +25,8 @@ async function periksa() {
   } catch { /* tiada internet: teruskan dengan versi yang ada */ }
 }
 
+/** Semakan yang diminta pengguna dalam Tetapan. */
+export async function semakVersi() { const kini = await ambil(); asal ??= kini; return { asal, kini, baharu: kini !== asal }; }
 export function jagaVersi() {
   ambil().then((v) => { asal ??= v; }).catch(() => {});
   $('kemaskini').querySelector('button').onclick = () => location.reload();

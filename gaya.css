@@ -37,7 +37,7 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:env(safe-area-inse
 @media (max-width:859px){[data-alat=utama]{height:100svh;min-height:520px!important}[data-alat=utama] main,[data-alat=utama] #utama,.petak-petak{min-height:0}}
 #utama>p{padding:8px 14px 10px;font-size:12px;text-align:center}
 #u-selaras{display:none;place-items:center;width:44px;height:44px;margin-left:auto;color:light-dark(#1F6B4C,#8FD9C0)}
-[data-alat=utama] #u-selaras:not([hidden]){display:grid}[data-alat=utama] #u-selaras:not([hidden])+#bahasa{margin-left:2px}
+[data-alat=utama] #u-selaras:not([hidden]){display:grid}[data-alat=utama] #u-selaras:not([hidden])~#u-tetapan{margin-left:0}
 #u-selaras svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 #u-selaras path+path{display:none}#u-selaras[data-s=siap] .u-siap,#u-selaras[data-s=gagal] .u-gagal,#u-selaras[data-s=sedang] .u-sedang{display:block}
 #u-selaras[data-s=gagal]{color:var(--salah)}#u-selaras:is([data-s=luar],[data-s=sedang]){color:var(--malap)}
@@ -194,11 +194,6 @@ body[data-alat=poster]:has(.pilih-warna){--tinggi:42svh}
 [data-alat=poster] .n-langkah button[hidden]{display:none}
 .n-langkah svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 [data-alat=poster] .n-langkah [aria-current]{background:var(--jambu);color:#000}
-#bahasa{display:none;margin-left:auto;border:1.5px solid var(--dakwat);border-radius:7px;overflow:hidden}
-[data-alat=utama] #bahasa{display:flex}
-#bahasa button{min-width:34px;min-height:28px;padding:0 6px;border:0;background:none;color:var(--dakwat);font:700 13px/1 Schibsted,system-ui,sans-serif;cursor:pointer}
-#bahasa [aria-pressed=true]{background:var(--dakwat);color:var(--kertas)}
-#bahasa button:focus-visible{outline-offset:-4px;outline-color:var(--kuning)}
 :lang(en) .cip.disalin .salin::before{content:"Copied: "}
 #langkah-kini{display:none;margin-left:auto;font-weight:600}
 #n-ubah{display:none;margin:0 -8px 0 auto}:is([data-alat=thumbnail],[data-alat=poster]) #n-ubah:not([hidden]){display:flex}[data-alat=poster] #n-ubah{margin-left:0}
@@ -550,3 +545,10 @@ legend{padding:0 0 8px;font-weight:600}
 #g-senaraitajuk button{display:block;width:100%;min-height:48px;padding:10px 0;border:0;background:none;color:var(--malap);font:inherit;text-align:left;cursor:pointer}#g-senaraitajuk b{color:var(--dakwat)}#g-senaraitajuk .disalin::after{content:"✓";float:right;color:var(--dakwat);font-weight:800}
 @media (max-width:360px){.tag-bawah .btn{padding:0 8px;font-size:15px}}
 #j-tukarikon{margin-top:6px}#j-tukarikon summary{margin:0;font-size:15px}#j-tukarikon .btn{min-height:48px;padding:0 8px;font-size:15px}#j-tukarikon .malap{margin-bottom:8px;font-size:15px}.j-untuk img.sendiri{padding:0;border-radius:0;background:none}.j-pf img{object-fit:contain}
+/* Tetapan */
+[data-alat=tetapan] .atas{background:#D5D9E0;color:#000}#tetapan .besar+.malap{margin-top:4px}
+#u-tetapan{display:none;place-items:center;width:44px;height:44px;margin:0 -8px 0 auto;color:var(--dakwat)}[data-alat=utama] #u-tetapan{display:grid}#u-tetapan svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+.e-kad{padding:18px 0 8px;border-bottom:1px solid var(--garis)}.e-atas{display:flex;align-items:center;justify-content:space-between;gap:12px}.e-atas h2{font-size:20px;font-weight:800}
+.e-status{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}.e-status:is(.baik,.salah,.tiada,.sedang)::before{content:"";width:12px;height:12px;border-radius:50%;background:#1F8A5B}.e-status.salah::before{background:var(--salah)}.e-status.tiada{color:var(--malap)}.e-status.tiada::before{background:none;box-shadow:inset 0 0 0 2px currentColor}.e-status.sedang::before{background:var(--kuning)}
+.e-butir{margin-top:4px;font-size:15px;overflow-wrap:anywhere}.e-kad>.salah{margin-top:4px}.e-kad a.pautan{display:flex;align-items:center}.e-kad .s-pautan{margin-top:4px}.e-putus{color:var(--salah)}
+#bahasa{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 12px;max-width:420px}#bahasa button{min-height:48px;padding:0 8px;border:2px solid var(--biru-teks);border-radius:10px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}#bahasa [aria-pressed=true]{background:var(--biru);color:#fff}#tetapan .e-kad>h2{font-size:20px;font-weight:800}

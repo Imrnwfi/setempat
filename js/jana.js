@@ -103,5 +103,10 @@ $('ai-kosong').onclick = () => {
   n.replaceChildren(tr('Dikosongkan.'), ' ', b); n.hidden = false; scrollTo({ top: 0, behavior: 'smooth' });
 };
 $('ai-turun').onclick = () => { const { blob, nama } = fail(); muatTurun(blob, nama); };
-$('ai-putus').onclick = () => { sambungan = null; try { localStorage.removeItem(SIMPAN); } catch { /* simpanan disekat */ } papar(); };
+export function putusAi() { sambungan = null; try { localStorage.removeItem(SIMPAN); } catch { /* simpanan disekat */ } papar(); }
+$('ai-putus').onclick = putusAi;
+export const alamatAi = () => sambungan && new URL(sambungan.url).hostname;
+export const semakAi = () => minta(sambungan, { semak: true });
+/** Tunjuk borang sambungan walaupun mod Ikon 3D dipilih. */
+export function bukaSambungAi() { const r = seksyen.querySelector('[name=aimod][value=gambar]'); r.checked = true; papar(); }
 papar();

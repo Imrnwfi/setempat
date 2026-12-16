@@ -21,7 +21,7 @@
   <img class="logo" src="ikon/ikon.svg" alt="" width="34" height="34">
   <h1 id="tajuk">Setempat</h1>
   <a id="u-selaras" href="#invois/selaras" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5H17A4.3 4.3 0 0 0 17.6 9.9A6 6 0 0 0 6.1 10.2A4.2 4.2 0 0 0 7 18.5Z"/><path class="u-siap" d="M9 13.6L11.3 15.8L15.2 11.6"/><path class="u-gagal" d="M12 10.4V13.2M12 15.8V15.9"/><path class="u-sedang" d="M8.6 14.2V14.3M12 14.2V14.3M15.4 14.2V14.3"/></svg></a>
-  <div id="bahasa" role="group" aria-label="Bahasa / Language"><button type="button" data-b="ms" aria-label="Bahasa Melayu" lang="ms">BM</button><button type="button" data-b="en" aria-label="English" lang="en">EN</button></div>
+  <a id="u-tetapan" href="#tetapan" aria-label="Tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H11M17 7H21M3 17H7M13 17H21"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg></a>
   <span id="langkah-kini" aria-hidden="true"></span>
   <div id="n-ubah" hidden><button type="button" id="n-undur" aria-label="Undur"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9L9 4M4 9H14.5A5.5 5.5 0 0 1 14.5 20H11"/></svg></button><button type="button" id="n-buatsemula" aria-label="Buat semula"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14L20 9L15 4M20 9H9.5A5.5 5.5 0 0 0 9.5 20H13"/></svg></button></div>
 </header>
@@ -247,6 +247,14 @@
     <div class="bila-luar timbun"><p class="besar">Hasil sudah siap di Auphonic.</p><p>Audio tak dapat dimainkan di sini, tapi masih boleh dimuat turun. Kalau ia terbuka dalam tab baharu, tekan menu tiga titik dan pilih muat turun.</p><button type="button" class="btn" id="a-turun2">Muat turun</button><a class="pautan kiri" id="a-laman" target="_blank" rel="noopener noreferrer">Buka laman Auphonic</a><button type="button" class="pautan kiri" data-semula>Pilih audio lain</button></div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih audio lain</button></div>
   </div>
+</section>
+
+<!-- Tetapan -->
+<section id="tetapan" class="alat satu-lajur" hidden>
+  <p class="besar">Sambungan</p><p class="malap">Alat lain berjalan dalam telefon awak sahaja dan tak perlukan akaun.</p>
+  <div id="e-senarai"></div>
+  <section class="e-kad"><h2>Bahasa</h2><div id="bahasa" role="group" aria-label="Bahasa / Language"><button type="button" data-b="ms" lang="ms">Bahasa Melayu</button><button type="button" data-b="en" lang="en">English</button></div></section>
+  <section class="e-kad"><div class="e-atas"><h2>Versi app</h2><span id="e-versi" class="e-status"></span></div><p class="malap" id="e-notaversi" role="status"></p><div class="s-pautan"><button type="button" class="pautan" id="e-semak">Semak kemas kini</button></div></section>
 </section>
 
 <!-- Rakam Suara -->
