@@ -2,7 +2,7 @@
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang, RalatPengguna } from './util.js';
 import { salin } from './tag.js';
-import { adaPenghubung, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
+import { adaPenghubung, gambarIkon, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
 import { hiasMenu, tutupMenu } from './menu.js';
 import { bukaYouTube, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
 
@@ -225,6 +225,7 @@ function paparReward() {
   const senarai = aktifReward().map(([id, x]) => { const k = video1.get(x.app.toLowerCase()); return { id, app: x.app, rm: x.rm, link: x.link, kod: x.kod, ikon: x.ikon, jumlah: k?.jumlah || 0, views: k?.views || 0, tahu: k?.tahu || 0 }; }).sort((a, b) => b.rm - a.rm || b.views - a.views || a.app.localeCompare(b.app)), peluang = senarai.find((x) => !x.jumlah), warna = petaWarna('app'); let sebelum = '';
   $('w-kosong').hidden = !!senarai.length; $('w-ada').hidden = !senarai.length; if (!senarai.length) return;
   $('w-peluang').hidden = !peluang; if (peluang) { $('w-peluang').replaceChildren(jubin(peluang.app, peluang.ikon), buat('small', {}, tr('Peluang terbaik')), buat('b', {}, `${peluang.app}, ${rm(peluang.rm)}`), buat('span', {}, tr('Belum ada video untuk app ini. Tekan untuk rancang videonya.'))); $('w-peluang').onclick = () => rancang(peluang.app); }
+  lengkapIkon();
   $('w-senarai').replaceChildren(...senarai.map((x) => {
     const li = buat('li', {}, buat('button', { type: 'button', ariaLabel: tr('Ubah {0}', x.app), onclick: () => bukaReward(x.id) }), buat('div', { className: 'w-kiri' }, jubin(x.app, x.ikon)),
       buat('div', { className: 'w-kanan' }, buat('div', { className: 'w-nama' }, buat('b', {}, x.app), buat('strong', {}, rm(x.rm))), buat('span', { className: x.jumlah ? 'w-butir' : 'w-butir tiada' }, x.jumlah ? [video(x.jumlah), x.tahu ? tr('{0} views', ringkas(x.views)) : tr('views belum ada')].join(', ') : tr('Belum ada video')), (x.link || x.kod) && buat('div', { className: `w-kod${x.kod?.length > 10 ? ' panjang' : ''}` }, x.kod && butangSalin(tr('Salin kod {0}', x.kod), x.kod, x.app, x.kod), x.link && butangSalin(tr('Salin link'), x.link, x.app, x.kod ? tr('Link') : undefined))));
@@ -235,40 +236,61 @@ function paparReward() {
 let kiniW = null; const ralatW = (t) => { $('w-salah').textContent = t; $('w-salah').hidden = !t; };
 function cipW() {
   const v = $('w-app').value.trim().toLowerCase(), ada = new Set(aktifReward().map(([, x]) => x.app.toLowerCase())), s = guna('app').filter((x) => !ada.has(x.toLowerCase())).slice(0, 12); $('w-cip').hidden = !s.length || !!kiniW; // app dalam Trend yang belum ada reward
-  $('w-cip').replaceChildren(...s.map((x) => { const b = buat('button', { type: 'button', onclick: () => { $('w-app').value = x; cipW(); ralatW(''); if (!ikonW) paparIkon(); } }, x); b.setAttribute('aria-pressed', x.toLowerCase() === v); return b; }));
+  $('w-cip').replaceChildren(...s.map((x) => { const b = buat('button', { type: 'button', onclick: () => { $('w-app').value = x; cipW(); ralatW(''); if (!IKONSAH.test(ikonW)) paparIkon(); } }, x); b.setAttribute('aria-pressed', x.toLowerCase() === v); return b; }));
 }
 export function bukaReward(id) {
   const x = id ? bacaObjek(REWARD)[id] : null; if (id && (!x || x.padam)) return; kiniW = id || null; ralatW(''); $('w-kepala').textContent = id ? tr('Ubah app') : tr('Tambah app'); $('w-padam').hidden = !id;
-  $('w-app').value = x?.app || ''; $('w-rm').value = x ? String(x.rm) : ''; $('w-link').value = x?.link || ''; $('w-kod').value = x?.kod || ''; ikonW = x?.ikon || ''; noCari++; $('w-hasilikon').replaceChildren(); statusIkon(''); tamatCari(); paparIkon(); cipW(); bukaBorang(dialogW);
+  $('w-app').value = x?.app || ''; $('w-rm').value = x ? String(x.rm) : ''; $('w-link').value = x?.link || ''; $('w-kod').value = x?.kod || ''; ikonW = x?.ikon || ''; $('w-linkikon').value = ''; linkAkhir = ''; noCari++; $('w-hasilikon').replaceChildren(); statusIkon(''); tamatCari(); paparIkon(); cipW(); bukaBorang(dialogW);
 }
 let ikonW = '', noCari = 0; const statusIkon = (t) => { $('w-statusikon').textContent = t; $('w-statusikon').hidden = !t; };
 const tamatCari = () => { $('w-cariikon').disabled = false; $('w-cariikon').textContent = tr('Cari ikon'); };
-function paparIkon() { $('w-ikonkini').replaceChildren(jubin($('w-app').value, ikonW)); $('w-buangikon').hidden = !ikonW; for (const b of $('w-hasilikon').children) b.setAttribute('aria-pressed', b.ikon === ikonW); }
+function paparIkon() { $('w-ikonkini').replaceChildren(jubin($('w-app').value, ikonW)); $('w-buangikon').hidden = !IKONSAH.test(ikonW); for (const b of $('w-hasilikon').children) b.setAttribute('aria-pressed', b.ikon === ikonW); }
 /** Kecilkan kepada 128 piksel segi empat sama supaya ringan untuk disimpan dan diselaraskan. */
 async function kecilIkon(src) {
   const i = new Image(); i.src = src; await i.decode(); const n = 128, w = i.naturalWidth || n, h = i.naturalHeight || n, s = Math.min(w, h), k = buat('canvas', { width: n, height: n }), c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, (w - s) / 2, (h - s) / 2, s, s, 0, 0, n, n); return k.toDataURL('image/webp', 0.9);
 }
-$('w-cariikon').onclick = async () => {
-  const nama = $('w-app').value.trim(), link = bacaLinkReferral($('w-link').value) || ''; if (!nama && !link) { statusIkon(tr('Tulis nama app atau link dahulu.')); $('w-app').focus(); return; }
+const linkDalam = (t) => bacaLinkReferral(t.match(/https?:\/\/\S+/i)?.[0] || t) || ''; // teks kongsi dari Play Store kadang-kadang ada ayat sebelum linknya
+const linkKedai = (t) => { try { return /^(play\.google\.com|(apps|itunes)\.apple\.com)$/.test(new URL(linkDalam(t)).hostname); } catch { return false; } };
+const ikonDaripada = async (url) => { const u = URL.createObjectURL(await gambarIkon(url)); try { return await kecilIkon(u); } finally { URL.revokeObjectURL(u); } };
+/** auto: link kedai baru ditampal, jadi ikon yang pasti terus dipakai. */
+async function cariIkon(auto) {
+  const nama = $('w-app').value.trim(), link = linkDalam($('w-linkikon').value) || linkDalam($('w-link').value); if (!nama && !link) { statusIkon(tr('Tulis nama app atau link dahulu.')); $('w-app').focus(); return; }
   if (!adaPenghubung()) { statusIkon(tr('Sambungkan Cloudflare dalam Tetapan dahulu, atau muat naik ikon sendiri.')); return; }
-  const no = ++noCari, b = $('w-cariikon'); b.disabled = true; b.textContent = tr('Mencari ikon'); statusIkon(''); $('w-hasilikon').replaceChildren();
-  try {
-    const s = []; for (const x of await ikonApp(link, nama)) try { const ikon = await kecilIkon(x.gambar); if (!s.some((y) => y.ikon === ikon)) s.push({ ikon, nama: x.nama }); } catch { /* gambar rosak dilangkau */ }
-    if (no !== noCari) return; tamatCari(); statusIkon(s.length ? tr('Tekan ikon yang betul.') : tr('Tiada ikon dijumpai. Cuba nama penuh app, atau muat naik sendiri.'));
-    $('w-hasilikon').replaceChildren(...s.map((x) => { const p = buat('button', { type: 'button', onclick: () => { ikonW = x.ikon; paparIkon(); } }, buat('img', { src: x.ikon, alt: '' }), buat('span', {}, x.nama)); p.ikon = x.ikon; return p; }));
-  } catch (e) { console.warn('ikon', e); if (no !== noCari) return; tamatCari(); statusIkon(tr('Ikon tak dapat dicari sekarang. Cuba lagi, atau muat naik sendiri.')); }
-  paparIkon();
-};
+  const no = ++noCari, b = $('w-cariikon'), kotak = $('w-hasilikon'), ada = new Set(), sebab = []; b.disabled = true; b.textContent = tr('Mencari ikon'); statusIkon(''); kotak.replaceChildren();
+  const satu = async (tanya) => { // link dan nama ditanya berasingan supaya satu kegagalan tak menjejaskan yang lain
+    let h; try { h = await ikonApp(tanya); } catch (e) { console.warn('ikon', e); sebab.push(/^worker/.test(e.message) ? e.message : 'worker'); return; } sebab.push(...h.sebab);
+    await Promise.all(h.ikon.map(async (x) => {
+      let ikon; try { ikon = await ikonDaripada(x.url); } catch (e) { console.warn('gambar ikon', e); return; } if (no !== noCari || ada.has(ikon)) return; ada.add(ikon);
+      const p = buat('button', { type: 'button', onclick: () => { ikonW = ikon; paparIkon(); } }, buat('img', { src: ikon, alt: '' }), buat('span', {}, x.nama)); p.ikon = ikon; if (tanya.link) kotak.prepend(p); else kotak.append(p);
+      if (x.pasti && (auto || !IKONSAH.test(ikonW))) ikonW = ikon; paparIkon();
+    }));
+  };
+  await Promise.all([link && satu({ link }), nama && !auto && satu({ nama })]); if (no !== noCari) return; tamatCari(); paparIkon();
+  statusIkon(ada.size ? (auto ? tr('Ikon dijumpai.') : tr('Tekan ikon yang betul.')) : sebab.length ? `${tr('Ikon tak dapat dicari sekarang. Cuba lagi, atau muat naik sendiri.')} (${sebab.join(', ')})` : tr('Tiada ikon dijumpai. Cuba nama penuh app, atau muat naik sendiri.'));
+}
+$('w-cariikon').onclick = () => cariIkon(false);
+let linkAkhir = ''; const autoIkon = (k) => { const v = $(k).value.trim(); if (v === linkAkhir || !linkKedai(v) || !adaPenghubung() || (k === 'w-link' && IKONSAH.test(ikonW))) return; linkAkhir = v; cariIkon(true); };
+$('w-linkikon').oninput = () => autoIkon('w-linkikon');
+/** App yang ada link tetapi belum ada ikon: cuba sekali setiap kali app dibuka. Hanya ikon dari halaman kedai app itu sendiri diterima. */
+const dicuba = new Set(); let sedangIkon = false;
+async function lengkapIkon() {
+  if (sedangIkon || !adaPenghubung() || !navigator.onLine) return; sedangIkon = true;
+  for (let n = 0; n < 12; n++) {
+    const x = aktifReward().find(([id, y]) => y.link && !y.ikon && !dicuba.has(id + y.link)); if (!x) break; const [id, y] = x; dicuba.add(id + y.link);
+    try { const p = (await ikonApp({ link: y.link })).ikon.find((z) => z.pasti), ikon = p && await ikonDaripada(p.url), kini = bacaObjek(REWARD)[id]; if (ikon && kini && !kini.padam && !kini.ikon && kini.link === y.link) tulis((d) => { d[id] = { ...d[id], ikon, m: cap(d[id]) }; }, REWARD); } catch (e) { console.warn('ikon auto', e); }
+  }
+  sedangIkon = false;
+}
 $('w-muatikon').onclick = () => $('w-failikon').click();
 $('w-failikon').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const no = noCari, url = URL.createObjectURL(f); try { const i = await kecilIkon(url); if (no === noCari) { ikonW = i; statusIkon(''); paparIkon(); } } catch (x) { console.warn(x); statusIkon(tr('Gambar ini tak dapat dibuka. Cuba JPG, PNG atau WebP.')); } URL.revokeObjectURL(url); };
-$('w-buangikon').onclick = () => { ikonW = ''; paparIkon(); $('w-cariikon').focus(); };
-$('w-app').oninput = () => { cipW(); ralatW(''); if (!ikonW) paparIkon(); }; for (const k of ['w-rm', 'w-link', 'w-kod']) $(k).oninput = () => ralatW(''); $('w-batal').onclick = () => dialogW.close();
+$('w-buangikon').onclick = () => { ikonW = 'tiada'; noCari++; tamatCari(); paparIkon(); $('w-cariikon').focus(); };
+$('w-app').oninput = () => { cipW(); ralatW(''); if (!IKONSAH.test(ikonW)) paparIkon(); }; for (const k of ['w-rm', 'w-link', 'w-kod']) $(k).oninput = () => { ralatW(''); if (k === 'w-link') autoIkon(k); }; $('w-batal').onclick = () => dialogW.close();
 $('w-borang').onsubmit = (e) => {
   e.preventDefault(); const app = seragam('app', $('w-app').value), n = bacaRM($('w-rm').value), id = app.toLowerCase(), lamaId = kiniW;
   if (!app) { ralatW(tr('Tulis nama app dahulu.')); $('w-app').focus(); return; } if (n === null) { ralatW(tr('Tulis jumlah dalam nombor, contohnya 10 atau 10.50.')); $('w-rm').focus(); return; }
   const link = bacaLinkReferral($('w-link').value), kod = $('w-kod').value.trim(); if (link === null) { ralatW(tr('Link ini tak lengkap. Salin semula link penuh, atau letak di ruang kod.')); $('w-link').focus(); return; }
   const d0 = bacaObjek(REWARD), lama = d0[id], ganti = lama && !lama.padam && lamaId !== id; if (lamaId && ganti) { ralatW(tr('App ini sudah ada dalam senarai.')); return; }
-  if (!tulis((d) => { if (lamaId && lamaId !== id) d[lamaId] = { padam: 1, m: cap(d[lamaId]) }; const asal = ganti ? lama : {}; d[id] = { app, rm: n, link: link || asal.link || '', kod: kod || asal.kod || '', ikon: ikonW || asal.ikon || '', m: cap(d[id]) }; }, REWARD)) return; dialogW.close();
+  if (!tulis((d) => { if (lamaId && lamaId !== id) d[lamaId] = { padam: 1, m: cap(d[lamaId]) }; const asal = ganti ? lama : {}; d[id] = { app, rm: n, link: link || asal.link || '', kod: kod || asal.kod || '', ikon: ikonW || d[id]?.ikon || '', m: cap(d[id]) }; }, REWARD)) return; dialogW.close();
   if (ganti) undur(tr('Jumlah {0} ditukar kepada {1}.', app, rm(n)), () => tulis((d) => { d[id] = { ...lama, m: cap(d[id]) }; }, REWARD));
 };
 $('w-padam').onclick = () => { const id = kiniW, x = bacaObjek(REWARD)[id]; dialogW.close(); tulis((d) => { d[id] = { padam: 1, m: cap(x) }; }, REWARD); undur(tr('{0} dipadam.', x.app), () => tulis((d) => { d[id] = { ...x, m: cap(d[id]) }; }, REWARD)); };

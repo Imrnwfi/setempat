@@ -631,3 +631,4 @@ legend{padding:0 0 8px;font-weight:600}
 @media (prefers-color-scheme:dark){.pl-menu{background:#1A2450;box-shadow:0 0 0 1px #34437F,0 18px 44px rgb(0 0 0/.6)}.pl-menu button:active{background:#26305C}.pl-menu [aria-selected=true]{background:#1747D1;color:#fff}}
 @media (prefers-reduced-motion:reduce){.pl-menu{animation:none}.pl::after{transition:none}}
 @media (min-width:375px) and (max-width:479px){#r-lihat svg{display:none}#r-lihat span{padding:0 13px}}.r-alat>.pl:first-child{flex:none}
+#w-kotakikon>.medan{width:100%}
