@@ -309,6 +309,7 @@
       <div id="r-senarai"></div>
       <div id="r-bawahviews"><p class="malap" id="r-masaviews" role="status"></p><button type="button" class="pautan" id="r-segar">Kemas kini views</button></div>
       <p class="salah" id="r-ralatviews" role="alert" hidden></p>
+      <button type="button" id="r-main" hidden><span>Playlist yang diikuti</span><b id="r-bilmain"></b></button>
       <p class="malap r-nota" id="r-nota"></p>
     </div>
   </div>
@@ -447,6 +448,13 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
+<dialog id="p-dialog" class="lembar" aria-labelledby="p-kepala">
+  <h2 id="p-kepala">Playlist yang diikuti</h2>
+  <p class="malap">Bila awak buka Trend atau Referral, app semak playlist ini sekali sejam dan masukkan video baharu.</p>
+  <ul id="p-senarai"></ul>
+  <div id="p-bawah"><p class="malap" id="p-masa" role="status"></p><button type="button" class="pautan" id="p-semak">Semak sekarang</button></div>
+  <button type="button" class="btn dua" id="p-tutup">Tutup</button>
+</dialog>
 <dialog id="g-dialog" class="lembar" aria-labelledby="g-kepala">
   <div id="g-atas"></div>
   <div id="g-isi"></div>
@@ -484,6 +492,7 @@
   <div><label class="medan">Nama app (jika ada)<span><input id="r-app" type="text" maxlength="200" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="r-cipapp" role="group" aria-label="App yang pernah dipakai"></div></div>
   <div><label class="medan">Kategori<span><input id="r-kategori" type="text" maxlength="200" autocomplete="off" placeholder="Pilih di bawah atau tulis sendiri"></span></label><p class="malap r-boleh">Boleh pilih lebih daripada satu.</p><div class="r-cip" id="r-cipkategori" role="group" aria-label="Pilih kategori"></div></div>
   <label class="medan" id="r-kotaktarikh">Tarikh upload<span><input id="r-tarikh" type="date"></span></label>
+  <p class="malap" id="r-notamain" hidden>Perubahan ini digunakan untuk video baharu sahaja. Video yang sudah ada tak berubah.</p>
   <p class="malap" id="r-notatarikh" hidden>Tajuk, tarikh upload dan views diambil terus dari YouTube.</p>
   <p class="salah" id="r-salah" role="alert" hidden></p>
   <div class="berdua"><button type="button" class="btn dua" id="r-batal">Batal</button><button type="submit" class="btn" id="r-simpan">Simpan</button></div>

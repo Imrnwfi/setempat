@@ -6,7 +6,7 @@ import { adaPenghubung, gambarIkon, ikonApp, IKONSAH, maklumatVideo } from './ca
 import { hiasMenu, tutupMenu } from './menu.js';
 import { bukaYouTube, dataPlaylist, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
 
-const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', LIHAT = 'setempat-trend-paparan', VIEWS = 'setempat-trend-views', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
+const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', IKUT = 'setempat-playlist', SEMAKAN = 'setempat-playlist-semak', JAM = 36e5, LIHAT = 'setempat-trend-paparan', VIEWS = 'setempat-trend-views', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
 const dialog = $('r-dialog'), medan = { app: $('r-app'), kategori: $('r-kategori') };
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x || x === 0)); return e; };
 const bacaObjek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
@@ -14,7 +14,7 @@ const baca = () => bacaObjek(KUNCI);
 let undur = () => {}, tempoh = 0, ikut = 'kategori', susun = 'views', lihat = 'senarai', dipilih = '', terbuka = new Set();
 try { if (localStorage.getItem(LIHAT) === 'gelembung') lihat = 'gelembung'; } catch { /* simpanan disekat */ }
 /** Lukis semula paparan yang sedang dibuka sahaja. */
-export function segarPaparan() { if (!$('j-trend').hidden) paparTrend(); if (!$('j-referral').hidden) paparReward(); if (dialogG.open) paparGaris(); }
+export function segarPaparan() { if (!$('j-trend').hidden) paparTrend(); if (!$('j-referral').hidden) paparReward(); if (dialogG.open) paparGaris(); if (dialogP.open) paparSenaraiMain(); }
 const tempatan = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const hariLepas = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return tempatan(d); };
 function tulis(fn, kunci = KUNCI) {
@@ -66,6 +66,37 @@ async function ambilTajuk(kunci) {
     if (h.some(Boolean)) tulis((d) => ada.forEach((k, n) => { const x = d[k]; if (h[n] && x && !x.padam) d[k] = { ...x, tajuk: x.tajuk || String(h[n].tajuk || '').slice(0, 150), saluran: String(h[n].pencipta || '').slice(0, 80), m: cap(x) }; }));
   }
 }
+
+/* ---------- Playlist yang diikuti ---------- */
+// IKUT (diselaraskan): id -> { tajuk, kategori, app, lihat: [id video yang sudah diproses], m }. SEMAKAN (device ini sahaja): id -> { t, ralat }.
+const dialogP = $('p-dialog'), aktifMain = () => Object.entries(bacaObjek(IKUT)).filter(([, x]) => !x.padam && x.kategori).sort((a, b) => a[1].tajuk.localeCompare(b[1].tajuk));
+const rekodVideo = (x, kategori, app, tarikh) => { const sah = !Number.isNaN(+x.tarikh); return { p: 0, url: `https://www.youtube.com/watch?v=${x.id}`, app, kategori, tarikh: sah ? tempatan(x.tarikh) : tarikh, tajuk: x.tajuk.slice(0, 150), saluran: x.saluran.slice(0, 80), ...(sah && { rasmi: 1 }), dibuat: Date.now() }; };
+let sedangMain = false;
+/** Baca semula playlist yang diikuti, paling kerap sejam sekali. Hanya video yang belum pernah dilihat diproses, jadi video yang dipadam pengguna tak kembali. */
+async function semakMain(paksa) {
+  if (sedangMain || !kunciYouTube() || !navigator.onLine) return; const s0 = bacaObjek(SEMAKAN), senarai = aktifMain().filter(([id]) => paksa || !(Date.now() - (s0[id]?.t || 0) < JAM)); if (!senarai.length) return;
+  sedangMain = true; if (dialogP.open) paparSenaraiMain(); const tambah = [], ubah = new Map(), daripada = new Set();
+  for (const [id] of senarai) {
+    let h = null, salah = ''; try { h = await dataPlaylist(id); } catch (e) { if (!(e instanceof RalatPengguna)) console.warn('playlist', e); salah = e instanceof RalatPengguna ? `${e.message} ${e.cara || ''}`.trim() : tr('Tak menjadi. Cuba lagi.'); }
+    const s = bacaObjek(SEMAKAN); s[id] = { t: Date.now(), ralat: salah }; try { localStorage.setItem(SEMAKAN, JSON.stringify(s)); } catch { /* simpanan disekat */ }
+    const p = bacaObjek(IKUT)[id]; if (!h || !p || p.padam) continue; // berhenti diikuti semasa sedang dibaca
+    const lihat = new Set(p.lihat || []), baharu = h.video.filter((x) => !lihat.has(x.id)); if (!baharu.length && (!h.tajuk || h.tajuk === p.tajuk)) continue;
+    const d0 = baca(), perlu = baharu.filter((x) => { const y = d0[`yt:${x.id}`]; return !y || (!y.padam && (cantum(y.kategori, p.kategori) !== cantum(y.kategori) || cantum(y.app, p.app) !== cantum(y.app))); });
+    if (perlu.length && !tulis((d) => { for (const x of perlu) { const k = `yt:${x.id}`, y = d[k]; if (y) { if (!ubah.has(k) && !tambah.includes(k)) ubah.set(k, y); d[k] = { ...y, kategori: cantum(y.kategori, p.kategori), app: cantum(y.app, p.app), m: cap(y) }; } else { tambah.push(k); d[k] = { ...rekodVideo(x, p.kategori, p.app, hariLepas(0)), m: cap() }; } daripada.add(h.tajuk || p.tajuk); } })) break; // simpanan penuh: cuba lagi nanti
+    tulis((d) => { if (d[id] && !d[id].padam) d[id] = { ...d[id], tajuk: h.tajuk || d[id].tajuk, lihat: [...new Set([...(d[id].lihat || []), ...baharu.map((x) => x.id)])], m: cap(d[id]) }; }, IKUT);
+  }
+  sedangMain = false; if (dialogP.open) paparSenaraiMain(); const n = tambah.length + ubah.size; if (!n) return;
+  undur(daripada.size > 1 ? tr('{0} baharu daripada {1} playlist.', video(n), daripada.size) : tr('{0} baharu daripada playlist {1}.', video(n), [...daripada][0]), () => tulis((d) => { for (const k of tambah) if (d[k]) d[k] = { padam: 1, m: cap(d[k]) }; for (const [k, y] of ubah) if (d[k] && !d[k].padam) d[k] = { ...d[k], kategori: y.kategori, app: y.app, m: cap(d[k]) }; })); ambilViews();
+}
+function paparSenaraiMain() {
+  const s = bacaObjek(SEMAKAN), senarai = aktifMain(), t = Math.max(0, ...senarai.map(([id]) => s[id]?.t || 0)), w = new Date(t), b = $('p-semak'); if (!senarai.length) { if (dialogP.open) dialogP.close(); return; }
+  $('p-senarai').replaceChildren(...senarai.map(([id, x]) => buat('li', {}, buat('button', { type: 'button', ariaLabel: tr('Ubah {0}', x.tajuk), onclick: () => { dialogP.close(); bukaTrend(null, id); } }, buat('b', {}, x.tajuk || 'Playlist'), buat('span', {}, [x.kategori, x.app].filter(Boolean).join(', ')), buat('small', {}, video((x.lihat || []).length)), s[id]?.ralat && buat('small', { className: 'salah' }, s[id].ralat)))));
+  b.disabled = sedangMain; b.textContent = sedangMain ? tr('Sedang menyemak') : tr('Semak sekarang'); $('p-masa').textContent = !kunciYouTube() ? tr('Sambungkan YouTube dahulu supaya app boleh baca playlist.') : t ? tr('Disemak {0}', `${tempatan(w) === hariLepas(0) ? '' : `${tarikhTeks(tempatan(w))}, `}${String(w.getHours()).padStart(2, '0')}:${String(w.getMinutes()).padStart(2, '0')}`) : '';
+}
+$('r-main').onclick = () => { paparSenaraiMain(); bukaBorang(dialogP); }; $('p-semak').onclick = () => { if (!navigator.onLine) { $('p-masa').textContent = tr('Tiada internet. Cuba lagi nanti.'); return; } semakMain(true); }; $('p-tutup').onclick = () => dialogP.close();
+dialogP.onclick = (e) => { if (e.target === dialogP) dialogP.close(); };
+// App yang dibiarkan terbuka: semak bila pengguna kembali daripada YouTube.
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !($('jadual').hidden || ($('j-trend').hidden && $('j-referral').hidden))) { semakMain(); ambilViews(); } });
 
 /* ---------- Kiraan ---------- */
 /** Satu video boleh ada beberapa kategori atau app, dipisahkan koma dalam medan yang sama: "Bank, Pelaburan". */
@@ -154,7 +185,7 @@ function baldi(senarai) {
 }
 function kad(id, label, nama, teks) { const k = $(id); k.hidden = !nama; k.replaceChildren(buat('p', {}, label), buat('b', {}, nama || ''), buat('p', {}, teks)); }
 export function paparTrend() {
-  const ada = aktif(), adaKunci = !!kunciYouTube(); $('r-kosong').hidden = !!ada.length; $('r-ada').hidden = !ada.length; if (!ada.length) return;
+  const ada = aktif(), adaKunci = !!kunciYouTube(), nMain = aktifMain().length; $('r-main').hidden = !nMain; $('r-bilmain').textContent = nMain; $('r-kosong').hidden = !!ada.length; $('r-ada').hidden = !ada.length; if (!ada.length) return;
   const simpan = bacaObjek(VIEWS), { senarai, adaDulu } = kira(ada, ikut, tempoh, simpan), dalam = ada.filter(([, x]) => x.tarikh <= hariLepas(0) && (!tempoh || x.tarikh >= hariLepas(tempoh - 1))), vw = dalam.map(([id]) => simpan[id.slice(3)]?.v).filter((v) => typeof v === 'number'), jumlah = dalam.length, tahu = vw.length, views = vw.reduce((a, v) => a + v, 0); ukur = tahu ? susun : 'video';
   // Tanpa data tempoh lepas, kita hanya tahu yang paling banyak, bukan yang paling naik.
   const ikutBeza = [...senarai].sort((a, b) => b.beza - a.beza || b.jumlah - a.jumlah), ikutJumlah = [...senarai].sort((a, b) => b.jumlah - a.jumlah), naik = adaDulu && ikutBeza[0]?.beza > 0 ? ikutBeza[0] : null, seri = ikutJumlah.filter((k) => k.jumlah === ikutJumlah[0]?.jumlah);
@@ -211,34 +242,45 @@ function semakLink() {
   $('r-playlist').replaceChildren(...isiMain.map((p) => {
     if (p.sedang) return buat('div', { className: 'r-main' }, buat('p', { className: 'malap' }, tr('Membaca playlist'))); if (p.ralat) return buat('div', { className: 'r-main' }, buat('p', { className: 'salah' }, p.ralat));
     const baharu = p.video.filter((x) => !d[`yt:${x.id}`] || d[`yt:${x.id}`].padam).length, gambar = buat('div', { className: 'r-jalur', ariaHidden: 'true' }, ...p.video.slice(0, 4).map((x) => { const i = buat('img', { alt: '', referrerPolicy: 'no-referrer', onerror: () => i.remove() }); i.src = `https://i.ytimg.com/vi/${x.id}/mqdefault.jpg`; return buat('span', {}, i); }));
-    return buat('div', { className: 'r-main' }, buat('b', {}, p.tajuk || 'Playlist'), buat('p', { className: 'malap' }, !p.video.length ? tr('Playlist ini kosong.') : baharu ? (baharu === p.video.length ? tr('{0} akan ditambah', video(baharu)) : tr('{0} baharu akan ditambah. {1} yang sudah ada akan dapat kategori ini juga.', video(baharu), p.video.length - baharu)) : tr('Semua video dalam playlist ini sudah ada. Kategori yang awak pilih akan ditambah padanya.'), p.lebih ? ` ${tr('Hanya {0} video pertama dibaca.', p.video.length)}` : ''), p.video.length > 0 && gambar);
+    return buat('div', { className: 'r-main' }, buat('b', {}, p.tajuk || 'Playlist'), buat('p', { className: 'malap' }, !p.video.length ? tr('Playlist ini kosong.') : baharu ? (baharu === p.video.length ? tr('{0} akan ditambah', video(baharu)) : tr('{0} baharu akan ditambah. {1} yang sudah ada akan dapat kategori ini juga.', video(baharu), p.video.length - baharu)) : tr('Semua video dalam playlist ini sudah ada. Kategori yang awak pilih akan ditambah padanya.'), p.lebih ? ` ${tr('Hanya {0} video pertama dibaca.', p.video.length)}` : ''), p.video.length > 0 && gambar, p.video.length > 0 && buat('p', { className: 'malap r-auto' }, tr('Video baharu dalam playlist ini akan masuk sendiri dengan kategori yang sama.')));
   })); if (main.length && !kunciYouTube()) $('r-playlist').replaceChildren(buat('div', { className: 'r-main' }, buat('p', { className: 'malap' }, tr('Sambungkan YouTube dahulu supaya app boleh baca playlist.')), buat('button', { type: 'button', className: 'pautan', onclick: () => { dialog.close(); bukaYouTube(); } }, tr('Sambungkan YouTube'))));
   return n;
 }
 $('r-link').oninput = () => { ralat(''); for (const [id, p] of playlist) if (p.ralat) playlist.delete(id); semakLink(); };
-export function bukaTrend(id) {
-  const x = id ? baca()[id] : null; if (id && (!x || x.padam)) return; kini = id || null; kategoriAuto = ''; playlist.clear(); ralat('');
+let kiniMain = null;
+/** id: ubah satu video. main: ubah playlist yang diikuti. Kosong: tambah link. */
+export function bukaTrend(id, main) {
+  const x = id ? baca()[id] : main ? bacaObjek(IKUT)[main] : null; kiniMain = main || null; if (main && (!x || x.padam)) return; if (id && (!x || x.padam)) return; kini = id || null; kategoriAuto = ''; playlist.clear(); ralat('');
   $('r-kepala').textContent = id ? tr('Ubah video') : tr('Tambah link video'); $('r-kotaklink').hidden = !!id; $('r-kotaktajuk').hidden = !id; $('r-ubah').hidden = !id; const auto = id ? !!x.rasmi : !!kunciYouTube(); $('r-kotaktarikh').hidden = auto; $('r-notatarikh').hidden = !auto || !!id; // tarikh sebenar datang dari YouTube
-  $('r-link').value = ''; $('r-tajuk').value = x?.tajuk || ''; $('r-buka').href = x?.url || '#'; medan.app.value = x?.app || ''; medan.kategori.value = x?.kategori || ''; $('r-tarikh').value = x?.tarikh || hariLepas(0); $('r-tarikh').max = hariLepas(0); cip('app'); cip('kategori'); semakLink(); bukaBorang(dialog);
+  $('r-link').value = ''; $('r-tajuk').value = x?.tajuk || ''; $('r-buka').href = x?.url || '#'; medan.app.value = x?.app || ''; medan.kategori.value = x?.kategori || ''; $('r-tarikh').value = x?.tarikh || hariLepas(0); $('r-tarikh').max = hariLepas(0); cip('app'); cip('kategori'); semakLink();
+  $('r-notamain').hidden = !main; $('r-padam').textContent = main ? tr('Berhenti ikut playlist ini') : tr('Padam video ini'); $('r-buka').textContent = main ? tr('Buka playlist') : tr('Buka video');
+  if (main) { $('r-kepala').textContent = x.tajuk || 'Playlist'; $('r-kotaklink').hidden = $('r-kotaktarikh').hidden = $('r-notatarikh').hidden = true; $('r-ubah').hidden = false; $('r-buka').href = `https://www.youtube.com/playlist?list=${main}`; }
+  bukaBorang(dialog);
 }
 $('r-borang').onsubmit = (e) => {
-  e.preventDefault(); const kategori = seragamSemua('kategori', medan.kategori.value), app = seragamSemua('app', medan.app.value), tarikh = $('r-tarikh').value || hariLepas(0), link = kini ? [] : semakLink();
-  if (!kini && !link.length) { const t = $('r-link').value.trim(); if (pisah(t).some(bacaPlaylist)) { ralat(kunciYouTube() ? tr('Tiada video untuk ditambah daripada playlist ini.') : tr('Sambungkan YouTube dahulu supaya app boleh baca playlist.')); return; } ralat(/tiktok\.com/i.test(t) ? tr('Trend guna video YouTube sahaja.') : t ? tr('Link ini tak dikenali. Guna link video YouTube.') : tr('Tampal link video dahulu.')); $('r-link').focus(); return; }
+  e.preventDefault(); const kategori = seragamSemua('kategori', medan.kategori.value), app = seragamSemua('app', medan.app.value), tarikh = $('r-tarikh').value || hariLepas(0), link = kini || kiniMain ? [] : semakLink();
+  if (!kini && !kiniMain && !link.length) { const t = $('r-link').value.trim(); if (pisah(t).some(bacaPlaylist)) { ralat(kunciYouTube() ? tr('Tiada video untuk ditambah daripada playlist ini.') : tr('Sambungkan YouTube dahulu supaya app boleh baca playlist.')); return; } ralat(/tiktok\.com/i.test(t) ? tr('Trend guna video YouTube sahaja.') : t ? tr('Link ini tak dikenali. Guna link video YouTube.') : tr('Tampal link video dahulu.')); $('r-link').focus(); return; }
   if (!kategori) { ralat(tr('Pilih atau tulis kategori dahulu.')); medan.kategori.focus(); return; }
   if (tarikh > hariLepas(0)) { ralat(tr('Tarikh upload tak boleh selepas hari ini.')); return; }
+  if (kiniMain) { const id = kiniMain; tulis((d) => { d[id] = { ...d[id], kategori, app, m: cap(d[id]) }; }, IKUT); dialog.close(); return; }
   if (kini) { const id = kini; tulis((d) => { d[id] = { ...d[id], tajuk: $('r-tajuk').value.trim(), app, kategori, tarikh, m: cap(d[id]) }; }); dialog.close(); return; }
   // Link yang sudah ada tak disimpan dua kali: kategori dan app baharu digabungkan pada video yang sama.
   const d0 = baca(), hidup = (x) => d0[x.kunci] && !d0[x.kunci].padam, baharu = link.filter((x) => !hidup(x)), lama = link.filter((x) => hidup(x) && (cantum(d0[x.kunci].kategori, kategori) !== cantum(d0[x.kunci].kategori) || cantum(d0[x.kunci].app, app) !== cantum(d0[x.kunci].app)));
-  if (!baharu.length && !lama.length) { ralat(link.length > 1 ? tr('Semua link ini sudah ada dalam senarai.') : tr('Video ini sudah ada dalam senarai.')); return; }
+  const p0 = bacaObjek(IKUT), ikuti = [...playlist].filter(([, p]) => p.video?.length), mula = ikuti.filter(([id]) => !p0[id] || p0[id].padam);
+  if (!baharu.length && !lama.length && !mula.length) { ralat(link.length > 1 ? tr('Semua link ini sudah ada dalam senarai.') : tr('Video ini sudah ada dalam senarai.')); return; }
   if (!tulis((d) => {
-    for (const x of baharu) { const h = x.data, sah = h && !Number.isNaN(+h.tarikh); d[x.kunci] = { p: 0, url: x.url, app, kategori, tarikh: sah ? tempatan(h.tarikh) : tarikh, tajuk: h?.tajuk.slice(0, 150) || '', saluran: h?.saluran.slice(0, 80) || '', ...(sah && { rasmi: 1 }), dibuat: Date.now(), m: cap(d[x.kunci]) }; }
+    for (const x of baharu) d[x.kunci] = { ...(x.data ? rekodVideo(x.data, kategori, app, tarikh) : { p: 0, url: x.url, app, kategori, tarikh, tajuk: '', saluran: '', dibuat: Date.now() }), m: cap(d[x.kunci]) };
     for (const { kunci: y } of lama) d[y] = { ...d[y], kategori: cantum(d[y].kategori, kategori), app: cantum(d[y].app, app), m: cap(d[y]) };
   })) return;
-  dialog.close(); const k = baharu.map((x) => x.kunci), mesej = [baharu.length && (baharu.length > 1 ? tr('{0} video ditambah ke {1}.', baharu.length, kategori) : tr('Video ditambah ke {0}.', kategori)), lama.length && tr('{0} yang sudah ada dikemas kini.', video(lama.length))].filter(Boolean).join(' ');
-  undur(mesej, () => tulis((d) => { for (const y of k) if (d[y]) d[y] = { padam: 1, m: cap(d[y]) }; for (const { kunci: y } of lama) if (d[y] && !d[y].padam) d[y] = { ...d[y], kategori: d0[y].kategori, app: d0[y].app, m: cap(d[y]) }; })); ambilViews(); ambilTajuk(k);
+  if (ikuti.length) { tulis((d) => { for (const [id, p] of ikuti) { const l = d[id]?.padam ? null : d[id]; d[id] = { tajuk: p.tajuk || l?.tajuk || '', kategori: cantum(l?.kategori, kategori), app: cantum(l?.app, app), lihat: [...new Set([...(l?.lihat || []), ...p.video.map((x) => x.id)])], m: cap(d[id]) }; } }, IKUT); const s = bacaObjek(SEMAKAN); for (const [id] of ikuti) s[id] = { t: Date.now(), ralat: '' }; try { localStorage.setItem(SEMAKAN, JSON.stringify(s)); } catch { /* simpanan disekat */ } }
+  dialog.close(); const k = baharu.map((x) => x.kunci), mesej = [baharu.length && (baharu.length > 1 ? tr('{0} video ditambah ke {1}.', baharu.length, kategori) : tr('Video ditambah ke {0}.', kategori)), lama.length && tr('{0} yang sudah ada dikemas kini.', video(lama.length)), mula.length > 0 && tr('Playlist akan dikemas kini sendiri.')].filter(Boolean).join(' ');
+  undur(mesej, () => { if (ikuti.length) tulis((d) => { for (const [id] of ikuti) d[id] = { ...(p0[id] && !p0[id].padam ? p0[id] : { padam: 1 }), m: cap(d[id]) }; }, IKUT); tulis((d) => { for (const y of k) if (d[y]) d[y] = { padam: 1, m: cap(d[y]) }; for (const { kunci: y } of lama) if (d[y] && !d[y].padam) d[y] = { ...d[y], kategori: d0[y].kategori, app: d0[y].app, m: cap(d[y]) }; }); }); ambilViews(); ambilTajuk(k);
 };
 $('r-batal').onclick = () => dialog.close();
-$('r-padam').onclick = () => { const id = kini, x = baca()[id]; dialog.close(); tulis((d) => { d[id] = { padam: 1, m: cap(x) }; }); undur(tr('{0} dipadam.', tajukVideo(x)), () => tulis((d) => { d[id] = { ...x, m: cap(d[id]) }; })); };
+$('r-padam').onclick = () => {
+  if (kiniMain) { const id = kiniMain, x = bacaObjek(IKUT)[id]; dialog.close(); tulis((d) => { d[id] = { padam: 1, m: cap(x) }; }, IKUT); undur(tr('Playlist {0} tak lagi diikuti. Videonya kekal.', x.tajuk), () => tulis((d) => { d[id] = { ...x, m: cap(d[id]) }; }, IKUT)); return; }
+  const id = kini, x = baca()[id]; dialog.close(); tulis((d) => { d[id] = { padam: 1, m: cap(x) }; }); undur(tr('{0} dipadam.', tajukVideo(x)), () => tulis((d) => { d[id] = { ...x, m: cap(d[id]) }; }));
+};
 /* ---------- Referral reward ---------- */
 const dialogW = $('w-dialog'), dialogG = $('g-dialog'), aktifReward = () => Object.entries(bacaObjek(REWARD)).filter(([, x]) => !x.padam && x.app);
 const rm = (n) => `RM${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
@@ -356,10 +398,10 @@ function paparGaris() {
   })));
 }
 dialogG.onclick = (e) => { if (e.target === dialogG) dialogG.close(); };
-addEventListener('storage', (e) => { if ([KUNCI, VIEWS, REWARD].includes(e.key)) segarPaparan(); });
-addEventListener('setempat-youtube', () => { ralatViews = ''; ambilViews(true); });
+addEventListener('storage', (e) => { if ([KUNCI, VIEWS, REWARD, IKUT].includes(e.key)) segarPaparan(); });
+addEventListener('setempat-youtube', () => { ralatViews = ''; ambilViews(true); semakMain(true); });
 let rancang = () => {}; export function sediaTrend(x) { undur = x.undur; rancang = x.rancang; }
-export const tutupTrend = () => { tutupMenu(); if (dialog.open) dialog.close(); for (const x of [dialogW, dialogG, menuG]) if (x.open) x.close(); tutupYouTube(); };
+export const tutupTrend = () => { tutupMenu(); if (dialog.open) dialog.close(); for (const x of [dialogW, dialogG, dialogP, menuG]) if (x.open) x.close(); tutupYouTube(); };
 /** Dipanggil apabila Trend dibuka: views yang lebih 6 jam disegarkan, dan tajuk yang belum ada dicuba sekali lagi. */
 let sudahCuba = false;
-export function segarTrend() { ambilViews(); if (sudahCuba) return; sudahCuba = true; ambilTajuk(aktif().filter(([, x]) => !x.saluran).map(([k]) => k).slice(-40)); }
+export function segarTrend() { ambilViews(); semakMain(); if (sudahCuba) return; sudahCuba = true; ambilTajuk(aktif().filter(([, x]) => !x.saluran).map(([k]) => k).slice(-40)); }
