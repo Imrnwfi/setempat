@@ -80,18 +80,21 @@ function kadPapan([id, x]) {
   lg.setAttribute('role', 'group'); lg.setAttribute('aria-label', tr('Peringkat'));
   const kad = buat('div', { className: 'j-kb' }, buka, lg), luar = buat('div', { className: 'j-geser' }, kad); luar.dataset.id = id; geser(luar, kad, id, x.status); return luar;
 }
-/** Leret ke kanan untuk maju, ke kiri untuk undur satu peringkat. */
+/** Leret ke kanan untuk maju, ke kiri untuk undur satu peringkat. Tekan lama (atau klik kanan, kekunci Delete) untuk padam. */
 function geser(luar, kad, id, status) {
-  let m = null, dx = 0, sudah = false;
+  let m = null, dx = 0, sudah = false, masa = 0;
+  const henti = () => { clearTimeout(masa); masa = 0; kad.classList.remove('ditekan'); }, lama = () => { henti(); if (sudah) return; sudah = true; m = null; navigator.vibrate?.(15); tanyaPadam(id); };
   const siap = () => { m = null; kad.classList.add('balik'); kad.style.translate = ''; setTimeout(() => { kad.classList.remove('balik'); luar.classList.remove('kanan', 'kiri'); }, 190); };
-  kad.onpointerdown = (e) => { sudah = false; if (!e.button) { m = [e.clientX, e.clientY]; dx = 0; } };
+  kad.onpointerdown = (e) => { sudah = false; if (!e.button) { m = [e.clientX, e.clientY]; dx = 0; kad.classList.add('ditekan'); masa = setTimeout(lama, 500); } };
   kad.onpointermove = (e) => {
-    if (!m) return; const x = e.clientX - m[0]; if (!sudah && (Math.abs(x) < 12 || Math.abs(x) < Math.abs(e.clientY - m[1]))) return;
+    if (!m) return; if (masa && Math.hypot(e.clientX - m[0], e.clientY - m[1]) > 10) henti(); const x = e.clientX - m[0]; if (!sudah && (Math.abs(x) < 12 || Math.abs(x) < Math.abs(e.clientY - m[1]))) return;
     if (!sudah) { sudah = true; kad.setPointerCapture(e.pointerId); } const ke = status + (x > 0 ? 1 : -1), boleh = ke >= 0 && ke < 4; dx = boleh ? x : x * 0.15;
     kad.style.translate = `${dx}px 0`; luar.classList.toggle('kanan', boleh && x > 0); luar.classList.toggle('kiri', boleh && x < 0); if (boleh) { luar.dataset.ke = tr(STATUS[ke]); luar.style.setProperty('--wk', `var(--w${ke})`); }
   };
-  kad.onpointerup = () => { if (!m) return; if (sudah && Math.abs(dx) > Math.min(120, kad.offsetWidth * 0.3)) { m = null; navigator.vibrate?.(12); pindah(id, status + (dx > 0 ? 1 : -1)); } else if (sudah) siap(); else m = null; };
-  kad.onpointercancel = () => { if (m) siap(); };
+  kad.onpointerup = () => { henti(); if (!m) return; if (sudah && Math.abs(dx) > Math.min(120, kad.offsetWidth * 0.3)) { m = null; navigator.vibrate?.(12); pindah(id, status + (dx > 0 ? 1 : -1)); } else if (sudah) siap(); else m = null; };
+  kad.onpointercancel = () => { henti(); if (m) siap(); };
+  kad.oncontextmenu = (e) => { e.preventDefault(); lama(); };
+  kad.onkeydown = (e) => { sudah = false; if (e.key === 'Delete') tanyaPadam(id); };
   luar.addEventListener('click', (e) => { if (sudah) { e.preventDefault(); e.stopPropagation(); sudah = false; } }, true);
 }
 const tapisPapan = (n) => { peringkat = n; papar(); $('j-tab').children[n + 1].scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
@@ -112,7 +115,7 @@ function paparPapan(ada) {
   [...tab.children].forEach((b, n) => { b.textContent = `${tr(n ? STATUS[n - 1] : 'Semua')} ${n ? kira[n - 1].length : ada.length - kira[3].length}`; b.setAttribute('aria-pressed', n === peringkat + 1); });
   const belum = ada.length - kira[3].length, isi = peringkat === 3 ? siapIkutBulan(kira[3]) : (peringkat < 0 ? ada.filter(([, x]) => x.status < 3) : kira[peringkat]).sort(ikutTarikh).map(kadPapan);
   if (!isi.length) isi.push(kosong(!ada.length ? tr('Tulis satu idea dahulu. Kemudian gerakkan dari Idea ke Rakam, Edit dan Siap.') : peringkat < 0 && !belum ? tr('Semua video dah siap. Tekan + untuk idea baharu.') : tr('Tiada video di peringkat ini.')));
-  else if (peringkat < 3) isi.push(buat('p', {}, tr('Tekan peringkat pada kad untuk pindahkan video.')));
+  else isi.push(buat('p', {}, tr('Tekan peringkat untuk pindahkan video. Tekan lama pada kad untuk padam.')));
   $('j-kad').replaceChildren(...isi);
 }
 function papar() {
@@ -165,13 +168,22 @@ $('j-borang').onsubmit = (e) => {
   if (kini) ubah(kini, isi); else { const id = crypto.randomUUID(); ubah(id, { ...isi, dibuat: Date.now() }); if (paparan === 'referral') undur(tr('Ditambah ke {0}.', tr(STATUS[isi.status])), () => tulis((d) => { d[id] = { padam: 1, m: Date.now() + 1 }; })); } dialog.close();
 };
 $('j-batal').onclick = () => dialog.close();
-$('j-padam').onclick = () => {
-  const id = kini, x = baca()[id]; dialog.close(); tulis((d) => { d[id] = { padam: 1, m: Math.max(Date.now(), x.m + 1) }; });
+function padam(id) {
+  const x = baca()[id]; if (!x || x.padam) return; tulis((d) => { d[id] = { padam: 1, m: Math.max(Date.now(), x.m + 1) }; });
   undur(tr('{0} dipadam.', x.tajuk), () => tulis((d) => { d[id] = { ...x, m: Math.max(Date.now(), d[id].m + 1) }; }));
-};
+}
+$('j-padam').onclick = () => { const id = kini; dialog.close(); padam(id); };
+const soal = $('j-dialogpadam'); let akanPadam = null, sentuhBaharu = false;
+function tanyaPadam(id) { const x = baca()[id]; if (!x || x.padam) return; akanPadam = id; $('j-tanyapadam').textContent = tr('Padam "{0}"?', x.tajuk); sentuhBaharu = false; soal.showModal(); $('j-batalpadam').focus(); }
+// Jari yang diangkat selepas tekan lama menghasilkan klik pada dialog. Abaikan selagi tiada sentuhan baharu di dalamnya.
+soal.addEventListener('pointerdown', () => { sentuhBaharu = true; }, true);
+soal.addEventListener('click', (e) => { if (e.detail && !sentuhBaharu) { e.stopPropagation(); e.preventDefault(); } }, true);
+soal.onclick = (e) => { if (e.target === soal) soal.close(); };
+$('j-batalpadam').onclick = () => soal.close();
+$('j-sahpadam').onclick = () => { soal.close(); padam(akanPadam); };
 // App yang dibiarkan terbuka semalaman: tarikh hari ini, Esok dan Lewat dikira semula.
 let hari = tempatan(new Date());
 document.addEventListener('visibilitychange', () => { const t = tempatan(new Date()); if (document.hidden || t === hari) return; hari = t; minggu = 0; papar(); });
 addEventListener('setempat-jadual', papar); // data baharu daripada device lain
 addEventListener('storage', (e) => { if (e.key === KUNCI) papar(); });
-export function modJadual(buka) { if (buka) { minggu = 0; papar(); } else { $('j-undur').hidden = true; if (dialog.open) dialog.close(); tutupTrend(); } }
+export function modJadual(buka) { if (buka) { minggu = 0; papar(); } else { $('j-undur').hidden = true; if (dialog.open) dialog.close(); if (soal.open) soal.close(); tutupTrend(); } }
