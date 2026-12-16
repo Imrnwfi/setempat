@@ -1,14 +1,18 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Arahan dan gambar rujukan dihantar ke akaun Cloudflare awak. Gambar yang dijana tak disimpan di mana-mana, jadi muat turun yang awak suka.': 'Your prompt and reference image are sent to your Cloudflare account. Generated images aren\'t saved anywhere, so download the ones you like.',
+  'Lelaki muda gaya anime pegang kad di lapangan terbang, muka gembira': 'A young man in anime style holding a card at the airport, happy face',
+  'Tambah gambar rujukan': 'Add a reference image',
+  'AI ikut gaya dan watak gambar ini.': 'The AI follows this image\'s style and character.',
+  'Kuota kualiti tinggi hari ini sudah habis, jadi gambar ini guna model ringkas. Ia diset semula pada 8 pagi.': 'Today\'s high-quality quota is used up, so this image used the lighter model. It resets at 8 am Malaysia time.',
+  'Model kualiti tinggi tak dapat digunakan, jadi gambar ini guna model ringkas.': 'The high-quality model wasn\'t available, so this image used the lighter model.',
   'Taip koma untuk hashtag baharu. Simbol # keluar sendiri.': 'Type a comma for a new hashtag. The # symbol is added for you.',
   '#kewangan #simpanduit': '#money #savingtips',
   'Jana Gambar': 'Generate image',
   'Tulis, AI lukiskan': 'Write it, AI draws it',
   'Tulis, dan AI buatkan gambarnya.': 'Describe it, and AI makes the image.',
   'Nak gambar apa?': 'What image do you want?',
-  'Kucing oren minum kopi di kedai mamak, waktu pagi': 'An orange cat drinking coffee at a street cafe, morning',
-  'Arahan ini dihantar ke akaun Cloudflare awak. Gambar yang dijana tak disimpan di mana-mana, jadi muat turun yang awak suka.': 'This prompt is sent to your Cloudflare account. Generated images aren\'t saved anywhere, so download the ones you like.',
   'Tulis dahulu gambar yang awak nak.': 'Describe the image you want first.',
   'setempat-ai.nama.workers.dev': 'setempat-ai.name.workers.dev',
   'Percuma, guna akaun Cloudflare awak sendiri. Pasang sekali sahaja.': 'Free, using your own Cloudflare account. Set up once.',
