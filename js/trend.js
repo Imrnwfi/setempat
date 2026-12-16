@@ -83,10 +83,10 @@ const BULAN = bahasa === 'en' ? ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'
 const tarikhTeks = (t) => { const [y, b, h] = t.split('-').map(Number); return `${h} ${BULAN[b - 1]}${y === new Date().getFullYear() ? '' : ` ${y}`}`; };
 const video = (n) => (n === 1 ? tr('1 video') : tr('{0} video', n)), tajukVideo = (x) => x.tajuk || tr('Video YouTube');
 // Warna melekat pada nama, bukan kedudukan: kategori yang sama sentiasa sama warnanya. Lebih daripada lapan guna kelabu.
-const WARNA = ['#F2BE3A', '#8FD9C0', '#A9C4FF', '#F4A6C1', '#F28C38', '#C5D86D', '#C9B3F5', '#7FCDE8'], LAIN = '#CBD2E3';
+const WARNA = ['#F2BE3A', '#8FD9C0', '#A9C4FF', '#F4A6C1', '#F28C38', '#C5D86D', '#C9B3F5', '#7FCDE8', '#FF9C86', '#9ADE9B', '#E6C79C', '#E59BD8', '#F3E27C', '#74B3F0', '#B9C9A8', '#D9A3A3'], LAIN = '#CBD2E3';
 function petaWarna(medanNama) {
   const m = new Map(), nama = [...aktif().sort((a, b) => a[1].dibuat - b[1].dibuat).map(([, x]) => x[medanNama]), ...(medanNama === 'app' ? aktifReward().map(([, x]) => x.app).sort() : [])];
-  for (const n of nama) if (n && !m.has(n.toLowerCase())) m.set(n.toLowerCase(), WARNA[m.size] || LAIN); return m;
+  for (const n of nama) if (n && !m.has(n.toLowerCase())) m.set(n.toLowerCase(), WARNA[m.size % WARNA.length]); return m;
 }
 const avatar = (nama, warna) => { const i = buat('i', { className: 'av', ariaHidden: 'true' }, [...nama][0].toUpperCase()); i.style.background = warna; return i; };
 const anakPanah = (k) => buat('em', { className: k.beza > 0 ? 'naik' : 'turun' }, `${k.beza > 0 ? '▲' : '▼'} ${Math.abs(k.beza)}`, buat('span', { className: 'sr' }, ' ', k.beza > 0 ? tr('video lebih daripada tempoh sebelumnya') : tr('video kurang daripada tempoh sebelumnya')));
@@ -220,13 +220,14 @@ const jubin = (nama, ikon) => (IKONSAH.test(ikon) ? buat('img', { className: 'w-
 export function bacaLinkReferral(t) { const s = t.trim(); if (!s) return ''; if (/\s/.test(s)) return null; try { const u = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(s) ? s : `https://${s}`); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch { return null; } }
 function paparReward() {
   const simpan = bacaObjek(VIEWS), video1 = new Map(kira(aktif(), 'app', 0, simpan).senarai.map((k) => [k.nama.toLowerCase(), k]));
-  const senarai = aktifReward().map(([id, x]) => { const k = video1.get(x.app.toLowerCase()); return { id, app: x.app, rm: x.rm, link: x.link, kod: x.kod, ikon: x.ikon, jumlah: k?.jumlah || 0, views: k?.views || 0, tahu: k?.tahu || 0 }; }).sort((a, b) => b.rm - a.rm || b.views - a.views || a.app.localeCompare(b.app)), peluang = senarai.find((x) => !x.jumlah), warna = petaWarna('app');
+  const senarai = aktifReward().map(([id, x]) => { const k = video1.get(x.app.toLowerCase()); return { id, app: x.app, rm: x.rm, link: x.link, kod: x.kod, ikon: x.ikon, jumlah: k?.jumlah || 0, views: k?.views || 0, tahu: k?.tahu || 0 }; }).sort((a, b) => b.rm - a.rm || b.views - a.views || a.app.localeCompare(b.app)), peluang = senarai.find((x) => !x.jumlah), warna = petaWarna('app'); let sebelum = '';
   $('w-kosong').hidden = !!senarai.length; $('w-ada').hidden = !senarai.length; if (!senarai.length) return;
   $('w-peluang').hidden = !peluang; if (peluang) { $('w-peluang').replaceChildren(jubin(peluang.app, peluang.ikon), buat('small', {}, tr('Peluang terbaik')), buat('b', {}, `${peluang.app}, ${rm(peluang.rm)}`), buat('span', {}, tr('Belum ada video untuk app ini. Tekan untuk rancang videonya.'))); $('w-peluang').onclick = () => rancang(peluang.app); }
   $('w-senarai').replaceChildren(...senarai.map((x) => {
     const li = buat('li', {}, buat('button', { type: 'button', ariaLabel: tr('Ubah {0}', x.app), onclick: () => bukaReward(x.id) }), buat('div', { className: 'w-kiri' }, jubin(x.app, x.ikon)),
       buat('div', { className: 'w-kanan' }, buat('div', { className: 'w-nama' }, buat('b', {}, x.app), buat('strong', {}, rm(x.rm))), buat('span', { className: x.jumlah ? 'w-butir' : 'w-butir tiada' }, x.jumlah ? [video(x.jumlah), x.tahu ? tr('{0} views', ringkas(x.views)) : tr('views belum ada')].join(', ') : tr('Belum ada video')), (x.link || x.kod) && buat('div', { className: `w-kod${x.kod?.length > 10 ? ' panjang' : ''}` }, x.kod && butangSalin(tr('Salin kod {0}', x.kod), x.kod, x.app, x.kod), x.link && butangSalin(tr('Salin link'), x.link, x.app, x.kod ? tr('Link') : undefined))));
-    li.style.background = warna.get(x.app.toLowerCase()) || LAIN; return li;
+    let w = warna.get(x.app.toLowerCase()) || LAIN; if (w === sebelum) w = WARNA[(WARNA.indexOf(w) + 5) % WARNA.length]; li.style.background = sebelum = w; // dua kad bersebelahan tak pernah sewarna
+    return li;
   }));
 }
 let kiniW = null; const ralatW = (t) => { $('w-salah').textContent = t; $('w-salah').hidden = !t; };
