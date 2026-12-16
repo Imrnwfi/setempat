@@ -484,3 +484,6 @@ legend{padding:0 0 8px;font-weight:600}
 @media (min-width:860px){#ai-jana{max-width:none;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:16px 40px;align-content:start;padding:28px}#ai-jana>.pautan{justify-self:start}#ai-simpan{max-width:420px}#ai-hasil{grid-column:2;grid-row:1/span 3}}
 #ai-adarujukan{display:flex;align-items:center;gap:14px}#ai-adarujukan[hidden],.ai-rujukan>label[hidden]{display:none}#ai-adarujukan img{flex:none;width:auto;height:64px;max-width:114px;object-fit:cover;border-radius:8px}#ai-adarujukan p{flex:1;min-width:0;font-size:15px}
 .sibuk #ai-nota{visibility:hidden}
+#ai-jana[data-mod=gambar] [data-untuk=ikon],#ai-jana[data-mod=ikon] [data-untuk=gambar]{display:none}
+#ai-adaikon{display:flex;align-items:center;gap:14px}#ai-adaikon[hidden]{display:none}#ai-adaikon img{flex:none;width:72px;height:72px;border-radius:8px}#ai-adaikon p{flex:1;min-width:0;font-size:15px}
+#ai-adaikon img,.petak-petak-latar{background:conic-gradient(#d5dae6 25%,#fff 0 50%,#d5dae6 0 75%,#fff 0) 0 0/20px 20px!important}

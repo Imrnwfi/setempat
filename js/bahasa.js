@@ -1,7 +1,16 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
-  'Arahan dan gambar rujukan dihantar ke akaun Cloudflare awak. Gambar yang dijana tak disimpan di mana-mana, jadi muat turun yang awak suka.': 'Your prompt and reference image are sent to your Cloudflare account. Generated images aren\'t saved anywhere, so download the ones you like.',
+  'Jenis': 'Type',
+  'Ikon 3D': '3D icon',
+  'Pilih gambar ikon': 'Choose an icon image',
+  'Bentuk dan warna ikon ini dikekalkan.': 'This icon\'s shape and colours are kept.',
+  'Ubah apa-apa? (jika perlu)': 'Change anything? (optional)',
+  'Contoh: warna emas, permukaan kaca': 'Example: gold colour, glass surface',
+  'Tukar jadi 3D': 'Make it 3D',
+  'Pilih gambar ikon dahulu.': 'Choose an icon image first.',
+  'Dikosongkan.': 'Cleared.',
+  'Arahan, gambar rujukan dan ikon dihantar ke akaun Cloudflare awak. Gambar yang dijana tak disimpan di mana-mana, jadi muat turun yang awak suka.': 'Your prompt, reference image and icon are sent to your Cloudflare account. Generated images aren\'t saved anywhere, so download the ones you like.',
   'Lelaki muda gaya anime pegang kad di lapangan terbang, muka gembira': 'A young man in anime style holding a card at the airport, happy face',
   'Tambah gambar rujukan': 'Add a reference image',
   'AI ikut gaya dan watak gambar ini.': 'The AI follows this image\'s style and character.',
