@@ -24,7 +24,7 @@ $('t-tampal').onclick = async () => {
   }
 };
 $('t-kosong').onclick = () => { isi.value = ''; beritahu(''); segar(); isi.focus(); };
-const fail = () => ({ blob: new Blob([isi.value], { type: 'text/plain' }), nama: (bersihNama(namaEl.value.replace(/\.txt$/i, '')) || 'teks') + '.txt' });
+const fail = () => ({ blob: new Blob([isi.value], { type: 'text/plain' }), nama: (bersihNama(namaEl.value.replace(/\.txt$/i, '')) || 'script') + '.txt' });
 kongsi = pasangKongsi($('t-kongsi'), async () => [fail()]);
 namaEl.oninput = () => kongsi.semula();
 $('t-simpan').onclick = () => {
