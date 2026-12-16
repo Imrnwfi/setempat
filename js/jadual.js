@@ -1,6 +1,7 @@
 // Jadual Kandungan: idea video dan peringkatnya. Disimpan dalam telefon dan diselaraskan bersama data lain.
 import { bahasa, t as tr } from './bahasa.js';
 import { $ } from './util.js';
+import { bukaTrend, paparTrend, sediaTrend, segarTrend, tutupTrend } from './trend.js';
 
 const KUNCI = 'setempat-jadual', PAPAR = 'setempat-jadual-paparan', STATUS = ['Idea', 'Rakam', 'Edit', 'Siap'], PLATFORM = ['YouTube', 'TikTok', 'YouTube & TikTok'], LUPUT = 90 * 864e5;
 const seksyen = $('jadual'), dialog = $('j-dialog');
@@ -39,7 +40,7 @@ const aktif = () => Object.entries(baca()).filter(([, x]) => !x.padam && x.tajuk
 const ikutTarikh = (a, b) => (a[1].tarikh || '9').localeCompare(b[1].tarikh || '9') || a[1].dibuat - b[1].dibuat;
 
 /* ---------- Paparan Minggu ---------- */
-let minggu = 0, peringkat = 0, paparan = 'minggu'; try { if (localStorage.getItem(PAPAR) === 'papan') paparan = 'papan'; } catch { /* simpanan disekat */ }
+let minggu = 0, peringkat = 0, paparan = 'minggu'; try { const p = localStorage.getItem(PAPAR); if (p === 'papan' || p === 'trend') paparan = p; } catch { /* simpanan disekat */ }
 const kadMinggu = ([id, x]) => buat('button', { type: 'button', className: `j-m s${x.status}`, onclick: () => sunting(id) }, buat('b', {}, x.tajuk), buat('span', {}, platform(x), buat('em', {}, tr(STATUS[x.status]))));
 function satuHari(tarikh, senarai, lewat) {
   const d = new Date(`${tarikh}T12:00`), n = Math.round((d - hariLain(0)) / 864e5), h = buat('h3', {}, lewat ? tr('Lewat') : n === 0 ? tr('Hari ini') : n === 1 ? tr('Esok') : namaHari(d), buat('small', {}, `${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`));
@@ -98,9 +99,9 @@ function paparPapan(ada) {
   $('j-kad').replaceChildren(...isi);
 }
 function papar() {
-  const ada = aktif(); $('j-minggu').hidden = paparan !== 'minggu'; $('j-papan').hidden = paparan !== 'papan';
+  const ada = aktif(); $('j-minggu').hidden = paparan !== 'minggu'; $('j-papan').hidden = paparan !== 'papan'; $('j-trend').hidden = paparan !== 'trend';
   for (const r of seksyen.querySelectorAll('[name=jpapar]')) r.checked = r.value === paparan;
-  if (paparan === 'minggu') paparMinggu(ada); else paparPapan(ada);
+  if (paparan === 'minggu') paparMinggu(ada); else if (paparan === 'papan') paparPapan(ada); else { paparTrend(); if (!seksyen.hidden) segarTrend(); }
 }
 for (const r of seksyen.querySelectorAll('[name=jpapar]')) r.onchange = () => { paparan = r.value; try { localStorage.setItem(PAPAR, paparan); } catch { /* simpanan disekat */ } papar(); };
 let jamUndur = 0;
@@ -138,7 +139,8 @@ function pantas() {
   $('j-pantas').replaceChildren(...senarai.filter(([, t]) => !ada.has(t) && ada.add(t)).map(([n, t]) => { const b = buat('button', { type: 'button', onclick: () => { $('j-tarikh').value = t; pantas(); } }, n); b.setAttribute('aria-pressed', v === t); return b; }));
 }
 $('j-tarikh').oninput = pantas;
-$('j-tambah').onclick = () => sunting(null, { status: paparan === 'papan' ? peringkat : 0 });
+$('j-tambah').onclick = () => { if (paparan === 'trend') bukaTrend(); else sunting(null, { status: paparan === 'papan' ? peringkat : 0 }); };
+sediaTrend({ undur, punca });
 $('j-borang').onsubmit = (e) => {
   e.preventDefault(); const t = $('j-tajuk').value.trim(); if (!t) { $('j-tajuk').focus(); return; }
   const isi = { tajuk: t, tarikh: $('j-tarikh').value, nota: $('j-nota').value.trim(), platform: nilai('jplatform'), status: nilai('jstatus') };
@@ -149,6 +151,9 @@ $('j-padam').onclick = () => {
   const id = kini, x = baca()[id]; dialog.close(); tulis((d) => { d[id] = { padam: 1, m: Math.max(Date.now(), x.m + 1) }; });
   undur(tr('{0} dipadam.', x.tajuk), () => tulis((d) => { d[id] = { ...x, m: Math.max(Date.now(), d[id].m + 1) }; }));
 };
+// App yang dibiarkan terbuka semalaman: tarikh hari ini, Esok dan Lewat dikira semula.
+let hari = tempatan(new Date());
+document.addEventListener('visibilitychange', () => { const t = tempatan(new Date()); if (document.hidden || t === hari) return; hari = t; minggu = 0; papar(); });
 addEventListener('setempat-jadual', papar); // data baharu daripada device lain
 addEventListener('storage', (e) => { if (e.key === KUNCI) papar(); });
-export function modJadual(buka) { if (buka) { minggu = 0; papar(); } else { $('j-undur').hidden = true; if (dialog.open) dialog.close(); } }
+export function modJadual(buka) { if (buka) { minggu = 0; papar(); } else { $('j-undur').hidden = true; if (dialog.open) dialog.close(); tutupTrend(); } }

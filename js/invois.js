@@ -306,6 +306,8 @@ async function selarasSemua() { try { await (dimuat ||= muat()); } catch { dimua
 addEventListener('offline', tunjukSelaras);
 for (const [x, n] of [[document, 'visibilitychange'], [window, 'online'], [window, 'setempat-ubah']]) x.addEventListener(n, () => { if (document.hidden) catat(); else selarasSemua(); });
 addEventListener('hashchange', () => { const { ubah } = catat(), utama = ['', '#', '#utama'].includes(location.hash); if (utama) muatJikaPerlu(); if (ubah || (utama && adaTertangguh())) selarasSemua(); });
+let hariDilihat = hariIni(); // status Lewat dikira semula jika app dibiarkan terbuka semalaman
+document.addEventListener('visibilitychange', () => { if (document.hidden || hariDilihat === hariIni()) return; hariDilihat = hariIni(); if (/^#invois(\/|$)/.test(location.hash) && seksyen.dataset.keadaan === 'mula') papar(); });
 selarasSemua();
 
 /* ---------- Paparan ---------- */

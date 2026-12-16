@@ -288,7 +288,7 @@
 
 <!-- Jadual Kandungan -->
 <section id="jadual" class="alat satu-lajur" data-keadaan="mula" hidden>
-  <div id="j-atas"><div class="pilih" role="group" aria-label="Paparan"><label><input type="radio" name="jpapar" value="minggu" checked><span>Minggu</span></label><label><input type="radio" name="jpapar" value="papan"><span>Papan</span></label></div><button type="button" class="btn" id="j-tambah">Tambah</button></div>
+  <div id="j-atas"><div class="pilih" role="group" aria-label="Paparan"><label><input type="radio" name="jpapar" value="minggu" checked><span>Minggu</span></label><label><input type="radio" name="jpapar" value="papan"><span>Papan</span></label><label><input type="radio" name="jpapar" value="trend"><span>Trend</span></label></div><button type="button" class="btn" id="j-tambah">Tambah</button></div>
   <p class="salah" id="j-salah" role="alert" hidden>Ruang telefon penuh, jadi perubahan ini tak disimpan.</p>
   <div id="j-minggu">
     <div class="j-bulan"><h2 id="j-bulan" role="status"></h2><button type="button" class="pautan" id="j-kini" hidden>Minggu ini</button><button type="button" id="j-dulu" aria-label="Minggu sebelum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" id="j-depan" aria-label="Minggu selepas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div>
@@ -296,6 +296,17 @@
     <div id="j-senarai"></div>
   </div>
   <div id="j-papan" hidden><div id="j-tab" role="group" aria-label="Peringkat"></div><div id="j-kad"></div></div>
+  <div id="j-trend" hidden>
+    <div id="r-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Tampal link video YouTube dan TikTok, pilih kategori, dan app kira mana yang paling banyak dan tengah naik.</p></div>
+    <div id="r-ada">
+      <div class="pilih" role="group" aria-label="Tempoh"><label><input type="radio" name="rtempoh" value="7"><span>7 hari</span></label><label><input type="radio" name="rtempoh" value="30" checked><span>30 hari</span></label><label><input type="radio" name="rtempoh" value="0"><span>Semua</span></label></div>
+      <div id="r-juara"><p id="r-label"></p><p id="r-namajuara"></p><p id="r-sebab"></p></div>
+      <p id="r-jumlah"></p>
+      <div class="pilih" role="group" aria-label="Kira ikut"><label><input type="radio" name="rikut" value="kategori" checked><span>Ikut kategori</span></label><label><input type="radio" name="rikut" value="app"><span>Ikut app</span></label></div>
+      <div id="r-senarai"></div>
+      <p class="malap r-nota">Dikira daripada link yang awak masukkan, bukan semua video di YouTube dan TikTok.</p>
+    </div>
+  </div>
   <div id="j-undur" role="status" hidden></div>
 </section>
 
@@ -426,7 +437,18 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
-<dialog id="j-dialog" aria-labelledby="j-kepala"><form id="j-borang">
+<dialog id="r-dialog" class="lembar" aria-labelledby="r-kepala"><form id="r-borang">
+  <h2 id="r-kepala"></h2>
+  <div id="r-kotaklink"><label class="medan">Link video<textarea id="r-link" rows="3" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/..."></textarea></label><p class="malap" id="r-kenal" role="status"></p></div>
+  <label class="medan" id="r-kotaktajuk">Tajuk video<span><input id="r-tajuk" type="text" maxlength="150" autocomplete="off"></span></label>
+  <div><label class="medan">Nama app (jika ada)<span><input id="r-app" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="r-cipapp" role="group" aria-label="App yang pernah dipakai"></div></div>
+  <div><label class="medan">Kategori<span><input id="r-kategori" type="text" maxlength="40" autocomplete="off" placeholder="Pilih di bawah atau tulis sendiri"></span></label><div class="r-cip" id="r-cipkategori" role="group" aria-label="Pilih kategori"></div></div>
+  <div><label class="medan">Tarikh upload<span><input id="r-tarikh" type="date"></span></label><p class="malap" id="r-notatarikh" hidden>Tarikh video TikTok diambil terus dari link.</p></div>
+  <p class="salah" id="r-salah" role="alert" hidden></p>
+  <div class="berdua"><button type="button" class="btn dua" id="r-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
+  <div class="s-pautan" id="r-ubah"><a class="pautan" id="r-buka" target="_blank" rel="noopener noreferrer">Buka video</a><button type="button" class="pautan buang" id="r-padam">Padam video ini</button></div>
+</form></dialog>
+<dialog id="j-dialog" class="lembar" aria-labelledby="j-kepala"><form id="j-borang">
   <h2 id="j-kepala"></h2>
   <label class="medan">Tajuk video<span><input id="j-tajuk" type="text" maxlength="150" autocomplete="off"></span></label>
   <fieldset><legend>Peringkat</legend><div class="pilih"><label><input type="radio" name="jstatus" value="0"><span>Idea</span></label><label><input type="radio" name="jstatus" value="1"><span>Rakam</span></label><label><input type="radio" name="jstatus" value="2"><span>Edit</span></label><label><input type="radio" name="jstatus" value="3"><span>Siap</span></label></div></fieldset>

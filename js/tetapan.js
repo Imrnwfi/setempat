@@ -2,7 +2,7 @@
 import { t as tr } from './bahasa.js';
 import { $, RalatPengguna, nombor } from './util.js';
 import { cariYouTube } from './carian.js';
-import { semakVersi } from './kemaskini.js';
+import { lapang, semakVersi } from './kemaskini.js';
 import { selarasSekarang, statusSelaras } from './invois.js';
 import { alamatAi, bukaSambungAi, putusAi, semakAi } from './jana.js';
 import { akaunAuphonic, putusAuphonic, semakAuphonic } from './noise.js';
@@ -43,7 +43,7 @@ async function semakSuara() {
 }
 $('e-semak').onclick = async () => {
   const b = $('e-semak'); b.disabled = true; $('e-notaversi').textContent = tr('Menyemak');
-  try { const v = await semakVersi(); $('e-versi').textContent = v.kini; $('e-notaversi').textContent = v.baharu ? tr('Versi baharu dijumpai. App dimuat semula.') : tr('App ini sudah versi terkini.'); if (v.baharu) setTimeout(() => location.reload(), 700); } catch { $('e-notaversi').textContent = tr('Tak dapat semak. Pastikan ada internet.'); }
+  try { const v = await semakVersi(); $('e-versi').textContent = v.kini; $('e-notaversi').textContent = !v.baharu ? tr('App ini sudah versi terkini.') : lapang() ? tr('Versi baharu dijumpai. App dimuat semula.') : tr('Versi baharu dijumpai. Simpan kerja awak dahulu, kemudian tekan Kemas kini di atas.'); if (v.baharu && !lapang()) $('kemaskini').hidden = false; else if (v.baharu) setTimeout(() => location.reload(), 700); } catch { $('e-notaversi').textContent = tr('Tak dapat semak. Pastikan ada internet.'); }
   b.disabled = false;
 };
 addEventListener('setempat-status', papar);

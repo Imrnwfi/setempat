@@ -22,3 +22,8 @@ export function pilihCarian(senarai, topik, tajuk, tahun = new Date().getFullYea
   }));
   return [...m.values()].sort((a, b) => b.nilai - a.nilai).map((x) => x.t);
 }
+/** Tajuk, pencipta dan link penuh bagi setiap link video, atau null bagi yang tak dapat dibaca. */
+export async function maklumatVideo(url) {
+  const s = JSON.parse(localStorage.getItem(SIMPAN)), r = await fetch(s.url, { method: 'POST', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ maklumat: url }), signal: AbortSignal.timeout(15000) }), d = await r.json().catch(() => ({}));
+  if (!r.ok || !Array.isArray(d.maklumat)) throw new Error(d.ralat || String(r.status)); return d.maklumat;
+}
