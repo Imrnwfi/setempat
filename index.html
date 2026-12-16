@@ -154,7 +154,8 @@
 <section id="tag" class="alat" hidden>
   <form id="g-borang" class="tag-borang">
     <label class="medan">Tajuk video<span><input id="g-tajuk" type="text" placeholder="Contoh: Cara simpan duit gaji" autocomplete="off" enterkeyhint="go" maxlength="150"></span></label>
-    <button type="submit" class="btn merah">Jana tag</button>
+    <button type="submit" class="btn merah" id="g-jana">Jana tag</button>
+    <p class="malap" id="g-sambung" hidden>Nak tag ikut carian YouTube sekarang? <a href="#jana">Sambungkan Cloudflare di Jana Gambar</a>.</p>
     <details id="g-kotaktetap"><summary><span id="g-kiratetap"></span></summary>
       <label>Asingkan dengan koma. Disimpan dalam telefon ini.<textarea id="g-tetap" rows="2" maxlength="400" placeholder="Contoh: nama saluran, kewangan malaysia" autocapitalize="none"></textarea></label>
     </details>
@@ -162,10 +163,13 @@
   <div class="tag-hasil">
     <p class="malap" id="g-kosong" role="status">Tag akan keluar di sini.</p>
     <div id="g-hasil" hidden>
+      <p class="g-sebab" id="g-sebab" role="status" hidden></p>
+      <p id="g-sumber" hidden><i></i>Hijau ialah carian sebenar di YouTube Malaysia sekarang.</p>
       <h2 id="g-kira"></h2><p class="malap" id="g-nota" role="status"></p>
       <form id="g-tambah" class="tambah"><input type="text" id="g-baru" aria-label="Tag sendiri" placeholder="Taip atau tampal tag" autocomplete="off" autocapitalize="none" enterkeyhint="done" maxlength="1500"><button type="submit">Tambah</button></form>
       <div class="tag-senarai" id="g-senarai"></div>
-      <div class="tag-bawah"><button type="button" class="btn" id="g-semua">Salin semua tag</button></div>
+      <div id="g-tajukbaru" hidden><h2>Untuk tajuk awak</h2><p class="malap">Orang cari ayat ini. Perkataan tebal belum ada dalam tajuk.</p><ul id="g-senaraitajuk"></ul></div>
+      <div class="tag-bawah berdua"><button type="button" class="btn dua" id="g-huraian">Ke Description</button><button type="button" class="btn" id="g-semua">Salin semua tag</button></div>
     </div>
   </div>
 </section>

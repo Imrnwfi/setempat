@@ -1,5 +1,6 @@
 import { t as tr } from './bahasa.js';
 import { $ } from './util.js';
+import { adaPenghubung, cariYouTube, pilihCarian } from './carian.js';
 
 const HAD = 500;
 const SASARAN = 350; // beberapa tag yang tepat lebih baik daripada memenuhkan had
@@ -54,7 +55,7 @@ const pecah = (teks) => { // senarai koma kepada tag unik yang muat
  * Susunan ikut kepentingan: tag saluran, frasa utama, tajuk penuh, carian yang serupa, kemudian tag luas.
  * awal: tag yang sudah ada dan sentiasa di hadapan.
  */
-export function janaTag(tajuk, awal = [], tahun = new Date().getFullYear()) {
+export function janaTag(tajuk, awal = [], tahun = new Date().getFullYear(), carian = []) {
   const bersih = tajuk.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').replace(/(^|\s)-+|-+(?=\s|$)/g, ' ').replace(/\s+/g, ' ').trim();
   if (!bersih) return [];
   const frasa = [[]];
@@ -67,7 +68,10 @@ export function janaTag(tajuk, awal = [], tahun = new Date().getFullYear()) {
   const badan = kena.find((t) => t[3])?.[1][0]; // topik yang peraturannya berubah setiap tahun
   const ajar = /(^|\s)(cara|macam mana|bagaimana|panduan|langkah|tutorial|belajar|tips|how to)(?=\s|$)/.test(bersih) && pendek.includes(' ');
   const tahunTajuk = /\b20\d\d\b/.exec(bersih)?.[0];
+  // Kata kunci untuk ditanya kepada YouTube, daripada yang paling tepat kepada yang luas.
+  if (carian === true) return { kunci: [...new Set([gabung, penuh, pendek, `cara ${pendek}`, ...kena.slice(0, 2).map((t) => t[1][0]), f[1]?.length > 1 && f[1].join(' ')].filter(Boolean))].slice(0, 6), topik: [...f.flat(), ...kena.flatMap((t) => t[1].slice(0, 4))].filter((x) => !['malaysia', 'cara', 'untuk', 'pemula', 'tutorial', 'malay'].includes(x)) };
   const calon = [
+    ...carian.slice(0, 12),
     gabung, penuh, bersih, pendek,
     ajar && `cara ${pendek}`,
     badan ? `${badan} ${tahunTajuk || tahun}` : tahunTajuk && `${pendek} ${tahunTajuk}`,
@@ -100,7 +104,7 @@ export async function salin(teks) {
 
 const tajuk = $('g-tajuk'), senarai = $('g-senarai'), nota = $('g-nota'), semua = $('g-semua'), tetapEl = $('g-tetap');
 const NOTA = tr('Tekan tag untuk salin. Tekan tanda pangkah untuk buang.'), SIMPAN = 'setempat-tag-saluran';
-let tag = [], tetap = [], masa;
+let tag = [], tetap = [], dicari = new Set(), giliran = 0, masa;
 
 function semulaKeadaan() {
   clearTimeout(masa);
@@ -112,7 +116,7 @@ const hasilSalin = (ok, teks, fn) => (ok ? beritahu(teks, fn) : beritahu(tr('Pel
 
 function cip(t) {
   const c = document.createElement('span'), b = document.createElement('button'), x = document.createElement('button');
-  c.className = tetap.includes(t) ? 'cip tetap' : 'cip';
+  c.className = tetap.includes(t) ? 'cip tetap' : dicari.has(t) ? 'cip dicari' : 'cip';
   b.type = x.type = 'button'; b.className = 'salin'; b.textContent = t; x.className = 'buang'; x.setAttribute('aria-label', tr('Buang {0}', t));
   b.onclick = async () => hasilSalin(await salin(t), tr('"{0}" disalin.', t), () => c.classList.add('disalin'));
   x.onclick = () => {
@@ -124,13 +128,37 @@ function cip(t) {
 function kira() { $('g-kira').textContent = tr('{0} tag, {1} daripada {2} aksara', tag.length, jumlah(tag), HAD); semua.disabled = !tag.length; }
 function papar() { senarai.replaceChildren(...tag.map(cip)); kira(); semulaKeadaan(); }
 
-function jana() {
-  const t = tajuk.value.trim(), baru = t ? janaTag(t, tetap) : [], ada = baru.length > 0;
+const SEBAB = { lama: 'Penghubung Cloudflare awak belum dikemas kini. Cuba lagi beberapa minit lagi.', kunci: 'Kata laluan penghubung tak sepadan. Sambungkan semula AI di Jana Gambar.', luar: 'Tiada internet, jadi tag ini dibina daripada tajuk sahaja.', carian: 'YouTube tak menjawab, jadi tag ini dibina daripada tajuk sahaja.', kosong: 'YouTube tiada cadangan carian untuk tajuk ini. Cuba tajuk yang lebih ringkas.' };
+async function jana() {
+  const t = tajuk.value.trim(), no = ++giliran, butang = $('g-jana'); let carian = [], sebab = '';
+  const asas = t ? janaTag(t, [], undefined, true) : [];
+  if (asas.kunci && adaPenghubung()) {
+    butang.disabled = true; butang.textContent = tr('Melihat carian YouTube');
+    try { carian = pilihCarian(await cariYouTube(asas.kunci), asas.topik, t); if (!carian.length) sebab = 'kosong'; } catch (e) { console.warn('carian', e); sebab = SEBAB[e.message] ? e.message : 'carian'; }
+    if (no !== giliran) return; butang.disabled = false; butang.textContent = tr('Jana tag');
+  }
+  const baru = t ? janaTag(t, tetap, undefined, carian) : [], ada = baru.length > 0; dicari = new Set(carian);
+  $('g-sumber').hidden = !carian.length; $('g-sebab').hidden = !sebab; $('g-sebab').textContent = sebab && tr(SEBAB[sebab]); $('g-sambung').hidden = adaPenghubung();
+  paparTajuk(t, carian);
   $('g-hasil').hidden = !ada; $('g-kosong').hidden = ada;
   $('g-kosong').textContent = t ? tr('Tiada tag untuk tajuk ini. Guna huruf atau nombor dalam tajuk.') : tr('Taip tajuk video dahulu.');
   tag = baru;
   if (ada) { papar(); tajuk.blur(); } else tajuk.focus();
 }
+/** Carian popular yang membawa perkataan baharu, untuk dijadikan bahan tajuk. */
+function paparTajuk(t, carian) {
+  const ada = new Set(t.toLowerCase().match(/[\p{L}\p{N}]+/gu)), pilihan = carian.filter((c) => c.split(' ').length > 1 && c.split(' ').some((k) => !ada.has(k))).slice(0, 5); $('g-tajukbaru').hidden = !pilihan.length;
+  $('g-senaraitajuk').replaceChildren(...pilihan.map((c) => {
+    const b = document.createElement('button'), li = document.createElement('li'); b.type = 'button'; b.setAttribute('aria-label', tr('Salin {0}', c));
+    b.append(...c.split(' ').flatMap((k) => { const e = document.createElement(ada.has(k) ? 'span' : 'b'); e.textContent = k; return [e, ' ']; }));
+    b.onclick = async () => hasilSalin(await salin(c), tr('"{0}" disalin.', c), () => { for (const x of $('g-senaraitajuk').querySelectorAll('.disalin')) x.classList.remove('disalin'); b.classList.add('disalin'); }); li.append(b); return li;
+  }));
+}
+$('g-huraian').onclick = () => { // isi Description YouTube tanpa memadam hashtag yang sudah ditulis
+  const h = $('p-hashtag'), ada = new Set((h.value.match(/#[^\s#,]+/g) || []).map((x) => x.toLowerCase())), baru = tag.filter((t) => !tetap.includes(t) && t.split(' ').length < 4).map((t) => `#${t.replace(/[^\p{L}\p{M}\p{N}]/gu, '')}`).filter((t) => t.length > 3 && t.length < 26 && !ada.has(t) && ada.add(t)).slice(0, 3);
+  $('p-tajuk').value = tajuk.value.trim(); h.value = [h.value.trim(), ...baru].filter(Boolean).join(' ');
+  for (const e of [$('p-tajuk'), h]) e.dispatchEvent(new Event('input', { bubbles: true })); location.hash = 'huraian';
+};
 $('g-borang').onsubmit = (e) => { e.preventDefault(); jana(); };
 semua.onclick = async () => hasilSalin(await salin(tag.join(', ')), tr('{0} tag disalin.', tag.length), () => { semua.textContent = tr('Disalin'); });
 

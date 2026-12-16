@@ -1,0 +1,24 @@
+// Carian YouTube semasa, melalui penghubung Cloudflare milik pengguna. Hanya kata kunci dihantar.
+const SIMPAN = 'setempat-ai';
+export const adaPenghubung = () => { try { return !!JSON.parse(localStorage.getItem(SIMPAN))?.url; } catch { return false; } };
+/** Memulangkan senarai cadangan bagi setiap kata kunci. Ralat: 'lama' jika penghubung belum dikemas kini, 'carian' jika YouTube tak menjawab. */
+export async function cariYouTube(kunci) {
+  const s = JSON.parse(localStorage.getItem(SIMPAN)); let r;
+  try { r = await fetch(s.url, { method: 'POST', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ cari: kunci }), signal: AbortSignal.timeout(10000) }); } catch (e) { throw new Error(navigator.onLine ? 'carian' : 'luar', { cause: e }); }
+  const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.ralat === 'arahan' ? 'lama' : d.ralat === 'kunci' ? 'kunci' : 'carian');
+  return Array.isArray(d.cadangan) ? d.cadangan : [];
+}
+const kata = (t) => t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/[\s-]+/).filter(Boolean);
+/**
+ * Pilih carian yang betul-betul berkaitan. topik: perkataan penting daripada tajuk dan topiknya.
+ * Kedudukan tinggi dalam cadangan YouTube dan carian yang muncul bagi beberapa kata kunci diberi keutamaan.
+ */
+export function pilihCarian(senarai, topik, tajuk, tahun = new Date().getFullYear()) {
+  const penting = new Set(topik.flatMap(kata)), dalam = new Set(kata(tajuk)), m = new Map();
+  senarai.forEach((s, n) => s.forEach((x, i) => {
+    const t = x.toLowerCase().replace(/[,#"<>]/g, ' ').replace(/\s+/g, ' ').trim(), k = kata(t); if (!t || t.length > 60 || k.some((y) => /^20\d\d$/.test(y) && Number(y) < tahun)) return; // carian tahun lama sudah lapuk
+    const kena = k.filter((y) => penting.has(y)).length; if (!kena) return;
+    const lama = m.get(t) || { t, nilai: 0 }; lama.nilai += (1 / (i + 2)) * (n ? 0.8 : 1) + kena * 0.25 + k.filter((y) => dalam.has(y)).length * 0.1; m.set(t, lama);
+  }));
+  return [...m.values()].sort((a, b) => b.nilai - a.nilai).map((x) => x.t);
+}

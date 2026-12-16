@@ -96,7 +96,7 @@ summary::before{content:"";width:9px;height:9px;margin:0 2px;border:solid;border
 details label{display:block;padding-top:8px;font-size:15px}
 ::placeholder{color:var(--pasif-teks);opacity:1}
 .tag-bawah{position:sticky;bottom:0;margin:auto -16px 0;padding:12px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid var(--garis);background:var(--kertas)}
-.tag-bawah .btn:enabled{background:var(--utama-tag);border-color:var(--utama-tag)}
+.tag-bawah .btn:not(.dua):enabled{background:var(--utama-tag);border-color:var(--utama-tag)}
 
 .n-atas{position:sticky;top:0;z-index:4;background:var(--kertas)}
 #n-pentas{position:relative;aspect-ratio:16/9;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;background:#1B2340}
@@ -543,3 +543,9 @@ legend{padding:0 0 8px;font-weight:600}
 #j-papan{overflow-x:clip}.j-kaki{flex-wrap:wrap;row-gap:6px}#j-pantas{gap:6px}#j-pantas button{padding:0 9px}
 .j-untuk span{flex-direction:column;gap:5px;height:100%;min-height:72px;padding:8px 4px!important;line-height:1.15;text-align:center}.j-untuk i{display:flex;gap:5px}.j-untuk img{width:30px;height:30px;padding:3px;border-radius:7px}
 .j-pf.j-pf{display:inline-flex;justify-content:flex-start;align-items:center;gap:5px;margin:0}.j-pf img{width:20px;height:20px}.j-m>span{align-items:center}
+/* Tag ikut carian YouTube */
+.cip.dicari{background:var(--pudina)}#g-sambung a{color:var(--biru-teks);font-weight:700}
+#g-sumber{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:15px}#g-sumber i{flex:none;width:16px;height:16px;border-radius:4px;background:var(--pudina)}.g-sebab{margin-bottom:12px;padding:10px 14px;background:var(--lantai);font-size:15px}
+#g-tajukbaru{padding:8px 0 20px}#g-senaraitajuk{margin:8px 0 0;padding:0;list-style:none}#g-senaraitajuk li{border-top:1px solid var(--garis)}#g-senaraitajuk li:last-child{border-bottom:1px solid var(--garis)}
+#g-senaraitajuk button{display:block;width:100%;min-height:48px;padding:10px 0;border:0;background:none;color:var(--malap);font:inherit;text-align:left;cursor:pointer}#g-senaraitajuk b{color:var(--dakwat)}#g-senaraitajuk .disalin::after{content:"✓";float:right;color:var(--dakwat);font-weight:800}
+@media (max-width:360px){.tag-bawah .btn{padding:0 8px;font-size:15px}}

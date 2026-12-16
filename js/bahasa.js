@@ -1,6 +1,19 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Melihat carian YouTube': 'Checking YouTube searches',
+  'Penghubung Cloudflare awak belum dikemas kini. Cuba lagi beberapa minit lagi.': 'Your Cloudflare connector isn\'t updated yet. Try again in a few minutes.',
+  'Kata laluan penghubung tak sepadan. Sambungkan semula AI di Jana Gambar.': 'The connector password doesn\'t match. Reconnect AI in Generate image.',
+  'Tiada internet, jadi tag ini dibina daripada tajuk sahaja.': 'You are offline, so these tags come from your title only.',
+  'YouTube tak menjawab, jadi tag ini dibina daripada tajuk sahaja.': 'YouTube didn\'t answer, so these tags come from your title only.',
+  'YouTube tiada cadangan carian untuk tajuk ini. Cuba tajuk yang lebih ringkas.': 'YouTube has no search suggestions for this title. Try a shorter one.',
+  'Salin {0}': 'Copy {0}',
+  'Nak tag ikut carian YouTube sekarang?': 'Want tags based on current YouTube searches?',
+  'Sambungkan Cloudflare di Jana Gambar': 'Connect Cloudflare in Generate image',
+  'Hijau ialah carian sebenar di YouTube Malaysia sekarang.': 'Green tags are real searches on YouTube Malaysia right now.',
+  'Untuk tajuk awak': 'For your title',
+  'Orang cari ayat ini. Perkataan tebal belum ada dalam tajuk.': 'People search for these. Words in bold aren\'t in your title yet.',
+  'Ke Description': 'To description',
   'Minggu': 'Week',
   'Papan': 'Board',
   'Minggu ini': 'This week',
