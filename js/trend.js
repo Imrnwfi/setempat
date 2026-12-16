@@ -3,6 +3,7 @@ import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang, RalatPengguna } from './util.js';
 import { salin } from './tag.js';
 import { adaPenghubung, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
+import { hiasMenu, tutupMenu } from './menu.js';
 import { bukaYouTube, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
 
 const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', LIHAT = 'setempat-trend-paparan', VIEWS = 'setempat-trend-views', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
@@ -10,7 +11,7 @@ const dialog = $('r-dialog'), medan = { app: $('r-app'), kategori: $('r-kategori
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x || x === 0)); return e; };
 const bacaObjek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
 const baca = () => bacaObjek(KUNCI);
-let undur = () => {}, tempoh = 30, ikut = 'kategori', susun = 'views', lihat = 'senarai', dipilih = '', terbuka = new Set();
+let undur = () => {}, tempoh = 0, ikut = 'kategori', susun = 'views', lihat = 'senarai', dipilih = '', terbuka = new Set();
 try { if (localStorage.getItem(LIHAT) === 'gelembung') lihat = 'gelembung'; } catch { /* simpanan disekat */ }
 /** Lukis semula paparan yang sedang dibuka sahaja. */
 export function segarPaparan() { if (!$('j-trend').hidden) paparTrend(); if (!$('j-referral').hidden) paparReward(); }
@@ -163,6 +164,7 @@ export function paparTrend() {
   $('r-nota').textContent = [lebih > 0 && tr('{0} lagi ada dalam paparan Senarai.', lebih), tanpa && urut.length && tr('{0} tiada nama app.', video(tanpa)), hilang && tahu && tr('{0} tak dikira dalam views sebab viewsnya disorok atau video sudah tiada.', video(hilang)), tr('Dikira daripada link yang awak masukkan, bukan semua video di YouTube.')].filter(Boolean).join(' ');
 }
 $('r-tempoh').onchange = (e) => { tempoh = Number(e.target.value); paparTrend(); }; $('r-ikut').onchange = (e) => { ikut = e.target.value; paparTrend(); }; $('r-susun').onchange = (e) => { susun = e.target.value; paparTrend(); };
+for (const k of ['r-tempoh', 'r-ikut', 'r-susun']) hiasMenu($(k));
 for (const r of document.querySelectorAll('[name=rlihat]')) r.onchange = () => { lihat = r.value; try { localStorage.setItem(LIHAT, lihat); } catch { /* simpanan disekat */ } paparTrend(); };
 let lebarLama = innerWidth; addEventListener('resize', () => { if (innerWidth !== lebarLama) { lebarLama = innerWidth; if (lihat === 'gelembung' && !$('j-trend').hidden) paparTrend(); } });
 $('r-segar').onclick = () => ambilViews(true); $('r-sambungkan').onclick = bukaYouTube;
@@ -273,7 +275,7 @@ $('w-padam').onclick = () => { const id = kiniW, x = bacaObjek(REWARD)[id]; dial
 addEventListener('storage', (e) => { if ([KUNCI, VIEWS, REWARD].includes(e.key)) segarPaparan(); });
 addEventListener('setempat-youtube', () => { ralatViews = ''; ambilViews(true); });
 let rancang = () => {}; export function sediaTrend(x) { undur = x.undur; rancang = x.rancang; }
-export const tutupTrend = () => { if (dialog.open) dialog.close(); if (dialogW.open) dialogW.close(); tutupYouTube(); };
+export const tutupTrend = () => { tutupMenu(); if (dialog.open) dialog.close(); if (dialogW.open) dialogW.close(); tutupYouTube(); };
 /** Dipanggil apabila Trend dibuka: views yang lebih 6 jam disegarkan, dan tajuk yang belum ada dicuba sekali lagi. */
 let sudahCuba = false;
 export function segarTrend() { ambilViews(); if (sudahCuba) return; sudahCuba = true; ambilTajuk(aktif().filter(([, x]) => !x.saluran).map(([k]) => k).slice(-40)); }
