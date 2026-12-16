@@ -3,10 +3,11 @@
 import { t as tr } from './bahasa.js';
 import { $, bersihNama, muatTurun, RalatPengguna } from './util.js';
 import { pasangKongsi } from './kongsi.js';
-import { sediaIkon, siapIkon } from './ikon3d.js';
+import { siapIkon } from './ikon3d.js';
+import { bilaIkon, buangIkon, ikonKini, pulihIkon } from './ikon-studio.js';
 
 const SIMPAN = 'setempat-ai', seksyen = $('jana'), PASANG = 'https://deploy.workers.cloudflare.com/?url=https://github.com/Imrnwfi/setempat/tree/main/pekerja-ai';
-let sambungan = null, hasil = [], kini = null, rujukan = null, ikon = null; // rujukan: { b64, url }, ikon: { b64, url, kunci }
+let sambungan = null, hasil = [], kini = null, rujukan = null, bukaAi = false; // rujukan: { b64, url }. Dalam mod ikon, bahagian AI hanya dibuka jika diminta
 try { sambungan = JSON.parse(localStorage.getItem(SIMPAN)); } catch { /* simpanan disekat */ }
 $('ai-pasang').href = PASANG;
 
@@ -24,20 +25,24 @@ const mesej = (e) => { if (e instanceof RalatPengguna) return e.message; console
 const salah = (t) => { for (const e of seksyen.querySelectorAll('.salah')) { e.textContent = t; e.hidden = !t; } };
 
 const nilai = (n) => seksyen.querySelector(`[name=${n}]:checked`).value;
+const jenis = () => nilai('aimod');
 const modIkon = () => nilai('aimod') === 'ikon';
 const fail = () => (kini.lutsinar ? { blob: kini[kini.latar].blob, nama: 'ikon-3d.png' } : { blob: kini.blob, nama: `${bersihNama(kini.arahan.slice(0, 40).trim()) || 'gambar'}.${kini.blob.type === 'image/png' ? 'png' : 'jpg'}` });
 const kongsi = pasangKongsi($('ai-kongsi'), async () => [fail()]);
-function segarKosong() { $('ai-kosong').hidden = !($('ai-arahan').value || rujukan || kini || ikon || $('ai-ubah').value); }
+function segarKosong() { $('ai-kosong').hidden = !($('ai-arahan').value || rujukan || kini || $('ai-ubah').value); }
 function papar() {
   segarKosong(); $('ai-jana').dataset.mod = nilai('aimod');
-  $('ai-sambung').hidden = !!sambungan; $('ai-jana').hidden = !sambungan; salah('');
-  $('ai-hasil').hidden = !kini; seksyen.dataset.keadaan = kini ? 'hasil' : 'mula'; $('ai-buat').textContent = kini ? tr('Jana lagi') : modIkon() ? tr('Tukar jadi 3D') : tr('Jana gambar'); $('ai-buat').classList.toggle('dua', !!kini);
+  $('i3').hidden = !modIkon(); $('i3-ai').setAttribute('aria-expanded', bukaAi);
+  const ai = !modIkon() || (bukaAi && !!ikonKini()); $('ai-sambung').hidden = !ai || !!sambungan; $('ai-jana').hidden = !ai || !sambungan; salah('');
+  if (kini?.jenis !== jenis()) kini = hasil.findLast((h) => h.jenis === jenis()) || null;
+  $('ai-hasil').hidden = !kini; seksyen.dataset.keadaan = hasil.length ? 'hasil' : 'mula'; $('ai-buat').textContent = kini ? tr('Jana lagi') : modIkon() ? tr('Tukar jadi 3D') : tr('Jana gambar'); $('ai-buat').classList.toggle('dua', !!kini);
   if (!kini) return;
   $('ai-nota').hidden = kini.model !== 'kuota' && kini.model !== 'ringkas'; $('ai-nota').textContent = kini.model === 'kuota' ? tr('Kuota kualiti tinggi hari ini sudah habis, jadi gambar ini guna model ringkas. Ia diset semula pada 8 pagi.') : tr('Model kualiti tinggi tak dapat digunakan, jadi gambar ini guna model ringkas.');
   $('ai-latar').hidden = !kini.lutsinar; $('ai-gambar').classList.toggle('petak-petak-latar', kini.latar === 'lutsinar');
   if (kini.lutsinar) { seksyen.querySelector(`[name=ailatar][value=${kini.latar}]`).checked = true; kini.url = kini[kini.latar].url; }
   $('ai-gambar').src = kini.url; $('ai-gambar').alt = kini.arahan; kongsi?.semula();
-  $('ai-lama').replaceChildren(...(hasil.length < 2 ? [] : hasil.map((h, i) => { const b = document.createElement('button'), g = document.createElement('img'); b.type = 'button'; b.setAttribute('aria-label', tr('Gambar {0}', i + 1)); b.setAttribute('aria-pressed', h === kini); g.src = h.url; g.alt = ''; b.append(g); b.onclick = () => { kini = h; papar(); }; return b; })));
+  const sini = hasil.filter((h) => h.jenis === jenis());
+  $('ai-lama').replaceChildren(...(sini.length < 2 ? [] : sini.map((h, i) => { const b = document.createElement('button'), g = document.createElement('img'); b.type = 'button'; b.setAttribute('aria-label', tr('Gambar {0}', i + 1)); b.setAttribute('aria-pressed', h === kini); g.src = h.url; g.alt = ''; b.append(g); b.onclick = () => { kini = h; papar(); }; return b; })));
 }
 function sibuk(ya) {
   seksyen.classList.toggle('sibuk', ya); $('ai-buat').disabled = $('ai-kosong').disabled = ya; if (!ya) return; tamatUndur();
@@ -56,14 +61,14 @@ $('ai-borangsambung').onsubmit = async (e) => {
   b.disabled = false; b.textContent = tr('Sambung');
 };
 $('ai-borang').onsubmit = async (e) => {
-  e.preventDefault(); const jadiIkon = modIkon(), kunci = ikon?.kunci, arahan = $(jadiIkon ? 'ai-ubah' : 'ai-arahan').value.trim();
+  e.preventDefault(); const jadiIkon = modIkon(), ikon = ikonKini(), kunci = ikon?.kunci, arahan = $(jadiIkon ? 'ai-ubah' : 'ai-arahan').value.trim();
   if (jadiIkon && !ikon) { salah(tr('Pilih gambar ikon dahulu.')); return; }
   if (!jadiIkon && !arahan) { salah(tr('Tulis dahulu gambar yang awak nak.')); $('ai-arahan').focus(); return; }
   salah(''); $('ai-arahan').blur(); sibuk(true); $('ai-hasil').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   try {
     const r = await minta(sambungan, jadiIkon ? { mod: 'ikon', arahan, rujukan: ikon.b64, kunci } : { arahan, saiz: nilai('aisaiz'), ...(rujukan && { rujukan: rujukan.b64 }) }), blob = await r.blob();
     if (!/^image\/(jpeg|png)$/.test(blob.type)) throw new RalatPengguna(MESEJ.model());
-    kini = { blob, arahan: arahan || tr('Ikon 3D'), model: r.headers.get('X-Model'), url: URL.createObjectURL(blob), ...(jadiIkon && await siapIkon(blob)) }; hasil.push(kini); if (hasil.length > 12) URL.revokeObjectURL(hasil.shift().url);
+    kini = { jenis: jadiIkon ? 'ikon' : 'gambar', blob, arahan: arahan || tr('Ikon 3D'), model: r.headers.get('X-Model'), url: URL.createObjectURL(blob), ...(jadiIkon && await siapIkon(blob)) }; hasil.push(kini); if (hasil.length > 12) URL.revokeObjectURL(hasil.shift().url);
     sibuk(false); papar(); $('ai-hasil').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   } catch (r) { sibuk(false); papar(); salah(mesej(r)); }
 };
@@ -78,28 +83,23 @@ $('ai-rujukan').onchange = async (e) => {
   } catch { salah(tr('Gambar ini tak dapat dibuka. Cuba JPG, PNG atau WebP.')); }
   paparRujukan();
 };
-$('ai-ikon').onchange = async (e) => {
-  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-  try { ikon = await sediaIkon(f); salah(''); } catch (r) { console.warn(r); salah(tr('Gambar ini tak dapat dibuka. Cuba JPG, PNG atau WebP.')); }
-  paparRujukan();
-};
-$('ai-buangikon').onclick = () => { ikon = null; paparRujukan(); };
+bilaIkon(() => papar());
+$('i3-ai').onclick = () => { bukaAi = !bukaAi; papar(); if (bukaAi) $('i3-ai').scrollIntoView({ block: 'start', behavior: 'smooth' }); };
 $('ai-ubah').oninput = segarKosong;
 for (const r of seksyen.querySelectorAll('[name=aimod]')) r.onchange = () => papar();
 for (const r of seksyen.querySelectorAll('[name=ailatar]')) r.onchange = () => { kini.latar = r.value; papar(); };
 function paparRujukan() {
-  $('ai-adaikon').hidden = !ikon; $('ai-ikon').parentElement.hidden = !!ikon; if (ikon) $('ai-gambarikon').src = ikon.url;
   $('ai-adarujukan').hidden = !rujukan; $('ai-rujukan').parentElement.hidden = !!rujukan; if (rujukan) $('ai-gambarrujukan').src = rujukan.url; segarKosong(); }
 $('ai-buangrujukan').onclick = () => { rujukan = null; paparRujukan(); };
 /* Kosongkan arahan, rujukan dan hasil. Boleh diundur selama 8 saat, kerana gambar yang belum dimuat turun tiada salinan lain. */
 let tamatUndur = () => {};
 $('ai-kosong').onclick = () => {
-  tamatUndur(); const lama = { arahan: $('ai-arahan').value, ubah: $('ai-ubah').value, rujukan, ikon, hasil, kini }, b = document.createElement('button'), n = $('ai-undur');
-  $('ai-arahan').value = $('ai-ubah').value = ''; rujukan = ikon = null; hasil = []; kini = null; paparRujukan(); papar();
+  tamatUndur(); const lama = { arahan: $('ai-arahan').value, ubah: $('ai-ubah').value, rujukan, ikon: modIkon() ? ikonKini() : null, hasil, kini }, b = document.createElement('button'), n = $('ai-undur');
+  $('ai-arahan').value = $('ai-ubah').value = ''; rujukan = null; if (modIkon()) buangIkon(); hasil = []; kini = null; paparRujukan(); papar();
   const habis = () => { clearTimeout(masa); n.hidden = true; tamatUndur = () => {}; }, masa = setTimeout(() => tamatUndur(), 8000);
   tamatUndur = () => { habis(); for (const h of lama.hasil) URL.revokeObjectURL(h.url); };
   b.type = 'button'; b.className = 'pautan'; b.textContent = tr('Undur');
-  b.onclick = () => { habis(); $('ai-arahan').value = lama.arahan; $('ai-ubah').value = lama.ubah; ({ rujukan, ikon, hasil, kini } = lama); paparRujukan(); papar(); };
+  b.onclick = () => { habis(); $('ai-arahan').value = lama.arahan; $('ai-ubah').value = lama.ubah; ({ rujukan, hasil, kini } = lama); pulihIkon(lama.ikon); paparRujukan(); papar(); };
   n.replaceChildren(tr('Dikosongkan.'), ' ', b); n.hidden = false; scrollTo({ top: 0, behavior: 'smooth' });
 };
 $('ai-turun').onclick = () => { const { blob, nama } = fail(); muatTurun(blob, nama); };

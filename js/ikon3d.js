@@ -19,13 +19,18 @@ function pilihKunci(p) {
   }
   return hijau > n * 0.02 && hijau > merah ? 'merah' : 'hijau';
 }
+const BESAR = 768;
 export async function sediaIkon(fail) {
-  const [g, gw, gh] = await buka(fail), s = SISI * 0.8 / Math.max(gw, gh), w = Math.max(1, Math.round(gw * s)), h = Math.max(1, Math.round(gh * s));
-  let k = kanvas(w, h); konteks(k).drawImage(g, 0, 0, w, h);
+  const [g, gw, gh] = await buka(fail), sisi = 614, s0 = sisi / Math.max(gw, gh), kasar = !/svg/.test(fail.type) && Math.max(gw, gh) < 300;
+  let w = Math.max(1, Math.round(gw * s0)), h = Math.max(1, Math.round(gh * s0)), k = kanvas(w, h); konteks(k).drawImage(g, 0, 0, w, h);
   const tepi = kesanWarna(k, w, h), sudut = konteks(k).getImageData(0, 0, 1, 1).data; // JPG dengan latar putih: buang putih di sekeliling ikon
   if (sudut[3] > 250 && tepi.sesuai && !tepi.tepu && Math.min(...tepi.warna) > 238) k = topengWarna(k, tepi, 0.15);
-  const kunci = pilihKunci(konteks(k).getImageData(0, 0, w, h).data), lukis = (warna) => { const o = kanvas(SISI, SISI), c = konteks(o); if (warna) { c.fillStyle = warna; c.fillRect(0, 0, SISI, SISI); } c.drawImage(k, (SISI - w) / 2, (SISI - h) / 2); return o; };
-  return { kunci, url: lukis().toDataURL(), b64: lukis(KUNCI[kunci]).toDataURL('image/jpeg', 0.94).split(',')[1] };
+  const d = konteks(k).getImageData(0, 0, w, h).data, kunci = pilihKunci(d); let x0 = w, y0 = h, x1 = -1, y1 = -1; // ruang kosong di sekeliling ikon tak dikira
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 24) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) throw new Error('ikon kosong');
+  w = x1 - x0 + 1; h = y1 - y0 + 1;
+  const lukis = (n, warna) => { const o = kanvas(n, n), c = konteks(o), z = n * 0.8 / Math.max(w, h); if (warna) { c.fillStyle = warna; c.fillRect(0, 0, n, n); } c.drawImage(k, x0, y0, w, h, (n - w * z) / 2, (n - h * z) / 2, w * z, h * z); return o; };
+  return { kunci, kasar, besar: lukis(BESAR), url: lukis(SISI).toDataURL(), b64: lukis(SISI, KUNCI[kunci]).toDataURL('image/jpeg', 0.94).split(',')[1] };
 }
 /** Versi lutsinar dan putih. Jika AI tak membuat latar sekata, gambar asal dikekalkan ({}). */
 export async function siapIkon(blob) {

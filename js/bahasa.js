@@ -1,10 +1,19 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Set semula': 'Reset',
+  'Masukkan ikon atau logo. Ia jadi 3D terus dalam telefon, tanpa AI dan tanpa kuota.': 'Add an icon or logo. It turns 3D right on your phone, with no AI and no quota.',
+  'Seret ikon untuk pusingkannya.': 'Drag the icon to rotate it.',
+  'Kilau': 'Shine',
+  'Pusing': 'Turn',
+  'Tukar ikon': 'Change icon',
+  'Cuba versi AI': 'Try the AI version',
+  'Menyediakan': 'Preparing',
+  'Sedang dibina': 'Building',
+  'Pelayar ini tak menyokong paparan 3D. Cuba Chrome terkini, atau guna versi AI.': 'This browser doesn\'t support 3D. Try the latest Chrome, or use the AI version.',
   'Jenis': 'Type',
   'Ikon 3D': '3D icon',
   'Pilih gambar ikon': 'Choose an icon image',
-  'Bentuk dan warna ikon ini dikekalkan.': 'This icon\'s shape and colours are kept.',
   'Ubah apa-apa? (jika perlu)': 'Change anything? (optional)',
   'Contoh: warna emas, permukaan kaca': 'Example: gold colour, glass surface',
   'Tukar jadi 3D': 'Make it 3D',
