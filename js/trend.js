@@ -1,6 +1,6 @@
 // Trend: kumpul link video YouTube, kira bilangan dan views mengikut kategori dan app, dan tunjuk yang paling naik.
 import { bahasa, t as tr } from './bahasa.js';
-import { $, RalatPengguna } from './util.js';
+import { $, bukaBorang, RalatPengguna } from './util.js';
 import { salin } from './tag.js';
 import { adaPenghubung, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
 import { bukaYouTube, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
@@ -190,7 +190,7 @@ $('r-link').oninput = () => { ralat(''); semakLink(); };
 export function bukaTrend(id) {
   const x = id ? baca()[id] : null; if (id && (!x || x.padam)) return; kini = id || null; kategoriAuto = ''; ralat('');
   $('r-kepala').textContent = id ? tr('Ubah video') : tr('Tambah link video'); $('r-kotaklink').hidden = !!id; $('r-kotaktajuk').hidden = !id; $('r-ubah').hidden = !id; const auto = id ? !!x.rasmi : !!kunciYouTube(); $('r-kotaktarikh').hidden = auto; $('r-notatarikh').hidden = !auto || !!id; // tarikh sebenar datang dari YouTube
-  $('r-link').value = ''; $('r-tajuk').value = x?.tajuk || ''; $('r-buka').href = x?.url || '#'; medan.app.value = x?.app || ''; medan.kategori.value = x?.kategori || ''; $('r-tarikh').value = x?.tarikh || hariLepas(0); $('r-tarikh').max = hariLepas(0); cip('app'); cip('kategori'); semakLink(); dialog.showModal(); if (!id) $('r-link').focus(); dialog.scrollTop = 0;
+  $('r-link').value = ''; $('r-tajuk').value = x?.tajuk || ''; $('r-buka').href = x?.url || '#'; medan.app.value = x?.app || ''; medan.kategori.value = x?.kategori || ''; $('r-tarikh').value = x?.tarikh || hariLepas(0); $('r-tarikh').max = hariLepas(0); cip('app'); cip('kategori'); semakLink(); bukaBorang(dialog);
 }
 $('r-borang').onsubmit = (e) => {
   e.preventDefault(); const kategori = seragam('kategori', medan.kategori.value), app = seragam('app', medan.app.value), tarikh = $('r-tarikh').value || hariLepas(0), link = kini ? [] : semakLink();
@@ -232,11 +232,11 @@ function paparReward() {
 let kiniW = null; const ralatW = (t) => { $('w-salah').textContent = t; $('w-salah').hidden = !t; };
 function cipW() {
   const v = $('w-app').value.trim().toLowerCase(), ada = new Set(aktifReward().map(([, x]) => x.app.toLowerCase())), s = guna('app').filter((x) => !ada.has(x.toLowerCase())).slice(0, 12); $('w-cip').hidden = !s.length || !!kiniW; // app dalam Trend yang belum ada reward
-  $('w-cip').replaceChildren(...s.map((x) => { const b = buat('button', { type: 'button', onclick: () => { $('w-app').value = x; cipW(); ralatW(''); if (!ikonW) paparIkon(); $('w-rm').focus(); } }, x); b.setAttribute('aria-pressed', x.toLowerCase() === v); return b; }));
+  $('w-cip').replaceChildren(...s.map((x) => { const b = buat('button', { type: 'button', onclick: () => { $('w-app').value = x; cipW(); ralatW(''); if (!ikonW) paparIkon(); } }, x); b.setAttribute('aria-pressed', x.toLowerCase() === v); return b; }));
 }
 export function bukaReward(id) {
   const x = id ? bacaObjek(REWARD)[id] : null; if (id && (!x || x.padam)) return; kiniW = id || null; ralatW(''); $('w-kepala').textContent = id ? tr('Ubah app') : tr('Tambah app'); $('w-padam').hidden = !id;
-  $('w-app').value = x?.app || ''; $('w-rm').value = x ? String(x.rm) : ''; $('w-link').value = x?.link || ''; $('w-kod').value = x?.kod || ''; ikonW = x?.ikon || ''; noCari++; $('w-hasilikon').replaceChildren(); statusIkon(''); tamatCari(); paparIkon(); cipW(); dialogW.showModal(); dialogW.scrollTop = 0; $(id ? 'w-rm' : 'w-app').focus();
+  $('w-app').value = x?.app || ''; $('w-rm').value = x ? String(x.rm) : ''; $('w-link').value = x?.link || ''; $('w-kod').value = x?.kod || ''; ikonW = x?.ikon || ''; noCari++; $('w-hasilikon').replaceChildren(); statusIkon(''); tamatCari(); paparIkon(); cipW(); bukaBorang(dialogW);
 }
 let ikonW = '', noCari = 0; const statusIkon = (t) => { $('w-statusikon').textContent = t; $('w-statusikon').hidden = !t; };
 const tamatCari = () => { $('w-cariikon').disabled = false; $('w-cariikon').textContent = tr('Cari ikon'); };

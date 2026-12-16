@@ -1,6 +1,6 @@
 // Data rasmi video YouTube (views, tajuk, tarikh upload) melalui API key milik pengguna. Hanya ID video dihantar ke Google.
 import { t as tr } from './bahasa.js';
-import { $, RalatPengguna } from './util.js';
+import { $, bukaBorang, RalatPengguna } from './util.js';
 
 const KUNCI = 'setempat-youtube-key', ASAS = 'https://www.googleapis.com/youtube/v3/videos', dialog = $('y-dialog');
 export const kunciYouTube = () => { try { return localStorage.getItem(KUNCI) || ''; } catch { return ''; } };
@@ -26,7 +26,7 @@ export async function dataVideo(id) {
 export const semakYouTube = () => tanya(['jNQXAC9IVRw'], 'id');
 
 const salah = (t) => { $('y-salah').textContent = t; $('y-salah').hidden = !t; };
-export function bukaYouTube() { $('y-key').value = ''; salah(''); dialog.showModal(); dialog.scrollTop = 0; }
+export function bukaYouTube() { $('y-key').value = ''; salah(''); bukaBorang(dialog); }
 $('y-batal').onclick = () => dialog.close();
 $('y-borang').onsubmit = async (e) => {
   e.preventDefault(); const k = $('y-key').value.replace(/\s+/g, ''), b = $('y-sambung'); if (b.disabled) return; if (!k) { salah(tr('Tampal API key dahulu.')); $('y-key').focus(); return; }

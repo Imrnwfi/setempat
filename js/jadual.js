@@ -1,6 +1,6 @@
 // Jadual Kandungan: idea video dan peringkatnya. Disimpan dalam telefon dan diselaraskan bersama data lain.
 import { bahasa, t as tr } from './bahasa.js';
-import { $ } from './util.js';
+import { $, bukaBorang } from './util.js';
 import { bukaReward, bukaTrend, segarPaparan, sediaTrend, segarTrend, tutupTrend } from './trend.js';
 
 const KUNCI = 'setempat-jadual', PAPAR = 'setempat-jadual-paparan', STATUS = ['Idea', 'Rakam', 'Edit', 'Siap'], PLATFORM = ['YouTube', 'TikTok', 'YouTube & TikTok'], LUPUT = 90 * 864e5;
@@ -153,7 +153,7 @@ const pilih = (n, v) => { for (const r of dialog.querySelectorAll(`[name=${n}]`)
 function sunting(id, awal = {}) {
   const x = id ? baca()[id] : { tajuk: '', status: 0, platform: 0, ...awal }; if (!x || x.padam) return; kini = id;
   $('j-kepala').textContent = id ? tr('Ubah video') : tr('Video baharu'); $('j-padam').hidden = !id;
-  $('j-tajuk').value = x.tajuk; $('j-tarikh').value = x.tarikh || ''; $('j-nota').value = x.nota || ''; pilih('jplatform', x.platform || 0); pilih('jstatus', x.status); pantas(); $('j-tukarikon').open = false; $('j-salahikon').hidden = true; dialog.showModal(); if (!id) $('j-tajuk').focus(); else dialog.scrollTop = 0;
+  $('j-tajuk').value = x.tajuk; $('j-tarikh').value = x.tarikh || ''; $('j-nota').value = x.nota || ''; pilih('jplatform', x.platform || 0); pilih('jstatus', x.status); pantas(); $('j-tukarikon').open = false; $('j-salahikon').hidden = true; bukaBorang(dialog);
 }
 function pantas() {
   const v = $('j-tarikh').value, h = new Date().getDay(), senarai = [[tr('Esok'), tempatan(hariLain(1))], [tr('Sabtu ini'), tempatan(hariLain((6 - h + 7) % 7 || 7))], [tr('Minggu depan'), tempatan(isnin(1))], [tr('Tiada'), '']], ada = new Set();

@@ -133,3 +133,6 @@ export function bakiMasa(saat) {
 }
 
 export const nafas = () => new Promise((r) => setTimeout(r));
+
+/** Buka borang tanpa papan kekunci: fokus pada tajuknya, bukan kotak teks pertama. Papan kekunci keluar hanya bila kotak ditekan. */
+export function bukaBorang(dialog) { const h = dialog.querySelector('h2'); h.tabIndex = -1; h.autofocus = true; dialog.showModal(); h.focus({ preventScroll: true }); dialog.scrollTop = 0; }
