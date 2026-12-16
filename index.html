@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Polisi ini menghalang app daripada menghantar data ke pelayan lain. Satu pengecualian: Auphonic, untuk alat Buang Noise, yang menghala hasilnya ke Amazon S3. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src https://www.googleapis.com 'self' blob: https://*.workers.dev https://auphonic.com https://*.auphonic.com https://*.amazonaws.com https://api.github.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src https://www.googleapis.com 'self' blob: https://*.workers.dev https://auphonic.com https://*.auphonic.com https://*.amazonaws.com https://api.github.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data: https://i.ytimg.com; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
 <title>Setempat: alat fail dalam pelayar</title>
 <meta name="description" content="Buang latar gambar dan video, tukar video kepada gambar, simpan teks sebagai .txt dan jana tag YouTube. Fail diproses dalam pelayar; hanya audio untuk Buang Noise dihantar ke Auphonic.">
 <meta name="color-scheme" content="light dark">
@@ -314,7 +314,7 @@
   </div>
   <div id="j-referral" hidden>
     <div id="w-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Masukkan nama app, jumlah RM dan link atau kod awak. App susun dari yang paling tinggi, sekali dengan bilangan video dan views.</p></div>
-    <div id="w-ada"><button type="button" id="w-peluang" hidden></button><ul id="w-senarai"></ul><p class="sr" id="w-status" role="status"></p><p class="malap r-nota">Video dan views dikira daripada semua link dalam Trend yang guna nama app sama.</p></div>
+    <div id="w-ada"><button type="button" id="w-peluang" hidden></button><ul id="w-senarai"></ul><p class="sr" id="w-status" role="status"></p><p class="malap r-nota">Tekan kad untuk lihat videonya. Tekan lama untuk ubah atau padam.</p><p class="malap r-nota">Video dan views dikira daripada semua link dalam Trend yang guna nama app sama.</p></div>
   </div>
   <div id="j-undur" role="status" hidden></div>
   <div id="j-nav"><div role="group" aria-label="Paparan"><label><input type="radio" name="jpapar" value="minggu" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5H20M8.5 3V7M15.5 3V7"/></svg>Minggu</span></label><label><input type="radio" name="jpapar" value="papan"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="4.6" height="16" rx="1.6"/><rect x="9.8" y="4" width="4.6" height="11" rx="1.6"/><rect x="15.6" y="4" width="4.6" height="7" rx="1.6"/></svg>Papan</span></label><button type="button" id="j-tambah" aria-label="Tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button><label><input type="radio" name="jpapar" value="trend"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L9.5 11.5L13 15L20 7.5M15 7H20.5V12.5"/></svg>Trend</span></label><label><input type="radio" name="jpapar" value="referral"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12V18.5A1.5 1.5 0 0 0 6 20H18A1.5 1.5 0 0 0 19.5 18.5V12M3.5 8.5H20.5V12H3.5ZM12 8.5V20M12 8.5C8 8.5 7 4 9.5 4C11.3 4 12 8.5 12 8.5C12 8.5 12.7 4 14.5 4C17 4 16 8.5 12 8.5Z"/></svg>Referral</span></label></div></div>
@@ -447,6 +447,16 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
+<dialog id="g-dialog" class="lembar" aria-labelledby="g-kepala">
+  <div id="g-atas"></div>
+  <div id="g-isi"></div>
+</dialog>
+<dialog id="g-menu" class="soal" aria-labelledby="g-nama">
+  <div id="g-app"><span id="g-ikon"></span><h2 id="g-nama"></h2></div>
+  <button type="button" class="g-pilih" id="g-ubah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L5 15.5L16 4.5A2.1 2.1 0 0 1 19.5 8L8.5 19L4 20Z"/><path d="M14 6.5L17.5 10"/></svg>Ubah maklumat</button>
+  <button type="button" class="g-pilih buang" id="g-padam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5"/><path d="M9 7V4.5H15V7"/><path d="M6.5 7L7.5 20H16.5L17.5 7"/><path d="M10.3 11V16M13.7 11V16"/></svg>Padam app ini</button>
+  <button type="button" class="btn dua" id="g-batal">Batal</button>
+</dialog>
 <dialog id="w-dialog" class="lembar" aria-labelledby="w-kepala"><form id="w-borang" novalidate>
   <h2 id="w-kepala"></h2>
   <div><label class="medan">Nama app<span><input id="w-app" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="w-cip" role="group" aria-label="App dalam Trend"></div></div>
@@ -469,14 +479,14 @@
 </form></dialog>
 <dialog id="r-dialog" class="lembar" aria-labelledby="r-kepala"><form id="r-borang">
   <h2 id="r-kepala"></h2>
-  <div id="r-kotaklink"><label class="medan">Link video<textarea id="r-link" rows="3" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/..."></textarea></label><p class="malap" id="r-kenal" role="status"></p></div>
+  <div id="r-kotaklink"><label class="medan">Link video atau playlist<textarea id="r-link" rows="3" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/..."></textarea></label><p class="malap" id="r-kenal" role="status"></p><div id="r-playlist"></div></div>
   <label class="medan" id="r-kotaktajuk">Tajuk video<span><input id="r-tajuk" type="text" maxlength="150" autocomplete="off"></span></label>
-  <div><label class="medan">Nama app (jika ada)<span><input id="r-app" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="r-cipapp" role="group" aria-label="App yang pernah dipakai"></div></div>
-  <div><label class="medan">Kategori<span><input id="r-kategori" type="text" maxlength="40" autocomplete="off" placeholder="Pilih di bawah atau tulis sendiri"></span></label><div class="r-cip" id="r-cipkategori" role="group" aria-label="Pilih kategori"></div></div>
+  <div><label class="medan">Nama app (jika ada)<span><input id="r-app" type="text" maxlength="200" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="r-cipapp" role="group" aria-label="App yang pernah dipakai"></div></div>
+  <div><label class="medan">Kategori<span><input id="r-kategori" type="text" maxlength="200" autocomplete="off" placeholder="Pilih di bawah atau tulis sendiri"></span></label><p class="malap r-boleh">Boleh pilih lebih daripada satu.</p><div class="r-cip" id="r-cipkategori" role="group" aria-label="Pilih kategori"></div></div>
   <label class="medan" id="r-kotaktarikh">Tarikh upload<span><input id="r-tarikh" type="date"></span></label>
   <p class="malap" id="r-notatarikh" hidden>Tajuk, tarikh upload dan views diambil terus dari YouTube.</p>
   <p class="salah" id="r-salah" role="alert" hidden></p>
-  <div class="berdua"><button type="button" class="btn dua" id="r-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
+  <div class="berdua"><button type="button" class="btn dua" id="r-batal">Batal</button><button type="submit" class="btn" id="r-simpan">Simpan</button></div>
   <div class="s-pautan" id="r-ubah"><a class="pautan" id="r-buka" target="_blank" rel="noopener noreferrer">Buka video</a><button type="button" class="pautan buang" id="r-padam">Padam video ini</button></div>
 </form></dialog>
 <dialog id="j-dialogpadam" class="soal" aria-labelledby="j-tanyapadam">

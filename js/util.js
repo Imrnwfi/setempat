@@ -136,3 +136,18 @@ export const nafas = () => new Promise((r) => setTimeout(r));
 
 /** Buka borang tanpa papan kekunci: fokus pada tajuknya, bukan kotak teks pertama. Papan kekunci keluar hanya bila kotak ditekan. */
 export function bukaBorang(dialog) { const h = dialog.querySelector('h2'); h.tabIndex = -1; h.autofocus = true; dialog.showModal(); h.focus({ preventScroll: true }); dialog.scrollTop = 0; }
+
+/** Tekan lama setengah saat, klik kanan atau kekunci menu. Klik yang menyusul selepas tekan lama diabaikan. */
+export function tekanLama(e, fn) {
+  let masa = 0, mula = null, sudah = false; const henti = () => { clearTimeout(masa); masa = 0; e.classList.remove('ditekan'); }, lama = () => { henti(); if (sudah) return; sudah = true; navigator.vibrate?.(15); fn(); };
+  e.addEventListener('pointerdown', (p) => { sudah = false; if (p.button) return; mula = [p.clientX, p.clientY]; e.classList.add('ditekan'); masa = setTimeout(lama, 500); });
+  e.addEventListener('pointermove', (p) => { if (masa && Math.hypot(p.clientX - mula[0], p.clientY - mula[1]) > 10) henti(); });
+  for (const n of ['pointerup', 'pointercancel', 'pointerleave']) e.addEventListener(n, henti);
+  e.addEventListener('contextmenu', (p) => { p.preventDefault(); lama(); }); e.addEventListener('keydown', () => { sudah = false; });
+  e.addEventListener('click', (p) => { if (sudah) { p.preventDefault(); p.stopImmediatePropagation(); sudah = false; } }, true);
+}
+/** Jari yang diangkat selepas tekan lama menghasilkan klik pada dialog yang baru terbuka. Abaikan selagi tiada sentuhan baharu di dalamnya. */
+export function jagaSentuhan(dialog) {
+  let baharu = false; dialog.addEventListener('pointerdown', () => { baharu = true; }, true); dialog.addEventListener('close', () => { baharu = false; });
+  dialog.addEventListener('click', (e) => { if (e.detail && !baharu) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
