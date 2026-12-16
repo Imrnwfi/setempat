@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Polisi ini menghalang app daripada menghantar data ke pelayan lain. Satu pengecualian: Auphonic, untuk alat Buang Noise, yang menghala hasilnya ke Amazon S3. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' blob: https://*.workers.dev https://auphonic.com https://*.auphonic.com https://*.amazonaws.com https://api.github.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src https://www.googleapis.com 'self' blob: https://*.workers.dev https://auphonic.com https://*.auphonic.com https://*.amazonaws.com https://api.github.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
 <title>Setempat: alat fail dalam pelayar</title>
 <meta name="description" content="Buang latar gambar dan video, tukar video kepada gambar, simpan teks sebagai .txt dan jana tag YouTube. Fail diproses dalam pelayar; hanya audio untuk Buang Noise dihantar ke Auphonic.">
 <meta name="color-scheme" content="light dark">
@@ -297,14 +297,18 @@
   </div>
   <div id="j-papan" hidden><div id="j-tab" role="group" aria-label="Peringkat"></div><div id="j-kad"></div></div>
   <div id="j-trend" hidden>
-    <div id="r-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Tampal link video YouTube dan TikTok, pilih kategori, dan app kira mana yang paling banyak dan tengah naik.</p></div>
+    <div id="r-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Tampal link video YouTube dan pilih kategori. App kira kategori mana yang paling banyak video, paling tinggi views dan tengah naik.</p></div>
     <div id="r-ada">
       <div class="pilih" role="group" aria-label="Tempoh"><label><input type="radio" name="rtempoh" value="7"><span>7 hari</span></label><label><input type="radio" name="rtempoh" value="30" checked><span>30 hari</span></label><label><input type="radio" name="rtempoh" value="0"><span>Semua</span></label></div>
-      <div id="r-juara"><p id="r-label"></p><p id="r-namajuara"></p><p id="r-sebab"></p></div>
+      <div id="r-kad"><div id="r-juara"></div><div id="r-tinggi"></div></div>
+      <div id="r-sambung"><p>Nak lihat views? Sambungkan YouTube sekali sahaja, percuma.</p><button type="button" class="pautan" id="r-sambungkan">Sambung YouTube</button></div>
       <p id="r-jumlah"></p>
       <div class="pilih" role="group" aria-label="Kira ikut"><label><input type="radio" name="rikut" value="kategori" checked><span>Ikut kategori</span></label><label><input type="radio" name="rikut" value="app"><span>Ikut app</span></label></div>
+      <div id="r-susun"><span id="r-labelsusun">Susun</span><div class="pilih" role="group" aria-labelledby="r-labelsusun"><label><input type="radio" name="rsusun" value="video" checked><span>Video</span></label><label><input type="radio" name="rsusun" value="views"><span>Views</span></label><label><input type="radio" name="rsusun" value="purata"><span>Purata</span></label></div></div>
       <div id="r-senarai"></div>
-      <p class="malap r-nota">Dikira daripada link yang awak masukkan, bukan semua video di YouTube dan TikTok.</p>
+      <div id="r-bawahviews"><p class="malap" id="r-masaviews" role="status"></p><button type="button" class="pautan" id="r-segar">Kemas kini views</button></div>
+      <p class="salah" id="r-ralatviews" role="alert" hidden></p>
+      <p class="malap r-nota" id="r-nota"></p>
     </div>
   </div>
   <div id="j-undur" role="status" hidden></div>
@@ -437,13 +441,23 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
+<dialog id="y-dialog" class="lembar" aria-labelledby="y-kepala"><form id="y-borang">
+  <h2 id="y-kepala">Sambung YouTube</h2>
+  <p class="malap">Percuma, guna akaun Google awak. Pasang sekali di setiap device.</p>
+  <div><h3>1. Aktifkan YouTube Data API v3</h3><p>Log masuk dan buat projek jika diminta, kemudian tekan Enable.</p><a class="pautan" href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener noreferrer">Buka Google Cloud</a></div>
+  <div><h3>2. Buat API key</h3><p>Tekan Create credentials, kemudian API key. Di API restrictions, pilih YouTube Data API v3 sahaja supaya key ini tak boleh diguna untuk perkara lain.</p><a class="pautan" href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener noreferrer">Buka Credentials</a></div>
+  <div><h3>3. Tampal di sini</h3><label class="medan">API key<span><input id="y-key" type="password" autocomplete="off" spellcheck="false"></span></label></div>
+  <p class="salah" id="y-salah" role="alert" hidden></p>
+  <div class="berdua"><button type="button" class="btn dua" id="y-batal">Batal</button><button type="submit" class="btn" id="y-sambung">Sambung</button></div>
+</form></dialog>
 <dialog id="r-dialog" class="lembar" aria-labelledby="r-kepala"><form id="r-borang">
   <h2 id="r-kepala"></h2>
   <div id="r-kotaklink"><label class="medan">Link video<textarea id="r-link" rows="3" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/..."></textarea></label><p class="malap" id="r-kenal" role="status"></p></div>
   <label class="medan" id="r-kotaktajuk">Tajuk video<span><input id="r-tajuk" type="text" maxlength="150" autocomplete="off"></span></label>
   <div><label class="medan">Nama app (jika ada)<span><input id="r-app" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="r-cipapp" role="group" aria-label="App yang pernah dipakai"></div></div>
   <div><label class="medan">Kategori<span><input id="r-kategori" type="text" maxlength="40" autocomplete="off" placeholder="Pilih di bawah atau tulis sendiri"></span></label><div class="r-cip" id="r-cipkategori" role="group" aria-label="Pilih kategori"></div></div>
-  <div><label class="medan">Tarikh upload<span><input id="r-tarikh" type="date"></span></label><p class="malap" id="r-notatarikh" hidden>Tarikh video TikTok diambil terus dari link.</p></div>
+  <label class="medan" id="r-kotaktarikh">Tarikh upload<span><input id="r-tarikh" type="date"></span></label>
+  <p class="malap" id="r-notatarikh" hidden>Tajuk, tarikh upload dan views diambil terus dari YouTube.</p>
   <p class="salah" id="r-salah" role="alert" hidden></p>
   <div class="berdua"><button type="button" class="btn dua" id="r-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
   <div class="s-pautan" id="r-ubah"><a class="pautan" id="r-buka" target="_blank" rel="noopener noreferrer">Buka video</a><button type="button" class="pautan buang" id="r-padam">Padam video ini</button></div>

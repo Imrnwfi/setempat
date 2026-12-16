@@ -140,7 +140,7 @@ function pantas() {
 }
 $('j-tarikh').oninput = pantas;
 $('j-tambah').onclick = () => { if (paparan === 'trend') bukaTrend(); else sunting(null, { status: paparan === 'papan' ? peringkat : 0 }); };
-sediaTrend({ undur, punca });
+sediaTrend({ undur });
 $('j-borang').onsubmit = (e) => {
   e.preventDefault(); const t = $('j-tajuk').value.trim(); if (!t) { $('j-tajuk').focus(); return; }
   const isi = { tajuk: t, tarikh: $('j-tarikh').value, nota: $('j-nota').value.trim(), platform: nilai('jplatform'), status: nilai('jstatus') };

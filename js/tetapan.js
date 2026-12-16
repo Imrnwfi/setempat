@@ -5,10 +5,11 @@ import { cariYouTube } from './carian.js';
 import { lapang, semakVersi } from './kemaskini.js';
 import { selarasSekarang, statusSelaras } from './invois.js';
 import { alamatAi, bukaSambungAi, putusAi, semakAi } from './jana.js';
+import { bukaYouTube, kunciYouTube, putusYouTube, semakYouTube } from './youtube.js';
 import { akaunAuphonic, putusAuphonic, semakAuphonic } from './noise.js';
 
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter(Boolean)); return e; };
-const keadaan = { awan: null, suara: null }; // null: belum disemak, { baik, teks }
+const keadaan = { awan: null, suara: null, video: null }; // null: belum disemak, { baik, teks }
 let buka = false, giliran = 0;
 const mesej = (e) => { if (e instanceof RalatPengguna) return `${e.message} ${e.cara || ''}`.trim(); console.warn(e); return tr('Tak menjadi. Cuba lagi.'); };
 
@@ -28,6 +29,8 @@ function papar() {
       aksi: g.ada ? [butang(tr('Selaraskan sekarang'), selarasSekarang), pautan(tr('Urus'), '#invois/selaras')] : [pautan(tr('Sambung'), '#invois/selaras')] }),
     kad({ tajuk: 'Cloudflare', guna: tr('Untuk Jana Gambar dan carian dalam Tag YouTube.'), ada: !!ai, s: keadaan.awan, butiran: ai ? [ai, keadaan.awan?.baik && keadaan.awan.teks] : [],
       aksi: ai ? [butang(tr('Semak'), semakAwan), putus(() => { putusAi(); keadaan.awan = null; })] : [pautan(tr('Sambung'), '#jana', bukaSambungAi)] }),
+    kad({ tajuk: 'YouTube', guna: tr('Untuk views, tajuk dan tarikh video dalam Trend.'), ada: !!kunciYouTube(), s: keadaan.video, butiran: [],
+      aksi: kunciYouTube() ? [butang(tr('Semak'), semakVideo), putus(() => { putusYouTube(); keadaan.video = null; })] : [butang(tr('Sambung'), bukaYouTube)] }),
     kad({ tajuk: 'Auphonic', guna: tr('Untuk Buang Noise. Perlu diisi di setiap device.'), ada: !!au, s: keadaan.suara, butiran: [keadaan.suara?.baik && keadaan.suara.teks],
       aksi: au ? [butang(tr('Semak'), semakSuara), putus(() => { putusAuphonic(); keadaan.suara = null; })] : [pautan(tr('Sambung'), '#noise')] }));
 }
@@ -35,6 +38,10 @@ async function semakAwan() {
   const no = ++giliran; keadaan.awan = null; papar(); let h;
   try { await semakAi(); h = { baik: true, teks: await cariYouTube(['kwsp']).then((x) => (x[0]?.length ? tr('Carian YouTube berfungsi.') : tr('Carian YouTube tak menjawab. Jana Gambar masih boleh digunakan.')), (e) => (e.message === 'lama' ? tr('Carian YouTube belum ada dalam worker awak.') : tr('Carian YouTube tak menjawab. Jana Gambar masih boleh digunakan.'))) }; } catch (e) { h = { baik: false, teks: mesej(e) }; }
   if (no === giliran && alamatAi()) { keadaan.awan = h; papar(); }
+}
+async function semakVideo() {
+  keadaan.video = null; papar(); let h; try { await semakYouTube(); h = { baik: true }; } catch (e) { h = { baik: false, teks: mesej(e) }; }
+  if (kunciYouTube()) { keadaan.video = h; papar(); }
 }
 async function semakSuara() {
   keadaan.suara = null; papar(); let h;
@@ -47,9 +54,10 @@ $('e-semak').onclick = async () => {
   b.disabled = false;
 };
 addEventListener('setempat-status', papar);
+addEventListener('setempat-youtube', () => { if (buka) semakVideo(); });
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. */
 export function modTetapan(x) {
   const baru = x && !buka; buka = x; if (!baru) return;
   $('e-notaversi').textContent = ''; semakVersi().then((v) => { $('e-versi').textContent = v.asal; }, () => {});
-  papar(); if (alamatAi()) semakAwan(); if (akaunAuphonic()) semakSuara();
+  papar(); if (alamatAi()) semakAwan(); if (kunciYouTube()) semakVideo(); if (akaunAuphonic()) semakSuara();
 }
