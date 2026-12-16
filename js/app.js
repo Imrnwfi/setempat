@@ -32,7 +32,7 @@ const ALAT = {
   invois: { tajuk: tr('Invoice'), seksyen: 'invois', warna: '#C5D86D' },
   noise: { tajuk: tr('Buang Noise'), seksyen: 'noise', warna: '#0F6E7C' },
   rakam: { tajuk: tr('Rakam Suara'), seksyen: 'rakam', warna: '#5A3E9E' },
-  jadual: { tajuk: tr('Jadual Kandungan'), seksyen: 'jadual', warna: '#FFE08A' },
+  jadual: { tajuk: tr('Jadual Kandungan'), seksyen: 'jadual', warna: '#FFFFFF' },
   tetapan: { tajuk: tr('Tetapan'), seksyen: 'tetapan', warna: '#D5D9E0' },
   tag: { tajuk: tr('Tag YouTube'), seksyen: 'tag', warna: '#C9352A' },
 };
@@ -46,7 +46,7 @@ function laluan() {
   document.body.dataset.alat = id;
   $('tajuk').textContent = a.tajuk;
   document.title = id === 'utama' ? tr('Setempat: alat fail dalam pelayar') : `${a.tajuk}, Setempat`;
-  document.querySelector('meta[name=theme-color]').content = id === 'utama' && GELAP.matches ? '#0A1024' : a.warna;
+  document.querySelector('meta[name=theme-color]').content = a.warna === '#FFFFFF' && GELAP.matches ? '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
   if (a.seksyen === 'thumbnail') modPenyunting(id);
   modRakam(id === 'rakam'); modJadual(id === 'jadual'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');

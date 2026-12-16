@@ -288,37 +288,36 @@
 
 <!-- Jadual Kandungan -->
 <section id="jadual" class="alat satu-lajur" data-keadaan="mula" hidden>
-  <div id="j-atas"><div class="pilih" role="group" aria-label="Paparan"><label><input type="radio" name="jpapar" value="minggu" checked><span>Minggu</span></label><label><input type="radio" name="jpapar" value="papan"><span>Papan</span></label><label><input type="radio" name="jpapar" value="trend"><span>Trend</span></label></div><button type="button" class="btn" id="j-tambah">Tambah</button></div>
   <p class="salah" id="j-salah" role="alert" hidden>Ruang telefon penuh, jadi perubahan ini tak disimpan.</p>
   <div id="j-minggu">
-    <div class="j-bulan"><h2 id="j-bulan" role="status"></h2><button type="button" class="pautan" id="j-kini" hidden>Minggu ini</button><button type="button" id="j-dulu" aria-label="Minggu sebelum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" id="j-depan" aria-label="Minggu selepas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div>
-    <div id="j-strip"></div>
+    <div class="j-kalendar"><div class="j-bulan"><h2 id="j-bulan" role="status"></h2><button type="button" class="pautan" id="j-kini" hidden>Minggu ini</button><button type="button" id="j-dulu" aria-label="Minggu sebelum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" id="j-depan" aria-label="Minggu selepas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div>
+    <div id="j-strip"></div></div>
     <div id="j-senarai"></div>
   </div>
   <div id="j-papan" hidden><div id="j-tab" role="group" aria-label="Peringkat"></div><div id="j-kad"></div></div>
   <div id="j-trend" hidden>
-    <div class="pilih" id="r-bahagian" role="group" aria-label="Bahagian"><label><input type="radio" name="rbahagian" value="video" checked><span>Video</span></label><label><input type="radio" name="rbahagian" value="referral"><span>Referral</span></label></div>
-    <div id="r-video">
     <div id="r-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Tampal link video YouTube dan pilih kategori. App kira kategori mana yang paling banyak video, paling tinggi views dan tengah naik.</p></div>
     <div id="r-ada">
-      <div class="pilih" role="group" aria-label="Tempoh"><label><input type="radio" name="rtempoh" value="7"><span>7 hari</span></label><label><input type="radio" name="rtempoh" value="30" checked><span>30 hari</span></label><label><input type="radio" name="rtempoh" value="0"><span>Semua</span></label></div>
-      <div id="r-kad"><div id="r-juara"></div><div id="r-tinggi"></div></div>
-      <div id="r-sambung"><p>Nak lihat views? Sambungkan YouTube sekali sahaja, percuma.</p><button type="button" class="pautan" id="r-sambungkan">Sambung YouTube</button></div>
-      <p id="r-jumlah"></p>
-      <div class="pilih" role="group" aria-label="Kira ikut"><label><input type="radio" name="rikut" value="kategori" checked><span>Ikut kategori</span></label><label><input type="radio" name="rikut" value="app"><span>Ikut app</span></label></div>
-      <div id="r-susun"><span id="r-labelsusun">Susun</span><div class="pilih" role="group" aria-labelledby="r-labelsusun"><label><input type="radio" name="rsusun" value="video" checked><span>Video</span></label><label><input type="radio" name="rsusun" value="views"><span>Views</span></label><label><input type="radio" name="rsusun" value="purata"><span>Purata</span></label></div></div>
+      <div class="r-alat"><span class="pl"><select id="r-tempoh" aria-label="Tempoh"><option value="7">7 hari</option><option value="30" selected>30 hari</option><option value="0">Semua masa</option></select></span><div id="r-lihat" role="group" aria-label="Paparan Trend"><label><input type="radio" name="rlihat" value="senarai" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6H20M8.5 12H20M8.5 18H20M4 6H4.1M4 12H4.1M4 18H4.1"/></svg>Senarai</span></label><label><input type="radio" name="rlihat" value="gelembung"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="10" r="5.5"/><circle cx="17.5" cy="16" r="3.5"/><circle cx="17.5" cy="6" r="1.8"/></svg>Gelembung</span></label></div></div>
+      <div id="r-atas"><section id="r-wira" class="kad"><div id="r-jumlah"></div><div id="r-graf"><div id="r-bar" aria-hidden="true"></div><small id="r-labelbar"></small></div></section>
+      <div id="r-kad"><section id="r-juara" class="kad"></section><section id="r-tinggi" class="kad"></section></div></div>
+      <div id="r-sambung" class="kad"><p>Nak lihat views? Sambungkan YouTube sekali sahaja, percuma.</p><button type="button" class="pautan" id="r-sambungkan">Sambung YouTube</button></div>
+      <div class="r-alat r-tajuk"><span class="pl"><select id="r-ikut" aria-label="Kira ikut"><option value="kategori" selected>Kategori</option><option value="app">App</option></select></span><span class="pl"><select id="r-susun" aria-label="Susun ikut"><option value="video">Bilangan video</option><option value="views" selected>Jumlah views</option><option value="purata">Purata views</option></select></span></div>
+      <p id="r-soal" hidden></p>
+      <div id="r-gelembung" role="group" aria-label="Gelembung" hidden></div>
+      <section id="r-panel" class="kad" aria-live="polite" hidden></section>
       <div id="r-senarai"></div>
       <div id="r-bawahviews"><p class="malap" id="r-masaviews" role="status"></p><button type="button" class="pautan" id="r-segar">Kemas kini views</button></div>
       <p class="salah" id="r-ralatviews" role="alert" hidden></p>
       <p class="malap r-nota" id="r-nota"></p>
     </div>
-    </div>
-    <div id="r-referral" hidden>
-      <div id="w-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Masukkan nama app dan referral reward. App susun dari yang paling tinggi, sekali dengan bilangan video dan views.</p></div>
-      <div id="w-ada"><p id="w-jumlah"></p><ul id="w-senarai"></ul><p class="malap r-nota">Video dan views dikira daripada semua link dalam bahagian Video yang guna nama app sama.</p></div>
-    </div>
+  </div>
+  <div id="j-referral" hidden>
+    <div id="w-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Masukkan nama app, referral reward dan link atau kod awak. App susun dari yang paling tinggi, sekali dengan bilangan video dan views.</p></div>
+    <div id="w-ada"><button type="button" id="w-peluang" hidden></button><ul id="w-senarai"></ul><p class="sr" id="w-status" role="status"></p><p class="malap r-nota">Video dan views dikira daripada semua link dalam Trend yang guna nama app sama.</p></div>
   </div>
   <div id="j-undur" role="status" hidden></div>
+  <div id="j-nav"><div role="group" aria-label="Paparan"><label><input type="radio" name="jpapar" value="minggu" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5H20M8.5 3V7M15.5 3V7"/></svg>Minggu</span></label><label><input type="radio" name="jpapar" value="papan"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="4.6" height="16" rx="1.6"/><rect x="9.8" y="4" width="4.6" height="11" rx="1.6"/><rect x="15.6" y="4" width="4.6" height="7" rx="1.6"/></svg>Papan</span></label><button type="button" id="j-tambah" aria-label="Tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button><label><input type="radio" name="jpapar" value="trend"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L9.5 11.5L13 15L20 7.5M15 7H20.5V12.5"/></svg>Trend</span></label><label><input type="radio" name="jpapar" value="referral"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12V18.5A1.5 1.5 0 0 0 6 20H18A1.5 1.5 0 0 0 19.5 18.5V12M3.5 8.5H20.5V12H3.5ZM12 8.5V20M12 8.5C8 8.5 7 4 9.5 4C11.3 4 12 8.5 12 8.5C12 8.5 12.7 4 14.5 4C17 4 16 8.5 12 8.5Z"/></svg>Referral</span></label></div></div>
 </section>
 
 <!-- Jana Gambar -->
@@ -448,10 +447,12 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
-<dialog id="w-dialog" class="lembar" aria-labelledby="w-kepala"><form id="w-borang">
+<dialog id="w-dialog" class="lembar" aria-labelledby="w-kepala"><form id="w-borang" novalidate>
   <h2 id="w-kepala"></h2>
   <div><label class="medan">Nama app<span><input id="w-app" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="w-cip" role="group" aria-label="App dalam Trend"></div></div>
   <label class="medan">Referral reward (RM)<span><input id="w-rm" type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="Contoh: 10"></span></label>
+  <label class="medan">Link referral (jika ada)<span><input id="w-link" type="url" inputmode="url" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://"></span></label>
+  <label class="medan">Kod referral (jika ada)<span><input id="w-kod" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"></span></label>
   <p class="salah" id="w-salah" role="alert" hidden></p>
   <div class="berdua"><button type="button" class="btn dua" id="w-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
   <button type="button" class="pautan buang" id="w-padam">Padam app ini</button>
