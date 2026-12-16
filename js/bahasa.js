@@ -1,6 +1,13 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Bentuk': 'Shape',
+  'Petak': 'Square',
+  'Bulat': 'Round',
+  'Bucu': 'Corners',
+  'Tajam': 'Sharp',
+  'Lembut': 'Soft',
+  'Warna tapak': 'Base colour',
   'Set semula': 'Reset',
   'Masukkan ikon atau logo. Ia jadi 3D terus dalam telefon, tanpa AI dan tanpa kuota.': 'Add an icon or logo. It turns 3D right on your phone, with no AI and no quota.',
   'Seret ikon untuk pusingkannya.': 'Drag the icon to rotate it.',

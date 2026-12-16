@@ -54,7 +54,7 @@ export function pemapar(kanvas) {
   function siap({ p, u }, t, sisi, ux, uy) {
     const y = t.pusing * Math.PI / 180, x = t.condong * Math.PI / 180, [cy, sy, cx, sx] = [Math.cos(y), Math.sin(y), Math.cos(x), Math.sin(x)];
     g.useProgram(p); [...'SABC'].forEach((n, i) => g.uniform1i(u[n], i)); g.uniform2f(u.R, sisi, sisi); g.uniform2f(u.U, ux, uy); g.uniform1f(u.L, aras);
-    const d = 0.1 + t.tebal / 100 * 0.5; g.uniform3f(u.T, d, 0.05 + t.tebal / 100 * 0.13, 0.04 + t.tebal / 100 * 0.1); g.uniform3f(u.G, t.kilau / 100 * 1.6, Math.min(0.055, d * 0.4), 4.75);
+    const d = 0.1 + t.tebal / 100 * 0.5; g.uniform3f(u.T, d, 0.05 + t.tebal / 100 * 0.13, 0.04 + t.tebal / 100 * 0.1); g.uniform3f(u.G, t.kilau / 100 * 1.6, Math.min(0.055 * (t.tepi ?? 1), d * 0.4), 4.75);
     g.uniformMatrix3fv(u.M, false, [cy, 0, -sy, sy * sx, cx, cy * sx, sy * cx, -sx, cy * cx]);
   }
   return {

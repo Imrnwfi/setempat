@@ -3,15 +3,24 @@ import { t as tr } from './bahasa.js';
 import { $, keBlob, muatTurun } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { sediaIkon } from './ikon3d.js';
-import { bina } from './bentuk3d.js';
+import { adaTapak, bina, ubahBentuk, warnaTapak } from './bentuk3d.js';
 import { pemapar } from './papar3d.js';
 
 const k = $('i3-kanvas'), LARAS = ['tebal', 'kilau', 'pusing', 'condong'], ASAL = Object.fromEntries(LARAS.map((n) => [n, Number($(`i3-${n}`).value)])), SISI = 1024;
-let t = { ...ASAL }, p = null, data = null, ikon = null, bingkai = 0, halus = 0, nombor = 0, maklum = () => {};
+const BENTUK = { bentuk: 'asal', bucu: 35, tepi: 1 };
+let t = { ...ASAL, ...BENTUK }, p = null, asas = null, data = null, ikon = null, bingkai = 0, halus = 0, nombor = 0, maklum = () => {};
 export const ikonKini = () => ikon;
 export const bilaIkon = (fn) => { maklum = fn; };
 const salah = (m) => { $('i3-salah').textContent = m; $('i3-salah').hidden = !m; };
 
+/** Bina semula tapak mengikut bentuk yang dipilih, kemudian lukis. */
+function bentukkan() {
+  if (!asas) return; t.tepi = t.bentuk === 'petak' && !t.bucu ? 0.3 : 1; data = ubahBentuk(asas, t); alat()?.data(data);
+  for (const r of document.querySelectorAll('[name=i3bentuk]')) r.checked = r.value === t.bentuk;
+  for (const r of document.querySelectorAll('[name=i3bucu]')) r.checked = Number(r.value) === t.bucu;
+  $('i3-bucu').hidden = t.bentuk !== 'petak'; $('i3-tapak').hidden = t.bentuk === 'asal' || asas.adaTapak; $('i3-warnatapak').value = t.tapak; lukis();
+}
+function pasang(d, tetap) { asas = d; d.adaTapak = adaTapak(d); t = tetap || { ...ASAL, ...BENTUK, tapak: warnaTapak(d) }; }
 function alat() { if (p && !p.hilang()) return p; p = pemapar(k); if (p && data) p.data(data); return p; }
 function lukis() {
   kongsi?.semula(); for (const n of LARAS) $(`i3-${n}`).value = t[n];
@@ -37,16 +46,19 @@ $('ai-ikon').onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = ''; if (!f) return; const no = ++nombor, b = $('ai-ikon').parentElement.firstChild; salah(''); b.textContent = tr('Sedang dibina');
   try {
     const baru = await sediaIkon(f); await new Promise((r) => requestAnimationFrame(() => setTimeout(r))); const d = bina(baru.besar, baru.kasar); if (no !== nombor) return;
-    data = d; ikon = baru; t = { ...ASAL };
-    if (p && !p.hilang()) p.data(d); else if (!alat()) { salah(tr('Pelayar ini tak menyokong paparan 3D. Cuba Chrome terkini, atau guna versi AI.')); }
-    papar(); lukis();
+    pasang(d); data = d; ikon = baru;
+    if (!alat()) { salah(tr('Pelayar ini tak menyokong paparan 3D. Cuba Chrome terkini, atau guna versi AI.')); }
+    papar(); bentukkan();
   } catch (r) { console.warn(r); salah(tr('Gambar ini tak dapat dibuka. Cuba JPG, PNG atau WebP.')); }
   b.textContent = tr('Pilih gambar ikon');
 };
-export function buangIkon() { nombor++; ikon = data = null; salah(''); papar(); }
-export function pulihIkon(x) { if (!x) return; ikon = x; data = bina(x.besar, x.kasar); alat()?.data(data); papar(); lukis(); }
+export function buangIkon() { nombor++; ikon = asas = data = null; salah(''); papar(); }
+export function pulihIkon(x) { if (!x) return; ikon = x; pasang(bina(x.besar, x.kasar), t); papar(); bentukkan(); }
 $('ai-buangikon').onclick = buangIkon;
-$('i3-asal').onclick = () => { t = { ...ASAL }; lukis(); };
+$('i3-asal').onclick = () => { t = { ...ASAL, ...BENTUK, tapak: warnaTapak(asas) }; bentukkan(); };
+for (const r of document.querySelectorAll('[name=i3bentuk]')) r.onchange = () => { t.bentuk = r.value; bentukkan(); };
+for (const r of document.querySelectorAll('[name=i3bucu]')) r.onchange = () => { t.bucu = Number(r.value); bentukkan(); };
+let tunda = 0; $('i3-warnatapak').oninput = (e) => { t.tapak = e.target.value; clearTimeout(tunda); tunda = setTimeout(bentukkan, 60); };
 for (const n of LARAS) $(`i3-${n}`).oninput = (e) => { t[n] = Number(e.target.value); lukis(); };
 for (const r of document.querySelectorAll('[name=i3latar]')) r.onchange = () => { kongsi.semula(); papar(); };
 let mula = null; const had = (v, a) => Math.max(-a, Math.min(a, v));

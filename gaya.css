@@ -492,3 +492,4 @@ legend{padding:0 0 8px;font-weight:600}
 #i3-petua{margin-top:-6px;text-align:center;font-size:14px}#i3 fieldset{margin:0;padding:0;border:0}
 #i3-laras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}.i3-luncur span{display:block;font-weight:600}.i3-luncur input{width:100%;height:36px;margin:0;accent-color:var(--biru-teks)}
 @media (min-width:860px){#ai-mod{max-width:436px;padding:28px 28px 0}#i3{padding:20px 28px 28px}}
+#i3-tapak{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;font-weight:600}#i3-tapak[hidden]{display:none}#i3-tapak input{width:72px;height:44px;padding:4px;border:2px solid var(--biru-teks);border-radius:10px;background:none}
