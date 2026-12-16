@@ -7,7 +7,7 @@ import { bukaYouTube, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js
 
 const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', LIHAT = 'setempat-trend-paparan', VIEWS = 'setempat-trend-views', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
 const dialog = $('r-dialog'), medan = { app: $('r-app'), kategori: $('r-kategori') };
-const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x !== null && x !== false)); return e; };
+const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x || x === 0)); return e; };
 const bacaObjek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
 const baca = () => bacaObjek(KUNCI);
 let undur = () => {}, tempoh = 30, ikut = 'kategori', susun = 'views', lihat = 'senarai', dipilih = '', terbuka = new Set();
