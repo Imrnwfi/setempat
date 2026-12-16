@@ -94,20 +94,25 @@ function geser(luar, kad, id, status) {
   kad.onpointercancel = () => { if (m) siap(); };
   luar.addEventListener('click', (e) => { if (sudah) { e.preventDefault(); e.stopPropagation(); sudah = false; } }, true);
 }
-const HADSIAP = 5; // dalam Semua, video siap yang lama tak menimbun
 const tapisPapan = (n) => { peringkat = n; papar(); $('j-tab').children[n + 1].scrollIntoView({ block: 'nearest', inline: 'nearest' }); };
+const bukaBulan = new Map(); // bulan yang pengguna buka atau lipat sendiri
+/** Video siap dikumpul ikut bulan; bulan ini terbuka, bulan lama dilipat. */
+function siapIkutBulan(siap) {
+  const m = new Map(), kini = tempatan(new Date()).slice(0, 7), tarikh = (x) => x.tarikh || tempatan(new Date(x.m));
+  for (const v of siap.sort((a, b) => tarikh(b[1]).localeCompare(tarikh(a[1])) || b[1].m - a[1].m)) { const k = tarikh(v[1]).slice(0, 7); m.set(k, [...(m.get(k) || []), v]); }
+  const asal = [...m.keys()].find((k) => k <= kini);
+  return [...m].map(([k, s]) => {
+    const [th, bl] = k.split('-'), d = buat('details', { className: 'j-bln', open: bukaBulan.get(k) ?? k >= (asal || '') }, buat('summary', {}, buat('b', {}, `${PENUH[bl - 1]}${th === kini.slice(0, 4) ? '' : ` ${th}`}`), buat('span', {}, tr(s.length === 1 ? '1 video' : '{0} video', s.length))), buat('div', {}, ...s.map(kadPapan)));
+    d.firstChild.onclick = () => bukaBulan.set(k, !d.open); return d;
+  });
+}
 function paparPapan(ada) {
-  const kira = STATUS.map((_, n) => ada.filter(([, x]) => x.status === n)), tab = $('j-tab'), bulan = new Date();
+  const kira = STATUS.map((_, n) => ada.filter(([, x]) => x.status === n)), tab = $('j-tab');
   if (!tab.children.length) tab.append(...['Semua', ...STATUS].map((_, n) => buat('button', { type: 'button', onclick: () => tapisPapan(n - 1) }))); // butang yang sama dikekalkan supaya fokus tak terputus
-  [...tab.children].forEach((b, n) => { b.textContent = `${tr(n ? STATUS[n - 1] : 'Semua')} ${n ? kira[n - 1].length : ada.length}`; b.setAttribute('aria-pressed', n === peringkat + 1); });
-  const siap = kira[3].sort((a, b) => b[1].m - a[1].m), isi = [];
-  if (peringkat < 0) {
-    isi.push(...ada.filter(([, x]) => x.status < 3).sort(ikutTarikh).map(kadPapan), ...siap.slice(0, HADSIAP).map(kadPapan));
-    if (siap.length > HADSIAP) isi.push(buat('button', { type: 'button', className: 'pautan', onclick: () => { tapisPapan(3); scrollTo(0, 0); } }, tr('Lihat semua {0} video siap', siap.length)));
-  } else isi.push(...(peringkat === 3 ? siap : kira[peringkat].sort(ikutTarikh)).map(kadPapan));
-  if (!isi.length) isi.push(kosong(ada.length ? tr('Tiada video di peringkat ini.') : tr('Tulis satu idea dahulu. Kemudian gerakkan dari Idea ke Rakam, Edit dan Siap.')));
-  else if (peringkat === 3) isi.unshift(buat('p', {}, tr('{0} video siap bulan ini', siap.filter(([, x]) => { const d = x.tarikh ? new Date(`${x.tarikh}T12:00`) : new Date(x.m); return d.getMonth() === bulan.getMonth() && d.getFullYear() === bulan.getFullYear(); }).length)));
-  else isi.push(buat('p', {}, tr('Tekan peringkat pada kad untuk pindahkan video.')));
+  [...tab.children].forEach((b, n) => { b.textContent = `${tr(n ? STATUS[n - 1] : 'Semua')} ${n ? kira[n - 1].length : ada.length - kira[3].length}`; b.setAttribute('aria-pressed', n === peringkat + 1); });
+  const belum = ada.length - kira[3].length, isi = peringkat === 3 ? siapIkutBulan(kira[3]) : (peringkat < 0 ? ada.filter(([, x]) => x.status < 3) : kira[peringkat]).sort(ikutTarikh).map(kadPapan);
+  if (!isi.length) isi.push(kosong(!ada.length ? tr('Tulis satu idea dahulu. Kemudian gerakkan dari Idea ke Rakam, Edit dan Siap.') : peringkat < 0 && !belum ? tr('Semua video dah siap. Tekan + untuk idea baharu.') : tr('Tiada video di peringkat ini.')));
+  else if (peringkat < 3) isi.push(buat('p', {}, tr('Tekan peringkat pada kad untuk pindahkan video.')));
   $('j-kad').replaceChildren(...isi);
 }
 function papar() {
