@@ -49,7 +49,6 @@ const KAMUS = {
   'Tulis satu idea dahulu. Kemudian gerakkan dari Idea ke Rakam, Edit dan Siap.': 'Start with one idea. Then move it from Idea to Record, Edit and Done.',
   'Idea': 'Idea',
   'Rakam': 'Record',
-  'Lain-lain': 'Other',
   'Ke {0}': 'To {0}',
   'Pindahkan {0} ke {1}': 'Move {0} to {1}',
   'Dipindahkan ke {0}.': 'Moved to {0}.',

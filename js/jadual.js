@@ -2,7 +2,7 @@
 import { bahasa, t as tr } from './bahasa.js';
 import { $ } from './util.js';
 
-const KUNCI = 'setempat-jadual', PAPAR = 'setempat-jadual-paparan', STATUS = ['Idea', 'Rakam', 'Edit', 'Siap'], PLATFORM = ['YouTube', 'TikTok', 'Lain-lain'], LUPUT = 90 * 864e5;
+const KUNCI = 'setempat-jadual', PAPAR = 'setempat-jadual-paparan', STATUS = ['Idea', 'Rakam', 'Edit', 'Siap'], PLATFORM = ['YouTube', 'TikTok', 'YouTube & TikTok'], LUPUT = 90 * 864e5;
 const seksyen = $('jadual'), dialog = $('j-dialog');
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak); return e; };
 // Sentiasa baca semula sebelum menulis, sebab selaras boleh menukar data pada bila-bila masa.
@@ -28,12 +28,14 @@ const isnin = (n = 0) => hariLain(n * 7 - (new Date().getDay() + 6) % 7);
 const PENUH = { ms: ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] }[bahasa === 'en' ? 'en' : 'ms'];
 const PENDEK = bahasa === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 const namaHari = (d) => (bahasa === 'en' ? d.toLocaleDateString('en-GB', { weekday: 'long' }) : HARI[d.getDay()]);
+const IKON = [['thumbnail'], ['poster'], ['thumbnail', 'poster']];
+const platform = (x) => { const n = PLATFORM[x.platform] ? x.platform : 0; return buat('span', { className: 'j-pf' }, ...IKON[n].map((k) => buat('img', { src: `ikon/alat-${k}.svg`, alt: '' })), PLATFORM[n]); };
 const aktif = () => Object.entries(baca()).filter(([, x]) => !x.padam && x.tajuk);
 const ikutTarikh = (a, b) => (a[1].tarikh || '9').localeCompare(b[1].tarikh || '9') || a[1].dibuat - b[1].dibuat;
 
 /* ---------- Paparan Minggu ---------- */
 let minggu = 0, peringkat = 0, paparan = 'minggu'; try { if (localStorage.getItem(PAPAR) === 'papan') paparan = 'papan'; } catch { /* simpanan disekat */ }
-const kadMinggu = ([id, x]) => buat('button', { type: 'button', className: `j-m s${x.status}`, onclick: () => sunting(id) }, buat('b', {}, x.tajuk), buat('span', {}, tr(PLATFORM[x.platform] || PLATFORM[0]), buat('em', {}, tr(STATUS[x.status]))));
+const kadMinggu = ([id, x]) => buat('button', { type: 'button', className: `j-m s${x.status}`, onclick: () => sunting(id) }, buat('b', {}, x.tajuk), buat('span', {}, platform(x), buat('em', {}, tr(STATUS[x.status]))));
 function satuHari(tarikh, senarai, lewat) {
   const d = new Date(`${tarikh}T12:00`), n = Math.round((d - hariLain(0)) / 864e5), h = buat('h3', {}, lewat ? tr('Lewat') : n === 0 ? tr('Hari ini') : n === 1 ? tr('Esok') : namaHari(d), buat('small', {}, `${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`));
   return buat('div', { className: `j-hari${lewat ? ' lewat' : ''}`, id: `j-h${tarikh}` }, h, buat('div', {}, ...senarai.map(kadMinggu)));
@@ -63,7 +65,7 @@ $('j-dulu').onclick = () => { minggu--; papar(); }; $('j-depan').onclick = () =>
 function pindah(id, ke) { const x = baca()[id], lama = x.status; ubah(id, { status: ke }); undur(tr('Dipindahkan ke {0}.', tr(STATUS[ke])), () => ubah(id, { status: lama })); }
 function kadPapan([id, x]) {
   const t = masaTeks(x.tarikh, x.status === 3), buka = buat('button', { type: 'button', className: 'j-buka', onclick: () => sunting(id) }, buat('b', {}, x.tajuk)), kaki = buat('div', { className: 'j-kaki' }); if (x.nota) buka.append(buat('span', { className: 'j-nota' }, x.nota));
-  if (t) kaki.append(buat('em', { className: t.lewat ? 'lewat' : t.dekat ? '' : 'biasa' }, t.teks)); kaki.append(buat('span', {}, tr(PLATFORM[x.platform] || PLATFORM[0])));
+  if (t) kaki.append(buat('em', { className: t.lewat ? 'lewat' : t.dekat ? '' : 'biasa' }, t.teks)); kaki.append(platform(x));
   if (x.status < 3) { const s = tr(STATUS[x.status + 1]); kaki.append(buat('button', { type: 'button', className: 'j-maju', ariaLabel: tr('Pindahkan {0} ke {1}', x.tajuk, s), onclick: () => pindah(id, x.status + 1) }, x.status === 2 ? tr('Siap') : tr('Ke {0}', s))); }
   const kad = buat('div', { className: 'j-kb' }, buka, kaki), luar = buat('div', { className: 'j-geser' }, kad); geser(luar, kad, id, x.status); return luar;
 }
