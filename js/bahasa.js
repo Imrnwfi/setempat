@@ -1,6 +1,23 @@
 // Bahasa app: Melayu (asal) atau Inggeris. Teks Melayu dalam kod dan index.html ialah kunci kamus.
 // Teks baharu: guna tr('Teks Melayu') dan tambah terjemahannya di sini. {0}, {1} ialah nilai yang diisi semasa dipaparkan.
 const KAMUS = {
+  'Bahagian': 'Section',
+  'Referral': 'Referral',
+  'Masukkan nama app dan referral reward. App susun dari yang paling tinggi, sekali dengan bilangan video dan views.': 'Add an app name and its referral reward. The list runs from highest to lowest, with video counts and views.',
+  'Video dan views dikira daripada semua link dalam bahagian Video yang guna nama app sama.': 'Videos and views are counted from every link in the Videos section with the same app name.',
+  'Nama app': 'App name',
+  'App dalam Trend': 'Apps in Trends',
+  'Referral reward (RM)': 'Referral reward (RM)',
+  'Contoh: 10': 'Example: 10',
+  'Padam app ini': 'Delete this app',
+  'belum ada video': 'without videos',
+  'Belum ada video': 'No videos yet',
+  'Ubah reward': 'Edit reward',
+  'Tambah reward': 'Add reward',
+  'Tulis nama app dahulu.': 'Write the app name first.',
+  'Tulis jumlah reward dalam nombor, contohnya 10 atau 10.50.': 'Write the reward as a number, for example 10 or 10.50.',
+  'App ini sudah ada dalam senarai.': 'This app is already in your list.',
+  'Reward {0} ditukar kepada {1}.': '{0} reward changed to {1}.',
   'Tampal link video YouTube dan pilih kategori. App kira kategori mana yang paling banyak video, paling tinggi views dan tengah naik.': 'Paste YouTube links and pick a category. The app shows which category has the most videos, the highest views and is rising.',
   'Nak lihat views? Sambungkan YouTube sekali sahaja, percuma.': 'Want to see views? Connect YouTube once, for free.',
   'Sambung YouTube': 'Connect YouTube',

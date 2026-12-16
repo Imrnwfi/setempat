@@ -297,6 +297,8 @@
   </div>
   <div id="j-papan" hidden><div id="j-tab" role="group" aria-label="Peringkat"></div><div id="j-kad"></div></div>
   <div id="j-trend" hidden>
+    <div class="pilih" id="r-bahagian" role="group" aria-label="Bahagian"><label><input type="radio" name="rbahagian" value="video" checked><span>Video</span></label><label><input type="radio" name="rbahagian" value="referral"><span>Referral</span></label></div>
+    <div id="r-video">
     <div id="r-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Tampal link video YouTube dan pilih kategori. App kira kategori mana yang paling banyak video, paling tinggi views dan tengah naik.</p></div>
     <div id="r-ada">
       <div class="pilih" role="group" aria-label="Tempoh"><label><input type="radio" name="rtempoh" value="7"><span>7 hari</span></label><label><input type="radio" name="rtempoh" value="30" checked><span>30 hari</span></label><label><input type="radio" name="rtempoh" value="0"><span>Semua</span></label></div>
@@ -309,6 +311,11 @@
       <div id="r-bawahviews"><p class="malap" id="r-masaviews" role="status"></p><button type="button" class="pautan" id="r-segar">Kemas kini views</button></div>
       <p class="salah" id="r-ralatviews" role="alert" hidden></p>
       <p class="malap r-nota" id="r-nota"></p>
+    </div>
+    </div>
+    <div id="r-referral" hidden>
+      <div id="w-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Masukkan nama app dan referral reward. App susun dari yang paling tinggi, sekali dengan bilangan video dan views.</p></div>
+      <div id="w-ada"><p id="w-jumlah"></p><ul id="w-senarai"></ul><p class="malap r-nota">Video dan views dikira daripada semua link dalam bahagian Video yang guna nama app sama.</p></div>
     </div>
   </div>
   <div id="j-undur" role="status" hidden></div>
@@ -441,6 +448,14 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
+<dialog id="w-dialog" class="lembar" aria-labelledby="w-kepala"><form id="w-borang">
+  <h2 id="w-kepala"></h2>
+  <div><label class="medan">Nama app<span><input id="w-app" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="w-cip" role="group" aria-label="App dalam Trend"></div></div>
+  <label class="medan">Referral reward (RM)<span><input id="w-rm" type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="Contoh: 10"></span></label>
+  <p class="salah" id="w-salah" role="alert" hidden></p>
+  <div class="berdua"><button type="button" class="btn dua" id="w-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
+  <button type="button" class="pautan buang" id="w-padam">Padam app ini</button>
+</form></dialog>
 <dialog id="y-dialog" class="lembar" aria-labelledby="y-kepala"><form id="y-borang">
   <h2 id="y-kepala">Sambung YouTube</h2>
   <p class="malap">Percuma, guna akaun Google awak. Pasang sekali di setiap device.</p>

@@ -4,17 +4,17 @@ import { $, RalatPengguna } from './util.js';
 import { adaPenghubung, maklumatVideo } from './carian.js';
 import { bukaYouTube, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
 
-const KUNCI = 'setempat-trend', VIEWS = 'setempat-trend-views', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
+const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', VIEWS = 'setempat-trend-views', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
 const dialog = $('r-dialog'), medan = { app: $('r-app'), kategori: $('r-kategori') };
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x !== null && x !== false)); return e; };
 const bacaObjek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
 const baca = () => bacaObjek(KUNCI);
-let undur = () => {}, tempoh = 30, ikut = 'kategori', susun = 'video', terbuka = new Set();
+let undur = () => {}, tempoh = 30, ikut = 'kategori', susun = 'video', bahagian = 'video', terbuka = new Set();
 const tempatan = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const hariLepas = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return tempatan(d); };
-function tulis(fn) {
-  const d = baca(); fn(d); for (const [k, x] of Object.entries(d)) if (x.padam && Date.now() - x.m > LUPUT) delete d[k];
-  try { localStorage.setItem(KUNCI, JSON.stringify(d)); $('j-salah').hidden = true; } catch { $('j-salah').hidden = false; return false; }
+function tulis(fn, kunci = KUNCI) {
+  const d = bacaObjek(kunci); fn(d); for (const [k, x] of Object.entries(d)) if (x.padam && Date.now() - x.m > LUPUT) delete d[k];
+  try { localStorage.setItem(kunci, JSON.stringify(d)); $('j-salah').hidden = true; } catch { $('j-salah').hidden = false; return false; }
   paparTrend(); dispatchEvent(new Event('setempat-ubah')); return true;
 }
 const cap = (x) => Math.max(Date.now(), (x?.m || 0) + 1);
@@ -91,6 +91,7 @@ function baris(k, besar, adaKunci, adaDulu) { // anak panah mengira video, jadi 
 }
 function kad(id, label, nama, teks) { const k = $(id); k.hidden = !nama; k.replaceChildren(buat('p', {}, label), buat('b', {}, nama || ''), buat('p', {}, teks)); }
 export function paparTrend() {
+  $('r-video').hidden = bahagian !== 'video'; $('r-referral').hidden = bahagian !== 'referral'; if (bahagian === 'referral') { paparReward(); return; }
   const ada = aktif(), adaKunci = !!kunciYouTube(); $('r-kosong').hidden = !!ada.length; $('r-ada').hidden = !ada.length; if (!ada.length) return;
   const simpan = bacaObjek(VIEWS), { senarai, adaDulu } = kira(ada, ikut, tempoh, simpan), semua = kira(ada, 'kategori', tempoh, simpan).senarai, jumlah = semua.reduce((a, k) => a + k.jumlah, 0), tahu = semua.reduce((a, k) => a + k.tahu, 0), views = semua.reduce((a, k) => a + k.views, 0);
   if (!tahu && susun !== 'video') { susun = 'video'; document.querySelector('[name=rsusun][value=video]').checked = true; }
@@ -105,6 +106,7 @@ export function paparTrend() {
   $('r-senarai').replaceChildren(...(urut.length ? urut.map((k) => baris(k, besar, adaKunci, adaDulu)) : [buat('p', { className: 'malap' }, ikut === 'app' && jumlah ? tr('Belum ada nama app pada video dalam tempoh ini.') : tr('Tiada video dalam tempoh ini.'))]));
   $('r-nota').textContent = [tanpa && urut.length && tr('{0} tiada nama app.', video(tanpa)), hilang && tahu && tr('{0} tak dikira dalam views sebab viewsnya disorok atau video sudah tiada.', video(hilang)), tr('Dikira daripada link yang awak masukkan, bukan semua video di YouTube.')].filter(Boolean).join(' ');
 }
+for (const r of document.querySelectorAll('[name=rbahagian]')) r.onchange = () => { bahagian = r.value; paparTrend(); if (bahagian === 'referral') ambilViews(); };
 for (const r of document.querySelectorAll('[name=rtempoh]')) r.onchange = () => { tempoh = Number(r.value); paparTrend(); };
 for (const r of document.querySelectorAll('[name=rikut]')) r.onchange = () => { ikut = r.value; paparTrend(); };
 for (const r of document.querySelectorAll('[name=rsusun]')) r.onchange = () => { susun = r.value; paparTrend(); };
@@ -112,7 +114,7 @@ $('r-segar').onclick = () => ambilViews(true); $('r-sambungkan').onclick = bukaY
 
 /* ---------- Borang ---------- */
 let kini = null, kategoriAuto = '';
-const guna = (nama) => { const m = new Map(); for (const [, x] of aktif()) if (x[nama]) { const k = x[nama].toLowerCase(), y = m.get(k) || { n: 0, nama: x[nama] }; y.n++; m.set(k, y); } return [...m.values()].sort((a, b) => b.n - a.n).map((x) => x.nama); };
+const guna = (nama) => { const m = new Map(); for (const [, x] of aktif()) if (x[nama]) { const k = x[nama].toLowerCase(), y = m.get(k) || { n: 0, nama: x[nama] }; y.n++; m.set(k, y); } const s = [...m.values()].sort((a, b) => b.n - a.n).map((x) => x.nama); return nama === 'app' ? [...s, ...aktifReward().map(([, x]) => x.app).filter((x) => !m.has(x.toLowerCase()))] : s; };
 /** Ejaan yang sudah ada dikekalkan supaya "tng" dan "TNG" dikira sebagai satu. */
 const seragam = (nama, v) => { const t = v.trim().replace(/\s+/g, ' '); return [...guna(nama), ...(nama === 'kategori' ? SEDIA.map((x) => tr(x)) : [])].find((x) => x.toLowerCase() === t.toLowerCase()) || t; };
 function cip(nama) {
@@ -131,6 +133,7 @@ function semakLink() {
 }
 $('r-link').oninput = () => { ralat(''); semakLink(); };
 export function bukaTrend(id) {
+  if (!id && bahagian === 'referral') { bukaReward(); return; }
   const x = id ? baca()[id] : null; if (id && (!x || x.padam)) return; kini = id || null; kategoriAuto = ''; ralat('');
   $('r-kepala').textContent = id ? tr('Ubah video') : tr('Tambah link video'); $('r-kotaklink').hidden = !!id; $('r-kotaktajuk').hidden = !id; $('r-ubah').hidden = !id; const auto = id ? !!x.rasmi : !!kunciYouTube(); $('r-kotaktarikh').hidden = auto; $('r-notatarikh').hidden = !auto || !!id; // tarikh sebenar datang dari YouTube
   $('r-link').value = ''; $('r-tajuk').value = x?.tajuk || ''; $('r-buka').href = x?.url || '#'; medan.app.value = x?.app || ''; medan.kategori.value = x?.kategori || ''; $('r-tarikh').value = x?.tarikh || hariLepas(0); $('r-tarikh').max = hariLepas(0); cip('app'); cip('kategori'); semakLink(); dialog.showModal(); if (!id) $('r-link').focus(); dialog.scrollTop = 0;
@@ -147,10 +150,43 @@ $('r-borang').onsubmit = (e) => {
 };
 $('r-batal').onclick = () => dialog.close();
 $('r-padam').onclick = () => { const id = kini, x = baca()[id]; dialog.close(); tulis((d) => { d[id] = { padam: 1, m: cap(x) }; }); undur(tr('{0} dipadam.', tajukVideo(x)), () => tulis((d) => { d[id] = { ...x, m: cap(d[id]) }; })); };
-addEventListener('storage', (e) => { if (e.key === KUNCI || e.key === VIEWS) paparTrend(); });
+/* ---------- Referral reward ---------- */
+const dialogW = $('w-dialog'), aktifReward = () => Object.entries(bacaObjek(REWARD)).filter(([, x]) => !x.padam && x.app);
+const rm = (n) => `RM${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+/** "RM1,000.50", "10" atau "10,50" kepada nombor. null jika bukan jumlah yang sah. */
+export function bacaRM(t) { let s = t.replace(/rm|\s/gi, ''); s = /^\d+,\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,(?=\d{3}(\D|$))/g, ''); return /^\d+(\.\d{1,2})?$/.test(s) && Number(s) <= 1e6 ? Number(s) : null; }
+function paparReward() {
+  const simpan = bacaObjek(VIEWS), video1 = new Map(kira(aktif(), 'app', 0, simpan).senarai.map((k) => [k.nama.toLowerCase(), k]));
+  const senarai = aktifReward().map(([id, x]) => { const k = video1.get(x.app.toLowerCase()); return { id, app: x.app, rm: x.rm, jumlah: k?.jumlah || 0, views: k?.views || 0, tahu: k?.tahu || 0 }; }).sort((a, b) => b.rm - a.rm || b.views - a.views || a.app.localeCompare(b.app)), tiada = senarai.filter((x) => !x.jumlah).length, besar = senarai[0]?.rm || 0;
+  $('w-kosong').hidden = !!senarai.length; $('w-ada').hidden = !senarai.length; if (!senarai.length) return;
+  $('w-jumlah').replaceChildren(buat('span', {}, buat('b', {}, String(senarai.length)), bahasa === 'en' && senarai.length !== 1 ? ' apps' : ' app'), ...(tiada ? [buat('span', {}, buat('b', {}, String(tiada)), ` ${tr('belum ada video')}`)] : []));
+  $('w-senarai').replaceChildren(...senarai.map((x) => {
+    const palang = buat('i', { className: 'r-palang', ariaHidden: 'true' }, buat('u')); palang.firstChild.style.width = `${besar ? x.rm / besar * 100 : 0}%`;
+    return buat('li', {}, buat('button', { type: 'button', onclick: () => bukaReward(x.id) }, buat('span', { className: 'r-nama' }, buat('b', {}, x.app), buat('strong', {}, rm(x.rm))), palang, buat('span', { className: x.jumlah ? 'w-butir' : 'w-butir tiada' }, x.jumlah ? [video(x.jumlah), x.tahu ? tr('{0} views', ringkas(x.views)) : tr('views belum ada')].join(', ') : tr('Belum ada video'))));
+  }));
+}
+let kiniW = null; const ralatW = (t) => { $('w-salah').textContent = t; $('w-salah').hidden = !t; };
+function cipW() {
+  const v = $('w-app').value.trim().toLowerCase(), ada = new Set(aktifReward().map(([, x]) => x.app.toLowerCase())), s = guna('app').filter((x) => !ada.has(x.toLowerCase())).slice(0, 12); $('w-cip').hidden = !s.length || !!kiniW; // app dalam Trend yang belum ada reward
+  $('w-cip').replaceChildren(...s.map((x) => { const b = buat('button', { type: 'button', onclick: () => { $('w-app').value = x; cipW(); ralatW(''); $('w-rm').focus(); } }, x); b.setAttribute('aria-pressed', x.toLowerCase() === v); return b; }));
+}
+function bukaReward(id) {
+  const x = id ? bacaObjek(REWARD)[id] : null; if (id && (!x || x.padam)) return; kiniW = id || null; ralatW(''); $('w-kepala').textContent = id ? tr('Ubah reward') : tr('Tambah reward'); $('w-padam').hidden = !id;
+  $('w-app').value = x?.app || ''; $('w-rm').value = x ? String(x.rm) : ''; cipW(); dialogW.showModal(); dialogW.scrollTop = 0; $(id ? 'w-rm' : 'w-app').focus();
+}
+$('w-app').oninput = () => { cipW(); ralatW(''); }; $('w-rm').oninput = () => ralatW(''); $('w-batal').onclick = () => dialogW.close();
+$('w-borang').onsubmit = (e) => {
+  e.preventDefault(); const app = seragam('app', $('w-app').value), n = bacaRM($('w-rm').value), id = app.toLowerCase(), lamaId = kiniW;
+  if (!app) { ralatW(tr('Tulis nama app dahulu.')); $('w-app').focus(); return; } if (n === null) { ralatW(tr('Tulis jumlah reward dalam nombor, contohnya 10 atau 10.50.')); $('w-rm').focus(); return; }
+  const d0 = bacaObjek(REWARD), lama = d0[id], ganti = lama && !lama.padam && lamaId !== id; if (lamaId && ganti) { ralatW(tr('App ini sudah ada dalam senarai.')); return; }
+  if (!tulis((d) => { if (lamaId && lamaId !== id) d[lamaId] = { padam: 1, m: cap(d[lamaId]) }; d[id] = { app, rm: n, m: cap(d[id]) }; }, REWARD)) return; dialogW.close();
+  if (ganti) undur(tr('Reward {0} ditukar kepada {1}.', app, rm(n)), () => tulis((d) => { d[id] = { ...lama, m: cap(d[id]) }; }, REWARD));
+};
+$('w-padam').onclick = () => { const id = kiniW, x = bacaObjek(REWARD)[id]; dialogW.close(); tulis((d) => { d[id] = { padam: 1, m: cap(x) }; }, REWARD); undur(tr('{0} dipadam.', x.app), () => tulis((d) => { d[id] = { ...x, m: cap(d[id]) }; }, REWARD)); };
+addEventListener('storage', (e) => { if ([KUNCI, VIEWS, REWARD].includes(e.key)) paparTrend(); });
 addEventListener('setempat-youtube', () => { ralatViews = ''; ambilViews(true); });
 export function sediaTrend(x) { undur = x.undur; }
-export const tutupTrend = () => { if (dialog.open) dialog.close(); tutupYouTube(); };
+export const tutupTrend = () => { if (dialog.open) dialog.close(); if (dialogW.open) dialogW.close(); tutupYouTube(); };
 /** Dipanggil apabila Trend dibuka: views yang lebih 6 jam disegarkan, dan tajuk yang belum ada dicuba sekali lagi. */
 let sudahCuba = false;
 export function segarTrend() { ambilViews(); if (sudahCuba) return; sudahCuba = true; ambilTajuk(aktif().filter(([, x]) => !x.saluran).map(([k]) => k).slice(-40)); }
