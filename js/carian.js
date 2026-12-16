@@ -27,3 +27,9 @@ export async function maklumatVideo(url) {
   const s = JSON.parse(localStorage.getItem(SIMPAN)), r = await fetch(s.url, { method: 'POST', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ maklumat: url }), signal: AbortSignal.timeout(15000) }), d = await r.json().catch(() => ({}));
   if (!r.ok || !Array.isArray(d.maklumat)) throw new Error(d.ralat || String(r.status)); return d.maklumat;
 }
+/** Ikon app daripada link atau nama. Pulang senarai { nama, gambar }, gambar sebagai data URL. */
+export async function ikonApp(link, nama) {
+  const s = JSON.parse(localStorage.getItem(SIMPAN)), r = await fetch(s.url, { method: 'POST', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ ikon: { link, nama } }), signal: AbortSignal.timeout(25000) }), d = await r.json().catch(() => ({}));
+  if (!r.ok || !Array.isArray(d.ikon)) throw new Error(d.ralat || String(r.status)); return d.ikon.filter((x) => IKONSAH.test(x?.gambar));
+}
+export const IKONSAH = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/;

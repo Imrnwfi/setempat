@@ -313,7 +313,7 @@
     </div>
   </div>
   <div id="j-referral" hidden>
-    <div id="w-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Masukkan nama app, referral reward dan link atau kod awak. App susun dari yang paling tinggi, sekali dengan bilangan video dan views.</p></div>
+    <div id="w-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Masukkan nama app, jumlah RM dan link atau kod awak. App susun dari yang paling tinggi, sekali dengan bilangan video dan views.</p></div>
     <div id="w-ada"><button type="button" id="w-peluang" hidden></button><ul id="w-senarai"></ul><p class="sr" id="w-status" role="status"></p><p class="malap r-nota">Video dan views dikira daripada semua link dalam Trend yang guna nama app sama.</p></div>
   </div>
   <div id="j-undur" role="status" hidden></div>
@@ -450,9 +450,10 @@
 <dialog id="w-dialog" class="lembar" aria-labelledby="w-kepala"><form id="w-borang" novalidate>
   <h2 id="w-kepala"></h2>
   <div><label class="medan">Nama app<span><input id="w-app" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="w-cip" role="group" aria-label="App dalam Trend"></div></div>
-  <label class="medan">Referral reward (RM)<span><input id="w-rm" type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="Contoh: 10"></span></label>
+  <label class="medan">Jumlah (RM)<span><input id="w-rm" type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="Contoh: 10"></span></label>
   <label class="medan">Link referral (jika ada)<span><input id="w-link" type="url" inputmode="url" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://"></span></label>
   <label class="medan">Kod referral (jika ada)<span><input id="w-kod" type="text" maxlength="60" autocomplete="off" autocapitalize="off" spellcheck="false"></span></label>
+  <div id="w-kotakikon"><h3>Ikon app</h3><div class="w-barisikon"><span id="w-ikonkini"></span><button type="button" class="pautan" id="w-cariikon">Cari ikon</button><button type="button" class="pautan" id="w-muatikon">Muat naik</button><input type="file" id="w-failikon" accept="image/*" hidden></div><p class="malap" id="w-statusikon" role="status"></p><div id="w-hasilikon" role="group" aria-label="Pilih ikon"></div><button type="button" class="pautan buang" id="w-buangikon" hidden>Buang ikon</button></div>
   <p class="salah" id="w-salah" role="alert" hidden></p>
   <div class="berdua"><button type="button" class="btn dua" id="w-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
   <button type="button" class="pautan buang" id="w-padam">Padam app ini</button>
