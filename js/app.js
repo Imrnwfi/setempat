@@ -8,6 +8,7 @@ import './susun.js';
 import './teks.js';
 import './tag.js';
 import './huraian.js';
+import './jana.js';
 import { modInvois } from './invois.js';
 import { modNoise } from './noise.js';
 import { bukaSensor } from './sensor.js';
@@ -24,6 +25,7 @@ const ALAT = {
   poster: { tajuk: tr('Poster TikTok'), seksyen: 'thumbnail', warna: '#F4A6C1' },
   huraian: { tajuk: tr('Description YouTube'), seksyen: 'huraian', warna: '#1F6B4C' },
   sensor: { tajuk: tr('Auto Sensor'), seksyen: 'sensor', warna: '#8FD9C0' },
+  jana: { tajuk: tr('Jana Gambar'), seksyen: 'jana', warna: '#7A2E4D' },
   invois: { tajuk: tr('Invoice'), seksyen: 'invois', warna: '#C5D86D' },
   noise: { tajuk: tr('Buang Noise'), seksyen: 'noise', warna: '#0F6E7C' },
   tag: { tajuk: tr('Tag YouTube'), seksyen: 'tag', warna: '#C9352A' },

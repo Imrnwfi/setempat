@@ -1,6 +1,6 @@
 @font-face{font-family:"Luckiest Guy";src:url(font/luckiest.woff) format("woff");font-display:block}
 @font-face{font-family:Schibsted;src:url(font/schibsted.woff) format("woff");font-weight:400 900;font-display:swap}
-:root{--biru:#1747D1;--biru-lembut:#EEF2FB;--garis:#D5D9E0;--malap:#4A5160;--ip:20px;--gelap:#0B1F5E;--muda:#A9C4FF;--kuning:#F2BE3A;--merah:#C9352A;--oren:#F28C38;--jambu:#F4A6C1;--pudina:#8FD9C0;--tasik:#0F6E7C;--limau:#C5D86D;--hijau:#1F6B4C;--hijau-lembut:#E6F1EC;--kertas:#fff;--dakwat:#000;--biru-teks:#1747D1;--biru-tekan:#0F37AB;--merah-lembut:#FBE9E7;--salah:#B3261E;--pasif:#E4E7EC;--pasif-teks:#59606E;--lantai:#F3F5F9;--utama-tag:#0B1F5E;color-scheme:light}
+:root{--biru:#1747D1;--biru-lembut:#EEF2FB;--garis:#D5D9E0;--malap:#4A5160;--ip:20px;--gelap:#0B1F5E;--muda:#A9C4FF;--kuning:#F2BE3A;--merah:#C9352A;--oren:#F28C38;--jambu:#F4A6C1;--pudina:#8FD9C0;--tasik:#0F6E7C;--limau:#C5D86D;--anggur:#7A2E4D;--hijau:#1F6B4C;--hijau-lembut:#E6F1EC;--kertas:#fff;--dakwat:#000;--biru-teks:#1747D1;--biru-tekan:#0F37AB;--merah-lembut:#FBE9E7;--salah:#B3261E;--pasif:#E4E7EC;--pasif-teks:#59606E;--lantai:#F3F5F9;--utama-tag:#0B1F5E;color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{margin:0;height:100%}
@@ -22,6 +22,7 @@ body:not([data-alat=utama]) .logo{display:none}
 [data-alat=thumbnail] .atas{background:var(--oren);color:#000}
 [data-alat=poster] .atas{background:var(--jambu);color:#000}
 [data-alat=invois] .atas{background:var(--limau);color:#000}
+[data-alat=jana] .atas{background:var(--anggur);color:#fff}
 [data-alat=noise] .atas{background:var(--tasik);color:#fff}[data-alat=noise] .balik{outline-color:#fff}
 [data-alat=sensor] .atas{background:var(--pudina);color:#000}
 [data-alat=huraian] .atas{background:var(--hijau);color:#fff}
@@ -58,6 +59,7 @@ main{flex:1;display:flex;flex-direction:column;padding-bottom:env(safe-area-inse
 .petak-petak .petak-latar{background:var(--biru);color:#fff}
 .petak-petak .petak-huraian{background:var(--hijau);color:#fff}
 .petak-petak .petak-tag{background:var(--merah);color:#fff}
+.petak-petak .petak-jana{background:var(--anggur);color:#fff}
 
 #r-pilih{padding:20px 16px}
 #r-nama{padding:6px 0 16px;overflow-wrap:anywhere}
@@ -467,3 +469,16 @@ legend{padding:0 0 8px;font-weight:600}
 }
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media (max-width:380px){.n-panel [data-p=teks] .pilih span{font-size:13.5px;letter-spacing:-.02em}}
+
+/* Jana Gambar */
+#ai-sambung,#ai-jana{display:flex;flex-direction:column;gap:16px;width:100%;max-width:760px;padding:18px 16px 24px}#ai-sambung[hidden],#ai-jana[hidden]{display:none}
+#ai-sambung .i-langkah{margin-top:8px}#jana form{display:flex;flex-direction:column;gap:16px}#jana fieldset{margin:0;padding:0;border:0}#jana .pilih span{font-size:15px}
+#ai-jana>.malap{font-size:14px}#ai-jana>.pautan{align-self:flex-start}
+#ai-hasil{position:relative;display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}#ai-hasil[hidden]{display:none}
+#ai-gambar{display:block;max-width:100%;max-height:68svh;margin:0 auto;background:var(--lantai)}
+.sibuk #ai-gambar{width:100%;aspect-ratio:var(--bentuk);max-height:56svh;width:min(100%,calc(56svh*var(--bentuk)));animation:ai-denyut 1.1s ease-in-out infinite alternate}
+@keyframes ai-denyut{from{background:var(--lantai)}to{background:light-dark(#C9D6F2,#26345F)}}
+@media (prefers-reduced-motion:reduce){.sibuk #ai-gambar{animation:none}}
+.sibuk #ai-simpan,.sibuk #ai-lama{visibility:hidden}
+#ai-lama{display:flex;gap:8px;overflow-x:auto;padding:3px}#ai-lama:empty{display:none}#ai-lama button{flex:none;padding:0;border:0;background:none}#ai-lama img{display:block;height:68px;border-radius:6px}#ai-lama [aria-pressed=true]{border-radius:6px;outline:3px solid var(--biru-teks)}
+@media (min-width:860px){#ai-jana{max-width:none;display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);grid-template-rows:auto auto 1fr;gap:16px 40px;align-content:start;padding:28px}#ai-jana>.pautan{justify-self:start}#ai-simpan{max-width:420px}#ai-hasil{grid-column:2;grid-row:1/span 3}}

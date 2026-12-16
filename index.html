@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!-- Polisi ini menghalang app daripada menghantar data ke pelayan lain. Satu pengecualian: Auphonic, untuk alat Buang Noise, yang menghala hasilnya ke Amazon S3. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' blob: https://auphonic.com https://*.auphonic.com https://*.amazonaws.com https://api.github.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; connect-src 'self' blob: https://*.workers.dev https://auphonic.com https://*.auphonic.com https://*.amazonaws.com https://api.github.com https://cdn.jsdelivr.net/npm/onnxruntime-web@1.23.0/; img-src 'self' blob: data:; media-src 'self' blob: https:; style-src 'self' 'unsafe-inline'; worker-src 'self' blob:; form-action 'none'; base-uri 'none'">
 <title>Setempat: alat fail dalam pelayar</title>
 <meta name="description" content="Buang latar gambar dan video, tukar video kepada gambar, simpan teks sebagai .txt dan jana tag YouTube. Fail diproses dalam pelayar; hanya audio untuk Buang Noise dihantar ke Auphonic.">
 <meta name="color-scheme" content="light dark">
@@ -33,6 +33,7 @@
  <nav class="petak-petak" aria-label="Alat">
   <a href="#thumbnail" class="petak-thumbnail"><span><b>Thumbnail YouTube</b>Latar, teks, gambar app</span><img src="ikon/alat-thumbnail.svg" alt="" width="104" height="104"></a>
   <a href="#poster" class="petak-poster"><span><b>Poster TikTok</b>Templat, teks, ikon klik</span><img src="ikon/alat-poster.svg" alt="" width="104" height="104"></a>
+  <a href="#jana" class="petak-jana"><span><b>Jana Gambar</b>Tulis, AI lukiskan</span><img src="ikon/alat-jana.svg" alt="" width="104" height="104"></a>
   <a href="#sensor" class="petak-sensor"><span><b>Auto Sensor</b>Kaburkan maklumat peribadi</span><img src="ikon/alat-sensor.svg" alt="" width="104" height="104"></a>
   <a href="#latar" class="petak-latar"><span><b>Buang latar gambar</b>Lutsinar atau warna</span><img src="ikon/alat-latar.svg" alt="" width="104" height="104"></a>
   <a href="#latar-video" class="petak-video"><span><b>Buang latar video</b>Hingga 20 saat</span><img src="ikon/alat-video.svg" alt="" width="104" height="104"></a>
@@ -242,6 +243,19 @@
   </div>
 </section>
 
+<!-- Jana Gambar -->
+<section id="jana" class="alat" data-keadaan="mula" hidden>
+  <div id="ai-sambung"><p class="besar">Tulis, dan AI buatkan gambarnya.</p><p>Percuma, guna akaun Cloudflare awak sendiri. Pasang sekali sahaja.</p>
+    <ol class="i-langkah"><li><b>Pasang di Cloudflare</b><p>Daftar atau log masuk, sambungkan GitHub, kemudian reka kata laluan di ruang KUNCI dan tekan Deploy.</p><a class="pautan" id="ai-pasang" href="#" target="_blank" rel="noopener">Buka Cloudflare</a></li>
+    <li><b>Isi di sini</b><form id="ai-borangsambung"><label class="medan">Alamat workers.dev<span><input id="ai-url" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="setempat-ai.nama.workers.dev"></span></label><label class="medan">Kata laluan KUNCI<span><input id="ai-kunci" type="password" autocomplete="off"></span></label><p class="salah" role="alert" hidden></p><button class="btn" id="ai-sambungbtn">Sambung</button></form></li></ol></div>
+  <div id="ai-jana" hidden>
+    <form id="ai-borang"><label class="medan">Nak gambar apa?<textarea class="kotak" id="ai-arahan" rows="3" maxlength="500" placeholder="Kucing oren minum kopi di kedai mamak, waktu pagi"></textarea></label>
+      <fieldset><legend>Saiz</legend><div class="pilih"><label><input type="radio" name="aisaiz" value="1:1" checked><span>1:1</span></label><label><input type="radio" name="aisaiz" value="16:9"><span>16:9</span></label><label><input type="radio" name="aisaiz" value="9:16"><span>9:16</span></label><label><input type="radio" name="aisaiz" value="4:5"><span>4:5</span></label></div></fieldset>
+      <p class="salah" role="alert" hidden></p><button class="btn" id="ai-buat">Jana gambar</button></form>
+    <div id="ai-hasil" hidden><img id="ai-gambar" src="ikon/petak-thumbnail.svg" alt=""><div id="ai-lama"></div><div class="berdua" id="ai-simpan"><button type="button" class="btn dua kongsi" id="ai-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="ai-turun">Muat turun</button></div></div>
+    <p class="malap">Arahan ini dihantar ke akaun Cloudflare awak. Gambar yang dijana tak disimpan di mana-mana, jadi muat turun yang awak suka.</p><button type="button" class="pautan" id="ai-putus">Putuskan AI</button></div>
+</section>
+
 <!-- Invoice -->
 <section id="invois" class="alat" data-keadaan="mula" hidden><div id="i-isi"></div></section>
 
@@ -255,7 +269,8 @@
       <p class="malap">Isi sekali. Masuk sendiri dalam setiap video.</p><textarea id="p-shopee" class="kotak" rows="3" maxlength="4000" autocapitalize="sentences" placeholder="1. Tripod: https://s.shopee.com.my/...&#10;2. Mic: https://s.shopee.com.my/..." aria-label="Senarai link Shopee"></textarea></details>
     <details id="p-kotak-penutup" class="blok"><summary><span>Link penutup<small id="p-kira-penutup"></small></span></summary>
       <p class="malap">Isi sekali. Masuk sendiri dalam setiap video.</p><textarea id="p-penutup" class="kotak" rows="3" maxlength="4000" autocapitalize="sentences" placeholder="Telegram: https://t.me/...&#10;TikTok: https://tiktok.com/@..." aria-label="Link penutup"></textarea></details>
-    <label class="medan">Hashtag video<span><input id="p-hashtag" type="text" placeholder="Contoh: kewangan simpanduit" autocapitalize="none" maxlength="600"></span></label>
+    <label class="medan">Hashtag video<span><input id="p-hashtag" type="text" placeholder="#kewangan #simpanduit" autocapitalize="none" spellcheck="false" maxlength="600" aria-describedby="p-petuahashtag"></span></label>
+    <p class="malap" id="p-petuahashtag">Taip koma untuk hashtag baharu. Simbol # keluar sendiri.</p>
   </form>
   <div class="huraian-hasil" id="p-kotak">
     <div class="baris"><h2>Hasil</h2><button type="button" class="pautan kanan" id="p-baharu">Video baharu</button></div>

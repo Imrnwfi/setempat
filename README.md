@@ -12,6 +12,7 @@ Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana 
 - **Thumbnail YouTube.** Latar kabur, teks Luckiest Guy dengan outline, shadow dan glow, dan screenshot app dalam tangan kiri, tangan kanan atau bingkai telefon. Kedudukan siap ada dalam `js/templat.js`. Setiap langkah boleh disimpan sebagai default.
 - **Auto Sensor.** Crop screenshot, kemudian app membaca teksnya dalam pelayar dan mengaburkan atau membuang nama, no. IC, telefon, emel, alamat, no. akaun dan jumlah RM. Sentiasa semak hasilnya.
 - **Draf.** Thumbnail dan poster yang belum siap disimpan sendiri dalam pelayar, dan boleh disambung kemudian.
+- **Jana Gambar.** Teks kepada gambar melalui Cloudflare Workers AI dalam akaun anda sendiri. Hanya arahan teks dihantar. Kod penghubung ada dalam `pekerja-ai/`.
 - **Invoice.** Buat, simpan dan muat turun invoice A4 dalam PDF. Maklumat perniagaan, pelanggan dan rekod disimpan dalam pelayar sahaja, dan boleh disandarkan ke fail. Invoice, templat, ikon dan tetapan juga boleh diselaraskan antara peranti melalui repo GitHub private anda sendiri.
 - **Buang Noise.** Bersihkan voice over melalui [Auphonic](https://auphonic.com) dengan API key anda sendiri. Key disimpan dalam pelayar sahaja.
 - **Description YouTube.** Susun tajuk, aplikasi, video berkaitan, link Shopee, link penutup dan hashtag menjadi description sedia tampal.
