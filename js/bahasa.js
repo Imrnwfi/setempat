@@ -872,6 +872,7 @@ const KAMUS = {
   'API key ini belum dibenarkan menjana suara. Di ElevenLabs, ubah key Setempat dan pilih Access untuk Text to Speech.': 'This API key is not allowed to generate speech. In ElevenLabs, edit the Setempat key and choose Access for Text to Speech.',
   'Pelan ElevenLabs awak tak membenarkan suara atau model ini melalui API.': 'Your ElevenLabs plan does not allow this voice or model through the API.',
   'ElevenLabs menghantar audio kosong. Cuba lagi.': 'ElevenLabs sent empty audio. Try again.',
+  'Skrip dikemas kini dari device lain.': 'Script updated from your other device.',
   'Simpan ke Telegram': 'Save to Telegram',
   'Simpan fail .txt': 'Save .txt file',
   'Sambung Telegram': 'Connect Telegram',

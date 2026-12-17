@@ -8,7 +8,7 @@ import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { aktifSkrip, baris, bukaSenarai, namaSkrip, satuSkrip, tarikhMasa } from './skrip.js';
 import { pecahTeks } from './telegram.js';
 
-const SIMPAN = 'setempat-suara-ai', SEKALI = 4500, KADAR = 44100, CONTOH = 260, DRAF = 'setempat-suara-draf', seksyen = $('suara'), dialog = $('sa-dialog'), kotak = $('sa-skrip'); // SEKALI: aksara bagi satu permintaan, di bawah had semua model
+const SIMPAN = 'setempat-suara-ai', SEKALI = 4500, KADAR = 44100, CONTOH = 260, DRAF = 'setempat-suara-skrip', DRAF_LAMA = 'setempat-suara-draf', seksyen = $('suara'), dialog = $('sa-dialog'), kotak = $('sa-skrip'); // SEKALI: aksara bagi satu permintaan, di bawah had semua model
 const baca = () => { try { const d = JSON.parse(localStorage.getItem(SIMPAN)); return d && typeof d === 'object' ? d : {}; } catch { return {}; } };
 const simpan = (isi) => { try { localStorage.setItem(SIMPAN, JSON.stringify({ ...baca(), ...isi })); } catch { /* simpanan disekat */ } };
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak); return e; };
@@ -39,12 +39,27 @@ async function muat() {
   const ada = m.status === 'fulfilled' && Array.isArray(m.value) ? m.value.filter((x) => x.can_do_text_to_speech && (x.languages || []).some((y) => y.language_id === 'ms')).map((x) => ({ id: String(x.model_id), nama: String(x.name || x.model_id), kos: Number(x.model_rates?.character_cost_multiplier) || 1 })) : [];
   model = ada.length ? ada : TETAP; segarBaki(b.status === 'fulfilled' ? b.value : null);
 }
+let mintaKe = 0, tungguBaki = 0;
+async function ambilBaki() { const n = ++mintaKe; try { const x = await (await minta({ ambil: 'baki' })).json(); if (n === mintaKe) { segarBaki(x); segar(); } } catch { /* baki lama kekal */ } }
+/** ElevenLabs kadang-kadang lambat menolak kredit, jadi baki disemak beberapa kali sehingga ia berubah. */
+function tungguTolak() { clearTimeout(tungguBaki); const asal = baki, lewat = [0, 4000, 12000, 30000], cuba = async () => { await ambilBaki(); if (baki === asal && lewat.length) tungguBaki = setTimeout(cuba, lewat.shift()); }; lewat.shift(); cuba(); }
 function segarBaki(b) { baki = b && Number.isFinite(b.character_limit) ? Math.max(0, b.character_limit - b.character_count) : null; }
 const modelKini = () => model.find((x) => x.id === baca().model) || ['eleven_v4', 'eleven_multilingual_v2'].map((k) => model.find((x) => x.id === k)).find(Boolean) || model[0], suaraKini = () => senarai?.find((x) => x.id === baca().id) || senarai?.find(biasa) || null, stabilKini = () => [0, 0.5, 1].includes(baca().stabil) ? baca().stabil : 0.5; // 0 Creative, 0.5 Natural, 1 Robust
 
 /* ---------- Skrip ---------- */
-let tajuk = '', menambah = false; try { const d = JSON.parse(localStorage.getItem(DRAF)); if (d) { kotak.value = String(d.teks || ''); tajuk = String(d.tajuk || ''); } } catch { /* tiada draf */ }
-const simpanDraf = () => { if (!kotak.value.trim()) tajuk = ''; try { localStorage.setItem(DRAF, JSON.stringify({ teks: kotak.value, tajuk })); } catch { /* simpanan penuh atau disekat */ } };
+// Satu rekod, { semasa: { teks, tajuk, m } }, diselaraskan macam skrip Rakam Suara. Yang terakhir diubah menang di semua device.
+let tajuk = '', menambah = false, tundaDraf = 0;
+const bacaDraf = () => { try { const x = JSON.parse(localStorage.getItem(DRAF))?.semasa; return x && typeof x.teks === 'string' ? x : null; } catch { return null; } }, tulisDraf = (x) => { try { localStorage.setItem(DRAF, JSON.stringify({ semasa: x })); } catch { /* simpanan penuh atau disekat */ } };
+try { const d = JSON.parse(localStorage.getItem(DRAF_LAMA)); if (d?.teks && !bacaDraf()) tulisDraf({ teks: String(d.teks), tajuk: String(d.tajuk || ''), m: 1 }); localStorage.removeItem(DRAF_LAMA); } catch { /* tiada draf lama */ }
+{ const d = bacaDraf(); if (d) { kotak.value = d.teks; tajuk = String(d.tajuk || ''); } }
+function hantarDraf() { if (!tundaDraf) return; clearTimeout(tundaDraf); tundaDraf = 0; dispatchEvent(new Event('setempat-ubah')); } // diselaraskan selepas berhenti menaip
+function simpanDraf() { if (!kotak.value.trim()) tajuk = ''; tulisDraf({ teks: kotak.value, tajuk, m: Math.max(Date.now(), (bacaDraf()?.m || 0) + 1) }); clearTimeout(tundaDraf); tundaDraf = setTimeout(hantarDraf, 2500); }
+/** Skrip yang baru diubah di device lain. Kotak yang sedang ditaip atau dijana tak diganggu. */
+function terimaDraf() {
+  const d = bacaDraf(); if (!d || d.teks === kotak.value || menambah || kerja || document.activeElement === kotak) return; const lama = kotak.value, namaLama = tajuk;
+  kotak.value = d.teks; tajuk = String(d.tajuk || ''); $('sa-hasilcuba').hidden = true; segar(); if (lama.trim()) mesej(tr('Skrip dikemas kini dari device lain.'), () => { tajuk = namaLama; letakTeks(lama); mesej(''); }); else mesej('');
+}
+addEventListener('setempat-jadual', terimaDraf); kotak.onblur = () => { hantarDraf(); setTimeout(terimaDraf); };
 const TAG = /\[[a-z][a-z ,'-]{1,38}\][ \t]?/g, buangTag = (t) => t.replace(TAG, ''), adaTag = () => kotak.value.search(TAG) >= 0;
 const bolehTag = () => /^eleven_v[34]/.test(modelKini().id), teksKini = () => (bolehTag() ? kotak.value : buangTag(kotak.value)).trim(); // model lain akan membaca tag itu kuat-kuat
 /** Mesej di bawah skrip, dengan butang Undur jika teks lama diganti. */
@@ -66,7 +81,7 @@ async function tambahIntonasi() {
     for (let i = 0; i < ayat.length; i += 40) { const d = await (await hantar({ intonasi: ayat.slice(i, i + 40) })).json(); for (const [n, t] of d.tag || []) if (ayat[i + n]?.trim()) tag.set(i + n, t); }
     if (!tag.size) throw new RalatPengguna(MESEJ.intonasi()); letakTeks(ayat.map((x, i) => (tag.has(i) ? `[${tag.get(i)}] ${x}` : x)).join('')); // perkataan asal tak pernah ditulis semula
   } catch (e) { if (!(e instanceof RalatPengguna)) console.warn(e); salah(e instanceof RalatPengguna ? e.message : MESEJ.intonasi()); }
-  menambah = kotak.readOnly = false; segar();
+  menambah = kotak.readOnly = false; segar(); terimaDraf();
 }
 $('sa-tambahtag').onclick = tambahIntonasi; $('sa-buangtag').onclick = () => letakTeks(buangTag(kotak.value));
 
@@ -92,7 +107,7 @@ function segar() {
 const tunjuk = (n) => { for (const k of ['tiada', 'langkah', 'isi']) $(`sa-${k}`).hidden = k !== n; };
 let memuat = false;
 async function sediakan() {
-  if (!adaPenghubung()) { salah(''); tunjuk('tiada'); return; } if (senarai) { tunjuk('isi'); segar(); return; } if (memuat) return; memuat = true; salah('');
+  if (!adaPenghubung()) { salah(''); tunjuk('tiada'); return; } if (senarai) { tunjuk('isi'); segar(); if (!kerja) ambilBaki(); return; } if (memuat) return; memuat = true; salah('');
   tunjuk('isi'); segar(); // skrip boleh terus ditulis sementara suara dimuatkan
   try { await muat(); simpan({ sah: 1 }); } catch (e) {
     if (!(e instanceof RalatPengguna)) console.warn(e); if (e.belum || !baca().sah) tunjuk('langkah'); if (!e.belum) { salah(e instanceof RalatPengguna ? e.message : tr('Tak menjadi. Cuba lagi.')); if (baca().sah) $('sa-salah').append(' ', buat('button', { type: 'button', className: 'pautan', onclick: sediakan }, tr('Cuba lagi'))); }
@@ -121,8 +136,8 @@ async function jana(t, isyarat, maju) {
 }
 async function jalankan(t, selesai) {
   if (kerja || !suaraKini() || !t) return; henti(); $('sa-bunyi').pause(); salah(''); mesej(''); const c = kerja = new AbortController(); keadaan(seksyen, 'kerja'); scrollTo(0, 0); const maju = (p) => { $('sa-maju').value = p; $('sa-peratus').textContent = `${Math.round(p * 100)}%`; }; maju(0); const lepas = await kekalHidup();
-  try { const h = await jana(t, c.signal, maju); kerja = null; keadaan(seksyen, 'mula'); await selesai(h); bahagian.clear(); minta({ ambil: 'baki' }).then((r) => r.json()).then((x) => { segarBaki(x); segar(); }, () => {}); } catch (e) { kerja = null; keadaan(seksyen, 'mula'); if (!c.signal.aborted) { if (!(e instanceof RalatPengguna)) console.warn(e); salah(e instanceof RalatPengguna ? e.message : tr('Tak menjadi. Cuba lagi.')); } }
-  lepas(); segar(); if (!$('sa-salah').hidden) $('sa-salah').scrollIntoView({ block: 'center' });
+  try { const h = await jana(t, c.signal, maju); kerja = null; keadaan(seksyen, 'mula'); await selesai(h); bahagian.clear(); tungguTolak(); } catch (e) { kerja = null; keadaan(seksyen, 'mula'); if (!c.signal.aborted) { if (!(e instanceof RalatPengguna)) console.warn(e); salah(e instanceof RalatPengguna ? e.message : tr('Tak menjadi. Cuba lagi.')); } }
+  lepas(); segar(); terimaDraf(); if (!$('sa-salah').hidden) $('sa-salah').scrollIntoView({ block: 'center' });
 }
 const jadiWav = (h) => wav([h.pcm], h.kadar); let urlCuba = '';
 $('sa-cuba').onclick = () => jalankan(pecahTeks(teksKini(), CONTOH)[0], async (h) => { URL.revokeObjectURL(urlCuba); urlCuba = URL.createObjectURL(jadiWav(h)); $('sa-bunyi').src = urlCuba; $('sa-hasilcuba').hidden = false; if (!seksyen.hidden) $('sa-bunyi').play().catch(() => {}); });
@@ -152,5 +167,7 @@ function paparAudio() {
 $('sa-audio').onclick = () => { $('sa-bunyi').pause(); paparAudio(); bukaBorang(dialogA); }; $('sa-tutupaudio').onclick = () => dialogA.close(); dialogA.onclick = (e) => { if (e.target === dialogA) dialogA.close(); };
 semua('rakaman').then((s) => { audio = s.filter((x) => x.ai).sort((a, b) => b.masa - a.masa); segar(); }).catch((e) => console.warn('suara', e));
 
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !seksyen.hidden && senarai && !kerja) ambilBaki(); }); // contohnya selepas menambah kredit di laman ElevenLabs
+
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. Penjanaan diteruskan walaupun pengguna buka fungsi lain. */
-export function modSuara(buka) { if (buka) { sediakan(); return; } henti(); $('sa-bunyi').pause(); $('sa-main').pause(); }
+export function modSuara(buka) { if (buka) { sediakan(); terimaDraf(); dispatchEvent(new Event('setempat-ubah')); return; } hantarDraf(); henti(); $('sa-bunyi').pause(); $('sa-main').pause(); }

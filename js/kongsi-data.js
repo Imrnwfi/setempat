@@ -7,7 +7,7 @@ import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { dari64, ke64, naikAset, turunAset } from './selaras.js';
 
 export const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon', 'telegram', 'hari-upload', 'suara-ai'].map((k) => `setempat-${k}`);
-export const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist', 'setempat-ikon-kategori', 'setempat-skrip-senarai']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
+export const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist', 'setempat-ikon-kategori', 'setempat-skrip-senarai', 'setempat-suara-skrip']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
 const REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon', 'sejarah'], SEJARAH = 'setempat-views-sejarah';
 const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 let perluMuat = false, tertangguh = false;
