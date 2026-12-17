@@ -24,13 +24,13 @@ async function hantar(badan, isyarat) {
   let s, r; try { s = JSON.parse(localStorage.getItem('setempat-ai')); } catch { /* simpanan disekat */ } if (!s?.url) throw new RalatPengguna(tr('Cloudflare belum disambung.'));
   try { r = await fetch(s.url, { method: 'POST', cache: 'no-store', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify(badan), signal: isyarat }); } catch (e) { if (isyarat?.aborted) throw e; throw new RalatPengguna(navigator.onLine ? tr('ElevenLabs tak dapat dihubungi. Cuba lagi.') : tr('Tiada internet.')); }
   if (r.ok) return r; const d = await r.json().catch(() => ({})); if (d.ralat === 'suara-belum') throw Object.assign(new RalatPengguna(tr('ELEVENLABS belum diisi di Cloudflare.')), { belum: true });
-  throw new RalatPengguna(MESEJ[d.ralat]?.() || tr('ElevenLabs tak menjawab. Cuba lagi.'));
+  throw new RalatPengguna((MESEJ[d.ralat]?.() || tr('ElevenLabs tak menjawab. Cuba lagi.')) + (d.butir ? ` (${d.butir})` : ''));
 }
 
 /* ---------- Suara, model dan baki ---------- */
 let senarai = null, baki = null, kerja = null, audio = [];
 const TETAP = [['eleven_v4', 'Eleven v4'], ['eleven_v3', 'Eleven v3'], ['eleven_multilingual_v2', 'Multilingual v2'], ['eleven_flash_v2_5', 'Flash v2.5']].map(([id, nama]) => ({ id, nama, kos: id.includes('flash') ? 0.5 : 1 })); let model = TETAP;
-const biasa = (x) => /\bshahrul\b/i.test(x.nama); // suara yang biasa digunakan untuk channel
+const biasa = (x) => (/shahrul.*natural\s*podcast/i.test(x.nama) ? 2 : /\bshahrul\b/i.test(x.nama) ? 1 : 0); // senarai disusun ikut ini, jadi Natural Podcast dahulu: suara yang biasa digunakan untuk channel
 const MILIK = ['cloned', 'professional', 'generated'];
 async function muat() {
   const [v, m, b] = await Promise.allSettled([minta({ ambil: 'suara' }), minta({ ambil: 'model' }), minta({ ambil: 'baki' })].map((p) => p.then((r) => r.json()))); if (v.status === 'rejected') throw v.reason;
