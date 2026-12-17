@@ -665,3 +665,4 @@ legend{padding:0 0 8px;font-weight:600}
 .r-isi li button,.r-semua,.r-baris summary{-webkit-tap-highlight-color:transparent}#j-trend.memilih{overflow-anchor:none}
 /* Cip app dalam senarai video: tekan untuk tapis */
 .r-app button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:var(--kad2);color:inherit;font:inherit;font-size:15.5px;cursor:pointer;-webkit-tap-highlight-color:transparent}.r-app button[aria-pressed=true]{background:var(--biru);color:#fff}.r-tapis{margin:0 0 8px;font-size:15px}
+#r-jumlah strong small{font-size:.5em;letter-spacing:-.02em}
