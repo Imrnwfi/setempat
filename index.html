@@ -392,7 +392,7 @@
     <div data-p="latar">
       <div id="n-tiada" class="n-susun"><p class="besar">Mula dengan gambar latar.</p><p class="malap" data-hanya="thumbnail">App akan kaburkannya supaya teks mudah dibaca. Tahap kabur boleh dilaras.</p><label class="btn">Pilih gambar latar<input id="n-latar1" type="file" accept="image/*"></label>
         <div id="n-draf" hidden><img id="n-drafgambar" src="ikon/petak-thumbnail.svg" alt=""><div><h2>Kerja terakhir</h2><p class="malap" id="n-drafmasa"></p><div class="s-pautan"><button type="button" class="pautan" id="n-sambungdraf">Sambung kerja</button><button type="button" class="pautan" id="n-buangdraf">Buang</button></div></div></div>
-        <div class="n-templatsaya"><h2>Templat saya</h2><p id="n-petuabuang" class="malap" hidden>Tekan lama pada templat untuk buang.</p><div id="n-senaraitemplat"></div><div id="n-templatkosong"><img id="n-gambarkosong" src="ikon/petak-thumbnail.svg" alt="" width="160" height="90"><p class="malap" data-hanya="thumbnail">Belum ada templat. Siapkan satu thumbnail, kemudian simpan sebagai templat di langkah Simpan.</p><p class="malap" data-hanya="poster" hidden>Belum ada templat. Siapkan satu poster, kemudian simpan sebagai templat di langkah Simpan.</p></div></div></div>
+        <div class="n-templatsaya"><h2>Templat saya</h2><p id="n-petuabuang" class="malap" hidden>Tekan lama pada templat untuk duplikat atau buang.</p><p class="sr" id="n-statussalin" role="status"></p><div id="n-senaraitemplat"></div><div id="n-templatkosong"><img id="n-gambarkosong" src="ikon/petak-thumbnail.svg" alt="" width="160" height="90"><p class="malap" data-hanya="thumbnail">Belum ada templat. Siapkan satu thumbnail, kemudian simpan sebagai templat di langkah Simpan.</p><p class="malap" data-hanya="poster" hidden>Belum ada templat. Siapkan satu poster, kemudian simpan sebagai templat di langkah Simpan.</p></div></div></div>
       <div id="n-ada" class="n-susun" hidden><div class="luncur"><span><span>Kabur</span><output>35</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Kabur">−</button><input id="n-kabur" type="range" min="0" max="100" value="35" aria-label="Kabur"><button type="button" data-langkah="1" aria-label="Tambah Kabur">+</button></div></div><div class="luncur"><span><span>Gelapkan</span><output>20</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Gelapkan">−</button><input id="n-gelap" type="range" min="0" max="80" value="20" aria-label="Gelapkan"><button type="button" data-langkah="1" aria-label="Tambah Gelapkan">+</button></div></div><div class="luncur"><span><span>Zum</span><output>100</output></span><div class="n-laras"><button type="button" data-langkah="-1" aria-label="Kurangkan Zum">−</button><input id="n-zum" type="range" min="100" max="300" value="100" aria-label="Zum"><button type="button" data-langkah="1" aria-label="Tambah Zum">+</button></div></div><label class="btn dua">Tukar gambar latar<input id="n-latar2" type="file" accept="image/*"></label></div>
     </div>
     <div data-p="teks" class="n-susun" hidden>
@@ -450,7 +450,7 @@
     </div>
     <div id="n-lalai" hidden><p class="malap" id="n-lalaiisi" role="status"></p><div class="baris"><button type="button" class="pautan" id="n-tetaplalai">Jadikan default</button><button type="button" class="pautan kanan" id="n-buanglalai" hidden>Buang default</button></div></div>
   </div>
-  <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
+  <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button><button type="button" class="btn" id="n-tutup" hidden>Tutup</button></div>
 </section>
 </main>
 <dialog id="e-sahpulih" class="soal" aria-labelledby="e-tanyapulih">
@@ -552,6 +552,18 @@
   <label class="medan">Nota<textarea id="j-nota" rows="2" maxlength="2000"></textarea></label>
   <div class="berdua"><button type="button" class="btn dua" id="j-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
   <button type="button" class="pautan" id="j-padam">Padam video ini</button>
+</form></dialog>
+<dialog id="n-menu" class="soal" aria-labelledby="n-namamenu">
+  <div class="n-tanya"><img id="n-imejmenu" src="ikon/petak-thumbnail.svg" alt=""><h2 id="n-namamenu"></h2></div>
+  <button type="button" class="g-pilih" id="n-duplikat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9H19.5V19.5H9Z"/><path d="M15 9V4.5H4.5V15H9"/></svg>Duplikat</button>
+  <button type="button" class="g-pilih buang" id="n-buangmenu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5"/><path d="M9 7V4.5H15V7"/><path d="M6.5 7L7.5 20H16.5L17.5 7"/><path d="M10.3 11V16M13.7 11V16"/></svg>Buang templat</button>
+  <button type="button" class="btn dua" id="n-batalmenu">Batal</button>
+</dialog>
+<dialog id="n-dialogsalin" class="soal" aria-labelledby="n-tajuksalin"><form id="n-borangsalin">
+  <div class="n-tanya"><img id="n-imejsalin" src="ikon/petak-thumbnail.svg" alt=""><h2 id="n-tajuksalin">Duplikat templat</h2></div>
+  <label class="medan">Nama templat baharu<span><input id="n-namasalin" type="text" maxlength="40" autocomplete="off"></span></label>
+  <p class="salah" id="n-gagalsalin" role="alert" hidden>Templat tak dapat disimpan. Semak ruang telefon awak.</p>
+  <div class="berdua"><button type="button" class="btn dua" id="n-batalsalin">Batal</button><button class="btn" id="n-sahsalin">Simpan</button></div>
 </form></dialog>
 <dialog id="n-dialogbuang" aria-labelledby="n-tanyabuang">
   <div class="n-tanya"><img id="n-imejbuang" src="ikon/petak-thumbnail.svg" alt=""><div><p class="besar" id="n-tanyabuang"></p><p class="malap" id="n-kesanbuang"></p><p class="salah" id="n-gagalbuang" role="alert" hidden></p></div></div>
