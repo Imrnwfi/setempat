@@ -61,6 +61,17 @@ $('e-salin').onclick = async () => {
   try { const d = new Date(), f = await buatSalinan(); muatTurun(f, `Setempat-salinan-${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}.json`); localStorage.setItem(AKHIR, Date.now()); paparAkhir(); nota(tr('Fail disimpan dalam Download. Ia tak berkunci dan ada maklumat pelanggan, jadi simpan di tempat peribadi, contohnya Google Drive awak.')); } catch (e) { nota(mesej(e), true); }
   b.disabled = false;
 };
+// Peringatan di skrin utama selepas 30 hari tanpa salinan. "Nanti" menangguhkannya seminggu.
+const MULA = 'setempat-salinan-mula', NANTI = 'setempat-salinan-nanti', SEBULAN = 30 * 864e5;
+export function ingatSalinan() {
+  let n = 0; try {
+    const kini = Date.now(), ambil = (k) => Number(localStorage.getItem(k)) || 0; if (!ambil(MULA)) localStorage.setItem(MULA, kini);
+    const asas = Math.max(ambil(AKHIR), ambil(MULA)), ada = ['trend', 'jadual', 'reward', 'skrip-senarai'].some((k) => (localStorage.getItem(`setempat-${k}`) || '').length > 2); if (ada && kini - asas >= SEBULAN && kini >= ambil(NANTI)) n = Math.floor((kini - asas) / 864e5);
+  } catch { /* simpanan disekat */ }
+  $('u-salinan').hidden = !n; if (n) $('u-tekssalinan').textContent = tr('Dah {0} hari tak simpan salinan data.', n);
+}
+$('u-nanti').onclick = () => { try { localStorage.setItem(NANTI, Date.now() + 7 * 864e5); } catch { /* simpanan disekat */ } $('u-salinan').hidden = true; };
+$('u-simpan').onclick = () => { $('u-salinan').hidden = true; location.hash = 'tetapan'; setTimeout(() => { $('e-salin').scrollIntoView({ block: 'center' }); $('e-salin').click(); }, 60); };
 let akanPulih = null; const sah = $('e-sahpulih');
 $('e-pulih').onclick = () => { nota(''); $('e-failsalinan').click(); };
 $('e-failsalinan').onchange = async (e) => {

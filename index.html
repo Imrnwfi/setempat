@@ -30,6 +30,7 @@
 <main>
 <!-- Skrin utama -->
 <section id="utama">
+ <div id="u-salinan" hidden><p id="u-tekssalinan"></p><div><button type="button" class="pautan" id="u-nanti">Nanti</button><button type="button" class="pautan" id="u-simpan">Simpan salinan</button></div></div>
  <nav class="petak-petak" aria-label="Alat">
   <a href="#thumbnail" class="petak-thumbnail"><span><b>Thumbnail YouTube</b>Latar, teks, gambar app</span><img src="ikon/alat-thumbnail.svg" alt="" width="104" height="104"></a>
   <a href="#poster" class="petak-poster"><span><b>Poster TikTok</b>Templat, teks, ikon klik</span><img src="ikon/alat-poster.svg" alt="" width="104" height="104"></a>
@@ -261,7 +262,10 @@
 <!-- Rakam Suara -->
 <section id="rakam" class="alat satu-lajur" data-keadaan="mula" hidden>
   <div class="bila-mula timbun">
-    <div id="k-lama" class="a-sambung" hidden><p id="k-infolama"></p><div class="s-pautan"><button type="button" class="pautan" id="k-buka">Buka</button><button type="button" class="pautan" id="k-buang">Buang</button></div></div>
+    <div id="k-lama" class="a-sambung" hidden><p id="k-infolama" role="status"></p><div class="s-pautan"><button type="button" class="pautan" id="k-buka">Dengar</button></div></div>
+    <div id="k-atas"><button type="button" class="pautan" id="k-senarai">Skrip saya</button><button type="button" class="pautan" id="k-baharu">Skrip baharu</button><button type="button" class="pautan" id="k-rakaman" hidden>Rakaman</button></div>
+    <label class="medan">Tajuk skrip<span><input id="k-tajuk" type="text" maxlength="150" autocomplete="off" placeholder="Contoh: Cara daftar Luno"></span></label>
+    <p class="malap" id="k-video" hidden>Skrip ini untuk video dalam Papan.</p>
     <label class="medan" id="k-kotakskrip">Skrip<textarea id="k-skrip" placeholder="Tulis atau tampal skrip di sini, atau terus rakam tanpa skrip"></textarea></label>
     <p class="salah" id="k-salah" role="alert" hidden></p>
     <p class="malap" id="k-mesej" role="status" hidden></p>
@@ -283,7 +287,7 @@
     <p class="salah" id="k-simpan" hidden>Ruang telefon penuh, jadi rakaman ini tak disimpan. Muat turun sekarang.</p>
     <label class="medan">Nama fail<span><input id="k-nama" type="text" value="voice-over" autocomplete="off" spellcheck="false"><b>.wav</b></span></label>
     <button type="button" class="btn dua" id="k-noise">Bersihkan di Buang Noise</button>
-    <button type="button" class="pautan kiri" id="k-semula">Rakam semula</button>
+    <div class="s-pautan"><button type="button" class="pautan" id="k-semula">Rakam lagi</button><button type="button" class="pautan" id="k-buang">Buang rakaman</button></div>
     <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="k-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="k-turun">Muat turun</button></div>
   </div>
 </section>
@@ -456,7 +460,7 @@
 <dialog id="e-sahpulih" class="soal" aria-labelledby="e-tanyapulih">
   <h2 id="e-tanyapulih">Pulihkan salinan ini?</h2>
   <p class="malap" id="e-isipulih"></p>
-  <p class="malap">Data dalam telefon ini tak dipadam. Isi salinan digabungkan, dan rekod yang lebih baharu dikekalkan.</p>
+  <p class="malap">Data dalam telefon ini tak dipadam, dan rekod yang lebih baharu dikekalkan. Apa yang awak padam selepas salinan ini dibuat akan kembali.</p>
   <button type="button" class="btn" id="e-terus">Pulihkan</button>
   <button type="button" class="btn dua" id="e-batalpulih">Batal</button>
 </dialog>
@@ -466,6 +470,14 @@
   <button type="button" class="btn merah" id="r-sahpadam"></button>
   <button type="button" class="btn dua" id="r-keluarkan"></button>
   <button type="button" class="btn dua" id="r-batalpadam">Batal</button>
+</dialog>
+<dialog id="k-dialogskrip" class="lembar" aria-labelledby="k-kepalaskrip">
+  <h2 id="k-kepalaskrip">Skrip saya</h2><p class="malap" id="k-tiadaskrip">Belum ada skrip.</p><ul class="k-barisan" id="k-senaraiskrip"></ul>
+  <button type="button" class="pautan" id="k-undurskrip" hidden>Undur padam</button><button type="button" class="btn dua" id="k-tutupskrip">Tutup</button>
+</dialog>
+<dialog id="k-dialograkaman" class="lembar" aria-labelledby="k-kepalarakaman">
+  <h2 id="k-kepalarakaman">Rakaman saya</h2><p class="malap" id="k-jumlah"></p><ul class="k-barisan" id="k-senarairakaman"></ul>
+  <button type="button" class="btn dua" id="k-tutuprakaman">Tutup</button>
 </dialog>
 <dialog id="tg-dialog" class="lembar" aria-labelledby="tg-kepala">
   <h2 id="tg-kepala">Sambung Telegram</h2>
@@ -550,6 +562,7 @@
   <label class="medan">Tarikh siar<span><input id="j-tarikh" type="date"></span></label>
   <div id="j-pantas" role="group" aria-label="Pilih tarikh"></div>
   <label class="medan">Nota<textarea id="j-nota" rows="2" maxlength="2000"></textarea></label>
+  <button type="button" class="btn dua" id="j-skrip">Tulis skrip</button>
   <div class="berdua"><button type="button" class="btn dua" id="j-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
   <button type="button" class="pautan" id="j-padam">Padam video ini</button>
 </form></dialog>

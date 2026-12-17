@@ -3,7 +3,7 @@ import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang, jagaSentuhan, RalatPengguna, tekanLama } from './util.js';
 import { salin } from './tag.js';
 import { adaPenghubung, gambarIkon, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
-import { buatGerak } from './gerak.js';
+import { buatGerak, BULANAN, hariKekal, HARIAN, hariLepas } from './gerak.js';
 import { cadangIkon, senaraiIkon, svgIkon } from './ikon-kategori.js';
 import { hiasMenu, tutupMenu } from './menu.js';
 import { bukaYouTube, dataPlaylist, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
@@ -18,7 +18,6 @@ try { if (localStorage.getItem(LIHAT) === 'gelembung') lihat = 'gelembung'; } ca
 /** Lukis semula paparan yang sedang dibuka sahaja. */
 export function segarPaparan() { if (!$('j-trend').hidden) paparTrend(); if (!$('j-referral').hidden) paparReward(); if (dialogG.open) paparGaris(); if (dialogP.open) paparSenaraiMain(); }
 const tempatan = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const hariLepas = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return tempatan(d); };
 function tulis(fn, kunci = KUNCI) {
   const d = bacaObjek(kunci); fn(d); for (const [k, x] of Object.entries(d)) if (x.padam && Date.now() - x.m > LUPUT) delete d[k];
   try { localStorage.setItem(kunci, JSON.stringify(d)); $('j-salah').hidden = true; } catch { $('j-salah').hidden = false; return false; }
@@ -47,13 +46,12 @@ let sedang = false, ralatViews = '';
 const masaViews = () => Math.max(0, ...Object.values(bacaObjek(VIEWS)).map((x) => x.t || 0));
 /** Ambil views semua video. paksa: abaikan had 6 jam. */
 /* Sejarah views: YouTube hanya memberi jumlah semasa, jadi app merekod satu gambaran sehari.
-   'YYYY-MM-DD' -> { t: masa, v: 'id:views;...' } dengan views dalam asas 36. Device ini sahaja: terlalu besar untuk fail selaras yang dihantar setiap kali berubah. */
-const HARIAN = 62, BULANAN = 400;
+   'YYYY-MM-DD' -> { t: masa, v: 'id:views;...' } dengan views dalam asas 36. Hari yang sudah lepas diselaraskan sebagai satu fail kecil setiap hari (kongsi-data.js). */
 export const bacaGambaran = (x) => new Map(String(x?.v || '').split(';').filter(Boolean).map((y) => [y.slice(0, 11), parseInt(y.slice(12), 36)]));
 function rekodHari(v, masa) {
   const isi = Object.entries(v).filter(([, x]) => typeof x.v === 'number').map(([k, x]) => `${k}:${x.v.toString(36)}`).join(';'); if (!isi) return;
   const s = bacaObjek(SEJARAH), had = hariLepas(HARIAN), tua = hariLepas(BULANAN); s[tempatan(new Date(masa))] = { t: masa, v: isi };
-  const bulan = new Set(); for (const k of Object.keys(s).sort()) { if (k >= had) continue; const b = k.slice(0, 7); if (k < tua || bulan.has(b)) delete s[k]; else bulan.add(b); } // selepas 62 hari, simpan satu sebulan
+  const kekal = hariKekal(Object.keys(s), had, tua); for (const k of Object.keys(s)) if (!kekal.has(k)) delete s[k]; // selepas 62 hari, simpan satu sebulan
   try { localStorage.setItem(SEJARAH, JSON.stringify(s)); } catch (e) { console.warn('sejarah views', e); }
 }
 if (!Object.keys(bacaObjek(SEJARAH)).length && masaViews()) rekodHari(bacaObjek(VIEWS), masaViews()); // mula daripada views yang sudah ada
@@ -138,7 +136,7 @@ export function ringkas(n) { const [b, s] = n >= 999500 ? [1e6, bahasa === 'en' 
 let simpanGerak = { tanda: '', g: null };
 /** Gerak dikira semula hanya bila views atau senarai video berubah. */
 function gerakKini(ada, views) {
-  const t = masaViews(), s = bacaObjek(SEJARAH), tanda = `${t}|${ada.length}|${Object.keys(s).length}`; if (simpanGerak.tanda === tanda) return simpanGerak.g;
+  const t = masaViews(), s = bacaObjek(SEJARAH), tanda = `${t}|${ada.length}|${Object.values(s).map((x) => x.t).join()}`; if (simpanGerak.tanda === tanda) return simpanGerak.g;
   const d = new Map(ada.map(([k, x]) => [k.slice(3), new Date(`${x.tarikh}T00:00`).getTime()])), semasa = { t, v: new Map(Object.entries(views).filter(([, x]) => typeof x.v === 'number').map(([k, x]) => [k, x.v])) };
   const g = buatGerak([...Object.values(s).filter((x) => x.t < t - 6e4).map((x) => ({ t: x.t, v: bacaGambaran(x) })), ...(semasa.v.size ? [semasa] : [])], (id) => d.get(id) ?? 0); simpanGerak = { tanda, g }; return g;
 }

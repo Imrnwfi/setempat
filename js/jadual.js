@@ -1,6 +1,8 @@
 // Urus Konten: idea video dan peringkatnya. Disimpan dalam telefon dan diselaraskan bersama data lain.
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang } from './util.js';
+import { skripUntuk } from './rakam.js';
+import { skripVideo } from './skrip.js';
 import { bukaReward, bukaTrend, segarPaparan, sediaTrend, segarTrend, tutupTrend } from './trend.js';
 
 const KUNCI = 'setempat-jadual', PAPAR = 'setempat-jadual-paparan', STATUS = ['Idea', 'Rakam', 'Edit', 'Siap'], PLATFORM = ['YouTube', 'TikTok', 'YouTube & TikTok'], LUPUT = 90 * 864e5;
@@ -152,7 +154,7 @@ const pilih = (n, v) => { for (const r of dialog.querySelectorAll(`[name=${n}]`)
 /** id null bermaksud video baharu. */
 function sunting(id, awal = {}) {
   const x = id ? baca()[id] : { tajuk: '', status: 0, platform: 0, ...awal }; if (!x || x.padam) return; kini = id;
-  $('j-kepala').textContent = id ? tr('Ubah video') : tr('Video baharu'); $('j-padam').hidden = !id;
+  $('j-kepala').textContent = id ? tr('Ubah video') : tr('Video baharu'); $('j-padam').hidden = !id; $('j-skrip').textContent = id && skripVideo(id) ? tr('Buka skrip') : tr('Tulis skrip');
   $('j-tajuk').value = x.tajuk; $('j-tarikh').value = x.tarikh || ''; $('j-nota').value = x.nota || ''; pilih('jplatform', x.platform || 0); pilih('jstatus', x.status); pantas(); $('j-tukarikon').open = false; $('j-salahikon').hidden = true; bukaBorang(dialog);
 }
 function pantas() {
@@ -162,11 +164,16 @@ function pantas() {
 $('j-tarikh').oninput = pantas;
 $('j-tambah').onclick = () => { if (paparan === 'trend') bukaTrend(); else if (paparan === 'referral') bukaReward(); else sunting(null, { status: paparan === 'papan' ? Math.max(0, peringkat) : 0 }); };
 sediaTrend({ undur, rancang: (app) => sunting(null, { tajuk: `${app}: ` }) });
+/** Simpan borang dan pulangkan id video, atau null jika tajuk kosong. */
+function simpanBorang() {
+  const t = $('j-tajuk').value.trim(); if (!t) { $('j-tajuk').focus(); return null; }
+  const isi = { tajuk: t, tarikh: $('j-tarikh').value, nota: $('j-nota').value.trim(), platform: nilai('jplatform'), status: nilai('jstatus') }, id = kini || crypto.randomUUID();
+  if (!ubah(id, kini ? isi : { ...isi, dibuat: Date.now() })) return null; dialog.close(); return id;
+}
 $('j-borang').onsubmit = (e) => {
-  e.preventDefault(); const t = $('j-tajuk').value.trim(); if (!t) { $('j-tajuk').focus(); return; }
-  const isi = { tajuk: t, tarikh: $('j-tarikh').value, nota: $('j-nota').value.trim(), platform: nilai('jplatform'), status: nilai('jstatus') };
-  if (kini) ubah(kini, isi); else { const id = crypto.randomUUID(); ubah(id, { ...isi, dibuat: Date.now() }); if (paparan === 'referral') undur(tr('Ditambah ke {0}.', tr(STATUS[isi.status])), () => tulis((d) => { d[id] = { padam: 1, m: Date.now() + 1 }; })); } dialog.close();
+  e.preventDefault(); const baharu = !kini, id = simpanBorang(); if (id && baharu && paparan === 'referral') undur(tr('Ditambah ke {0}.', tr(STATUS[baca()[id].status])), () => tulis((d) => { d[id] = { padam: 1, m: Date.now() + 1 }; }));
 };
+$('j-skrip').onclick = () => { const id = simpanBorang(); if (id) skripUntuk(id); };
 $('j-batal').onclick = () => dialog.close();
 function padam(id) {
   const x = baca()[id]; if (!x || x.padam) return; tulis((d) => { d[id] = { padam: 1, m: Math.max(Date.now(), x.m + 1) }; });

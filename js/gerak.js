@@ -17,3 +17,7 @@ export function buatGerak(titik, muatNaik) {
     harian(id, n = 14) { const ada = Math.min(n, Math.floor((kini - mula) / HARI + 0.1)); return Array.from({ length: ada }, (_, i) => { const t = kini - (ada - 1 - i) * HARI; return { t, n: Math.max(0, Math.round(antara(id, t - HARI, t))) }; }); },
   };
 }
+/** Hari yang disimpan: setiap hari dalam tempoh harian, kemudian hari pertama setiap bulan. had dan tua ialah 'YYYY-MM-DD'. */
+export function hariKekal(hari, had, tua) { const ada = new Set(), bulan = new Set(); for (const k of [...hari].sort()) { if (k >= had) ada.add(k); else if (k >= tua && !bulan.has(k.slice(0, 7))) { bulan.add(k.slice(0, 7)); ada.add(k); } } return ada; }
+export const HARIAN = 62, BULANAN = 400;
+export const hariLepas = (n) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

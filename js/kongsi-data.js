@@ -1,13 +1,14 @@
 // Data alat selain Invoice yang diselaraskan antara peranti: tetapan (localStorage), templat dan ikon sendiri (IndexedDB).
 // API key, bahasa dan draf sengaja tidak termasuk.
 import { $ } from './util.js';
+import { BULANAN, hariKekal, HARIAN, hariLepas } from './gerak.js';
 import { lapang } from './kemaskini.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { dari64, ke64, naikAset, turunAset } from './selaras.js';
 
-export const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon', 'telegram', 'rakam-skrip'].map((k) => `setempat-${k}`);
-export const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist', 'setempat-ikon-kategori']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
-const SKRIP = 'setempat-rakam-skrip', REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon'];
+export const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon', 'telegram'].map((k) => `setempat-${k}`);
+export const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist', 'setempat-ikon-kategori', 'setempat-skrip-senarai']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
+const REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon', 'sejarah'], SEJARAH = 'setempat-views-sejarah';
 const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 let perluMuat = false, tertangguh = false;
 let aset = { senarai: {}, padam: {} }; // senarai: uid -> { jenis, masa, f, k }. f ialah fail dalam repo, k kuncinya. padam: uid -> masa
@@ -16,6 +17,16 @@ const iaUtama = () => ['', '#', '#utama'].includes(location.hash);
 const bolehGuna = () => iaUtama() && lapang();
 export async function muatAset() { const a = (await semua('selaras')).find((x) => x.id === 'aset'); if (a) aset = { senarai: a.senarai, padam: a.padam }; }
 const simpanAset = () => letakRekod('selaras', { id: 'aset', ...aset });
+
+// Rekod views harian berada dalam localStorage. Di sini setiap hari yang sudah lepas dilayan sebagai satu rekod; hari ini belum muktamad, jadi ia tak dihantar.
+const bacaHari = () => { try { const d = JSON.parse(baca(SEJARAH)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } }, tulisHari = (d) => localStorage.setItem(SEJARAH, JSON.stringify(d));
+const semuaK = async (kedai) => (kedai !== 'sejarah' ? semua(kedai) : Object.entries(bacaHari()).filter(([k, x]) => k < hariLepas(0) && x?.t && x.v).map(([id, x]) => ({ id, uid: `sejarah-${id}`, masa: x.t, v: x.v })));
+async function buangK(kedai, id) { if (kedai !== 'sejarah') { await buangRekod(kedai, id); perluMuat = true; return; } const d = bacaHari(); delete d[id]; tulisHari(d); }
+/** Hari lama yang tak lagi disimpan dibuang di semua device. */
+function kemasHari() {
+  const u = Object.entries(aset.senarai).filter(([, x]) => x.jenis === 'sejarah').map(([k]) => k.slice(8)), kekal = hariKekal([...u, ...Object.keys(bacaHari())], hariLepas(HARIAN), hariLepas(BULANAN)); let ubah = false;
+  for (const h of u) if (!kekal.has(h)) { const k = `sejarah-${h}`; aset.padam[k] = Math.max(Date.now(), aset.senarai[k].masa + 1); delete aset.senarai[k]; ubah = true; } return ubah;
+}
 
 /* ---------- Tetapan ---------- */
 /** Catat masa setiap tetapan berubah dengan membandingkannya dengan nilai terakhir dilihat. Memulangkan { rekod, ubah }. */
@@ -28,8 +39,7 @@ export function catat() {
 }
 const tulisRekod = (r) => { try { localStorage.setItem(REKOD, JSON.stringify(r)); } catch { /* simpanan disekat */ } };
 /** Kali pertama dua peranti bertemu, gabungkan tetapan kedua-duanya supaya tiada yang hilang. */
-function satukan(sini, sana, k) {
-  if (k === SKRIP) return !sini || sana?.includes(sini) ? sana : !sana || sini.includes(sana) ? sini : `${sana}\n\n${sini}`; // dua skrip berlainan: simpan kedua-duanya
+function satukan(sini, sana) {
   try {
     const a = JSON.parse(sini), b = JSON.parse(sana);
     if (Array.isArray(a) && Array.isArray(b)) { const ada = new Set(b.map((x) => JSON.stringify(x))); return JSON.stringify([...b, ...a.filter((x) => !ada.has(JSON.stringify(x)))]); }
@@ -56,20 +66,19 @@ export async function gabungLain(jauh) {
     if (JADUAL.includes(k) && sah && b.v && !a?.v) { localStorage.setItem(k, b.v); dispatchEvent(new Event('setempat-jadual')); r[k] = lain[k] = { v: b.v, m: b.m }; continue; }
     if (JADUAL.includes(k) && sah && !b.v) { if (a?.v) r[k] = lain[k] = { v: a.v, m: Math.max(a.m, b.m + 1) }; continue; } // video dipadam satu demi satu, jadi data kosong tak pernah memadam seluruh jadual
     if (!sah || (a && a.m > b.m) || (a && a.m === b.m && a.v === b.v)) continue;
-    const baharu = a && (a.m === b.m || (k === SKRIP && a.m === 1 && a.v && b.v)) ? { v: satukan(a.v, b.v, k), m: b.m + 1 } : { v: b.v, m: b.m };
+    const baharu = a && a.m === b.m ? { v: satukan(a.v, b.v), m: b.m + 1 } : { v: b.v, m: b.m };
     // Alat yang terbuka memegang nilai lama, jadi tetapan hanya ditukar di skrin utama. Sementara itu nilai jauh dikekalkan.
     if (a?.v === baharu.v) { r[k] = lain[k] = baharu; continue; }
-    const skrip = k === SKRIP; // skrip ditukar terus di skrin, kecuali semasa ia sedang ditaip
-    if (skrip ? document.activeElement === $('k-skrip') : !boleh) { tertangguh = true; lain[k] = { v: b.v, m: b.m }; continue; }
+    if (!boleh) { tertangguh = true; lain[k] = { v: b.v, m: b.m }; continue; }
     if (baharu.v === null) localStorage.removeItem(k); else localStorage.setItem(k, baharu.v);
-    r[k] = lain[k] = baharu; if (skrip) dispatchEvent(new Event('setempat-skrip')); else perluMuat = true;
+    r[k] = lain[k] = baharu; perluMuat = true;
   }
   for (const k of Object.keys(lain)) if (!lain[k]) delete lain[k];
   tulisRekod(r);
   for (const [u, m] of Object.entries(jauh?.padamAset || {})) aset.padam[u] = Math.max(Number(m) || 0, aset.padam[u] || 0);
   for (const [u, x] of Object.entries(jauh?.aset || {})) if (KEDAI.includes(x?.jenis) && x.masa > (aset.senarai[u]?.masa || 0)) aset.senarai[u] = x;
   for (const u of Object.keys(aset.senarai)) if (aset.padam[u] >= aset.senarai[u].masa) delete aset.senarai[u];
-  for (const kedai of KEDAI) for (const x of await semua(kedai)) if (x.uid && aset.padam[x.uid] >= x.masa) { await buangRekod(kedai, x.id); perluMuat = true; }
+  for (const kedai of KEDAI) for (const x of await semuaK(kedai)) if (x.uid && aset.padam[x.uid] >= x.masa) await buangK(kedai, x.id);
   await simpanAset();
   return { lain, aset: aset.senarai, padamAset: aset.padam };
 }
@@ -98,15 +107,17 @@ async function hantarRekod(kedai, x) {
 async function terimaRekod(uid, e, lama) {
   const b = await turunAset(e.f); if (!b) { console.warn('aset tiada', e.f); return; }
   const r = dariTeks(JSON.parse(new TextDecoder().decode(await alir(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await kunciAset(e.k, 'decrypt'), b.subarray(12)), new DecompressionStream('gzip')))));
+  if (e.jenis === 'sejarah') { const h = uid.slice(8), d = bacaHari(); if (!/^\d{4}-\d\d-\d\d$/.test(h) || typeof r.v !== 'string' || d[h]?.t >= e.masa) return; d[h] = { t: e.masa, v: r.v }; tulisHari(d); dispatchEvent(new Event('setempat-jadual')); return; }
   // Id ikon hanya bermakna dalam peranti asal. Gambarnya sudah ada dalam templat.
   for (const i of r.reka?.ikon || []) if (typeof i.ikon === 'number') i.ikon = `j${i.ikon}`;
   await letakRekod(e.jenis, { ...r, uid, masa: e.masa, ...(lama && { id: lama.id }) }); perluMuat = true;
 }
 /** Hantar yang baharu di sini, ambil yang baharu di sana. Memulangkan true jika fail utama perlu dikemas kini. */
 export async function selarasAset() {
-  let naik = false; const ada = new Map();
+  let naik = kemasHari(); const ada = new Map();
   for (const kedai of KEDAI) {
-    for (const x of await semua(kedai)) {
+    for (const x of await semuaK(kedai)) {
+      if (aset.padam[x.uid] >= x.masa) continue;
       if (!x.uid) { x.uid = crypto.randomUUID(); x.masa = 1; await letakRekod(kedai, x); }
       ada.set(x.uid, x);
       if (!(aset.senarai[x.uid]?.masa >= x.masa)) { await hantarRekod(kedai, x); naik = true; }
