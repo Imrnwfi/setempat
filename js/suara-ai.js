@@ -17,6 +17,7 @@ const MESEJ = {
   kunci: () => tr('Kata laluan tak sama dengan yang diisi di Cloudflare.'), arahan: () => tr('Worker Cloudflare awak belum dikemas kini untuk Suara AI.'),
   'intonasi-kuota': () => tr('Had percuma AI Cloudflare hari ini dah habis. Cuba esok, atau taip tag sendiri.'), intonasi: () => tr('Intonasi tak dapat ditambah. Cuba lagi.'),
   'suara-kunci': () => tr('API key tak diterima ElevenLabs. Semak ELEVENLABS di Cloudflare.'), 'suara-izin': () => tr('API key ini tak cukup kebenaran. Benarkan Text to Speech, Voices, Models dan User di ElevenLabs.'),
+  'suara-izintts': () => tr('API key ini belum dibenarkan menjana suara. Di ElevenLabs, ubah key Setempat dan pilih Access untuk Text to Speech.'), 'suara-pelan': () => tr('Pelan ElevenLabs awak tak membenarkan suara atau model ini melalui API.'),
   'suara-kuota': () => tr('Kredit ElevenLabs tak cukup untuk skrip ini.'), 'suara-had': () => tr('ElevenLabs sedang sibuk. Cuba lagi selepas seminit.'), 'suara-tiada': () => tr('Suara ini tak boleh digunakan melalui API. Pilih suara lain.'),
 };
 const minta = (badan, isyarat) => hantar({ suara: badan }, isyarat);
@@ -24,7 +25,7 @@ async function hantar(badan, isyarat) {
   let s, r; try { s = JSON.parse(localStorage.getItem('setempat-ai')); } catch { /* simpanan disekat */ } if (!s?.url) throw new RalatPengguna(tr('Cloudflare belum disambung.'));
   try { r = await fetch(s.url, { method: 'POST', cache: 'no-store', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify(badan), signal: isyarat }); } catch (e) { if (isyarat?.aborted) throw e; throw new RalatPengguna(navigator.onLine ? tr('ElevenLabs tak dapat dihubungi. Cuba lagi.') : tr('Tiada internet.')); }
   if (r.ok) return r; const d = await r.json().catch(() => ({})); if (d.ralat === 'suara-belum') throw Object.assign(new RalatPengguna(tr('ELEVENLABS belum diisi di Cloudflare.')), { belum: true });
-  throw new RalatPengguna((MESEJ[d.ralat]?.() || tr('ElevenLabs tak menjawab. Cuba lagi.')) + (d.butir ? ` (${d.butir})` : ''));
+  throw new RalatPengguna((MESEJ[d.ralat]?.() || tr('ElevenLabs tak menjawab. Cuba lagi.')) + (d.butir ? ` (${d.butir})` : d.ralat ? '' : ` (${r.status})`));
 }
 
 /* ---------- Suara, model dan baki ---------- */
@@ -106,7 +107,7 @@ let bahagian = new Map(); // bahagian yang sudah dijana dan dibayar, supaya cuba
 async function janaSatu(isi, isyarat, maju) {
   const r = await minta(isi, isyarat), baca1 = r.body.getReader(), b = [], jangka = Math.max(20000, isi.teks.length / 15 * 16000); let n = 0; // MP3 128 kbps, kira-kira 15 aksara sesaat
   try { for (;;) { const { done, value } = await baca1.read(); if (done) break; b.push(value); n += value.length; maju(Math.min(0.97, n / jangka)); } } catch (e) { if (isyarat.aborted) throw e; throw new RalatPengguna(tr('Sambungan terputus semasa menjana. Cuba lagi.')); }
-  if (n < 400) throw new RalatPengguna(tr('ElevenLabs tak menjawab. Cuba lagi.')); return new Blob(b, { type: 'audio/mpeg' });
+  if (n < 400) throw new RalatPengguna(tr('ElevenLabs menghantar audio kosong. Cuba lagi.')); return new Blob(b, { type: 'audio/mpeg' });
 }
 async function jana(t, isyarat, maju) {
   const m = modelKini(), s = suaraKini(), b = pecahTeks(t, SEKALI), bh = baca().bahasa ?? 'ms', lama = m.id === 'eleven_multilingual_v2', klip = [], ctx = new OfflineAudioContext(1, 1, KADAR);
