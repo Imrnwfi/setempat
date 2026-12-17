@@ -425,24 +425,33 @@ menuG.onclick = (e) => { if (e.target === menuG) menuG.close(); }; $('g-batal').
 $('g-ubah').onclick = () => { menuG.close(); bukaReward(idMenu); }; $('g-padam').onclick = () => { menuG.close(); padamReward(idMenu); };
 
 /* ---------- Garis masa video bagi satu app ---------- */
-let idGaris = null, warnaGaris = LAIN;
+let idGaris = null, warnaGaris = LAIN, susunG = 'baharu';
 const SILANG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg>', MAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5V18.5L19 12Z"/></svg>';
 const jarak = new Intl.RelativeTimeFormat(bahasa === 'en' ? 'en' : 'ms', { numeric: 'auto' });
 function lepasBerapa(t) { const n = Math.round((new Date(`${hariLepas(0)}T12:00`) - new Date(`${t}T12:00`)) / 864e5); return n < 14 ? jarak.format(-n, 'day') : n < 60 ? jarak.format(-Math.round(n / 7), 'week') : n < 365 ? jarak.format(-Math.round(n / 30.4), 'month') : jarak.format(-Math.round(n / 365), 'year'); }
-function bukaGaris(id, w) { idGaris = id; warnaGaris = w; paparGaris(); bukaBorang(dialogG); $('g-isi').scrollTop = 0; ambilViews(); ambilTajuk(aktif().filter(([, x]) => !x.saluran && adaNama(x.app, id)).map(([k]) => k).slice(0, 20)); }
+function bukaGaris(id, w) { idGaris = id; warnaGaris = w; paparGaris(); bukaBorang(dialogG); $('g-isi').scrollTop = 0; ambilViews(); semakMain(); ambilTajuk(aktif().filter(([, x]) => !x.saluran && adaNama(x.app, id)).map(([k]) => k).slice(0, 20)); }
 function paparGaris() {
   const r = bacaObjek(REWARD)[idGaris]; if (!r || r.padam) { dialogG.close(); return; }
   const simpan = bacaObjek(VIEWS), k = kira(aktif(), 'app', 0, simpan).senarai.find((x) => x.nama.toLowerCase() === r.app.toLowerCase()), urut = [...(k?.video || [])].sort((a, b) => b[1].tarikh.localeCompare(a[1].tarikh) || b[1].dibuat - a[1].dibuat), juara = k?.tahu > 1 ? [...urut].sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1))[0] : null;
   const tutup = buat('button', { type: 'button', id: 'g-tutup', ariaLabel: tr('Tutup'), innerHTML: SILANG, onclick: () => dialogG.close() }), angka = (n, t) => buat('div', {}, buat('b', {}, n), t), h = $('g-kepala') || buat('h2', { id: 'g-kepala' }); h.textContent = r.app; // tajuk yang sama dikekalkan supaya fokus tak hilang
-  if (!h.parentNode) $('g-atas').append(buat('div', { id: 'g-baris' }, buat('span', { id: 'g-jubin' }), h, tutup), buat('div', { id: 'g-angka' })); dialogG.style.setProperty('--wg', warnaGaris); $('g-jubin').replaceChildren(jubin(r.app, r.ikon));
+  if (!h.parentNode) $('g-atas').append(buat('div', { id: 'g-baris' }, buat('span', { id: 'g-jubin' }), h, tutup), buat('div', { id: 'g-angka' }), buat('div', { id: 'g-salin', className: 'w-kod' })); dialogG.style.setProperty('--wg', warnaGaris); $('g-jubin').replaceChildren(jubin(r.app, r.ikon));
   $('g-angka').replaceChildren(angka(rm(r.rm), tr('setiap referral')), angka(String(urut.length), 'video'), angka(k?.tahu ? ringkas(k.views) : '–', 'views'));
-  if (!urut.length) { $('g-isi').replaceChildren(buat('div', { className: 'g-kosong' }, buat('b', {}, tr('Belum ada video untuk {0}', r.app)), buat('p', {}, tr('Kalau videonya dah ada di YouTube, tambah linknya dan guna nama app yang sama.')), buat('button', { type: 'button', className: 'btn', onclick: () => { dialogG.close(); bukaTrend(); medan.app.value = r.app; medan.app.oninput(); } }, tr('Tambah link video')), buat('button', { type: 'button', className: 'btn dua', onclick: () => { dialogG.close(); rancang(r.app); } }, tr('Rancang video baharu')))); return; }
-  const tahun = String(new Date().getFullYear());
-  $('g-isi').replaceChildren(buat('ol', { id: 'g-garis' }, ...urut.map(([id, x, v]) => {
-    const [th, bl, hr] = x.tarikh.split('-'), yt = id.slice(3), hilang = simpan[yt]?.tiada, gambar = buat('span', { className: 'g-gambar', innerHTML: MAIN }), img = buat('img', { alt: '', loading: 'lazy', decoding: 'async', referrerPolicy: 'no-referrer', onerror: () => img.remove() }); img.src = `https://i.ytimg.com/vi/${yt}/mqdefault.jpg`; gambar.append(img); if (juara?.[0] === id) gambar.append(buat('em', {}, tr('Paling banyak views')));
-    return buat('li', {}, buat('time', { dateTime: x.tarikh }, buat('b', {}, String(Number(hr))), BULAN[bl - 1], th !== tahun && buat('small', {}, th)), buat('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, gambar, buat('span', { className: 'g-tajuk' }, tajukVideo(x)), buat('span', { className: 'g-butir' }, buat('b', {}, hilang ? tr('Video tiada di YouTube') : v === null ? tr('views belum ada') : tr('{0} views', ringkas(v))), buat('span', {}, lepasBerapa(x.tarikh))), buat('span', { className: 'sr' }, tr('Buka di YouTube'))));
-  })));
+  const salinan = [r.kod && ['kod', r.kod], r.link && ['link', r.link]].filter(Boolean), tanda = JSON.stringify(salinan); if ($('g-salin').dataset.isi !== tanda) { $('g-salin').dataset.isi = tanda; $('g-salin').hidden = !salinan.length; $('g-salin').replaceChildren(...salinan.map(([j, v]) => (j === 'kod' ? butangSalin(tr('Salin kod {0}', v), v, r.app, v) : butangSalin(tr('Salin link'), v, r.app)))); } // tak dilukis semula tanpa sebab, supaya tanda "Sudah disalin" tak hilang
+  $('g-alat').hidden = !urut.length; if (urut.length) { $('g-akhir').textContent = tr('Video terakhir {0}.', lepasBerapa(urut[0][1].tarikh)); $('g-susun').hidden = !juara; }
+  if (!urut.length) { $('g-papar').replaceChildren(buat('div', { className: 'g-kosong' }, buat('b', {}, tr('Belum ada video untuk {0}', r.app)), buat('p', {}, tr('Kalau videonya dah ada di YouTube, tambah linknya dan guna nama app yang sama.')), buat('button', { type: 'button', className: 'btn', onclick: () => { dialogG.close(); bukaTrend(); medan.app.value = r.app; medan.app.oninput(); } }, tr('Tambah link video')), buat('button', { type: 'button', className: 'btn dua', onclick: () => { dialogG.close(); rancang(r.app); } }, tr('Rancang video baharu')))); return; }
+  const laku = susunG === 'laku' && !!juara, susunan = laku ? [...urut].sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1)) : urut;
+  for (const x of document.querySelectorAll('[name=gsusun]')) x.checked = (x.value === 'laku') === laku;
+  const satu = ([id, x, v], n) => { // video pertama dapat thumbnail besar, yang lain padat
+    const [, bl, hr] = x.tarikh.split('-'), yt = id.slice(3), gambar = buat('span', { className: 'g-gambar', innerHTML: MAIN }), img = buat('img', { alt: '', loading: 'lazy', decoding: 'async', referrerPolicy: 'no-referrer', onerror: () => img.remove() }); img.src = `https://i.ytimg.com/vi/${yt}/mqdefault.jpg`; gambar.append(img);
+    const kiri = laku ? buat('span', { className: 'g-tempat' }, String(n + 1)) : buat('time', { dateTime: x.tarikh }, buat('b', {}, String(Number(hr))), BULAN[bl - 1]);
+    return buat('li', { className: n ? '' : 'g-besar' }, kiri, buat('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, gambar, buat('span', { className: 'g-teks' }, buat('span', { className: 'g-tajuk' }, tajukVideo(x)), buat('span', { className: 'g-butir' }, buat('b', {}, simpan[yt]?.tiada ? tr('Video tiada di YouTube') : v === null ? tr('views belum ada') : tr('{0} views', ringkas(v))), laku && buat('span', {}, tarikhTeks(x.tarikh)), !laku && juara?.[0] === id && buat('em', {}, tr('Paling laku')))), buat('span', { className: 'sr' }, tr('Buka di YouTube'))));
+  };
+  if (laku) { $('g-papar').replaceChildren(buat('ol', { className: 'g-garis laku' }, ...susunan.map(satu))); return; }
+  const tahun = new Map(); susunan.forEach((x, n) => { const t = x[1].tarikh.slice(0, 4); tahun.set(t, [...(tahun.get(t) || []), [x, n]]); });
+  $('g-papar').replaceChildren(...[...tahun].flatMap(([t, isi]) => { const vw = isi.map(([x]) => x[2]).filter((v) => typeof v === 'number'); return [buat('h3', { className: 'g-tahun' }, t, buat('span', {}, [video(isi.length), vw.length > 0 && tr('{0} views', ringkas(vw.reduce((a, v) => a + v, 0)))].filter(Boolean).join(', '))), buat('ol', { className: 'g-garis' }, ...isi.map(([x, n]) => satu(x, n)))]; }));
 }
+for (const x of document.querySelectorAll('[name=gsusun]')) x.onchange = () => { susunG = x.value; paparGaris(); };
+$('g-rancang').onclick = () => { const r = bacaObjek(REWARD)[idGaris]; dialogG.close(); rancang(r.app); };
 dialogG.onclick = (e) => { if (e.target === dialogG) dialogG.close(); };
 addEventListener('storage', (e) => { if ([KUNCI, VIEWS, REWARD, IKUT].includes(e.key)) segarPaparan(); });
 addEventListener('setempat-youtube', () => { ralatViews = ''; ambilViews(true); semakMain(true); });
