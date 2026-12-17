@@ -5,8 +5,8 @@ import { lapang } from './kemaskini.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { dari64, ke64, naikAset, turunAset } from './selaras.js';
 
-const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon'].map((k) => `setempat-${k}`);
-const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
+export const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon'].map((k) => `setempat-${k}`);
+export const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist', 'setempat-ikon-kategori']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
 const REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon'];
 const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 let perluMuat = false, tertangguh = false;
@@ -75,13 +75,13 @@ export const tandaLain = (d) => [d.lain, d.aset].map((o) => Object.entries(o || 
 
 /* ---------- Templat dan ikon: satu fail berkunci bagi setiap rekod ---------- */
 const alir = async (b, a) => new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(a)).arrayBuffer());
-async function keTeks(n) {
+export async function keTeks(n) {
   if (n instanceof Blob) return { $fail: ke64(new Uint8Array(await n.arrayBuffer())), jenis: n.type };
   if (Array.isArray(n)) return Promise.all(n.map(keTeks));
   if (n && typeof n === 'object') return Object.fromEntries(await Promise.all(Object.entries(n).map(async ([k, v]) => [k, await keTeks(v)])));
   return n;
 }
-function dariTeks(n) {
+export function dariTeks(n) {
   if (Array.isArray(n)) return n.map(dariTeks);
   if (n && typeof n === 'object') return '$fail' in n ? new Blob([dari64(n.$fail)], { type: /^image\/(webp|png|jpeg)$/.test(n.jenis) ? n.jenis : 'image/webp' }) : Object.fromEntries(Object.entries(n).map(([k, v]) => [k, dariTeks(v)]));
   return n;

@@ -1,7 +1,8 @@
 // Tetapan: semua sambungan luar dan versi app di satu tempat. Borang sambungan kekal dalam alat masing-masing.
 import { t as tr } from './bahasa.js';
-import { $, RalatPengguna, nombor } from './util.js';
+import { $, bukaBorang, muatTurun, RalatPengguna, nombor } from './util.js';
 import { cariYouTube } from './carian.js';
+import { bacaSalinan, buatSalinan, pulihSalinan } from './salinan.js';
 import { lapang, semakVersi } from './kemaskini.js';
 import { selarasSekarang, statusSelaras } from './invois.js';
 import { alamatAi, bukaSambungAi, putusAi, semakAi } from './jana.js';
@@ -48,6 +49,27 @@ async function semakSuara() {
   try { const a = await semakAuphonic(), n = Number(a?.credits); h = { baik: true, teks: Number.isFinite(n) ? tr('Baki Auphonic: {0} jam.', nombor(n, 1)) : '' }; } catch (e) { h = { baik: false, teks: e.kunci ? tr('API key ini tak diterima. Putuskan, kemudian sambung semula dengan key baharu.') : mesej(e) }; }
   if (akaunAuphonic()) { keadaan.suara = h; papar(); }
 }
+/* ---------- Salinan data ---------- */
+const AKHIR = 'setempat-salinan-masa', dua = (n) => String(n).padStart(2, '0'), tarikh = (t) => { const d = new Date(t); return `${dua(d.getDate())}/${dua(d.getMonth() + 1)}/${d.getFullYear()}, ${dua(d.getHours())}:${dua(d.getMinutes())}`; };
+const nota = (t, salah) => { $('e-notasalinan').hidden = !t; $('e-notasalinan').textContent = t; $('e-notasalinan').className = salah ? 'salah' : 'malap'; };
+function paparAkhir() { let t = 0; try { t = Number(localStorage.getItem(AKHIR)); } catch { /* simpanan disekat */ } $('e-salinanakhir').hidden = !t; $('e-salinanakhir').textContent = t ? tr('Salinan terakhir: {0}', tarikh(t)) : ''; }
+$('e-salin').onclick = async () => {
+  const b = $('e-salin'); b.disabled = true; nota('');
+  try { const d = new Date(), f = await buatSalinan(); muatTurun(f, `Setempat-salinan-${d.getFullYear()}-${dua(d.getMonth() + 1)}-${dua(d.getDate())}.json`); localStorage.setItem(AKHIR, Date.now()); paparAkhir(); nota(tr('Fail disimpan dalam Download. Ia tak berkunci dan ada maklumat pelanggan, jadi simpan di tempat peribadi, contohnya Google Drive awak.')); } catch (e) { nota(mesej(e), true); }
+  b.disabled = false;
+};
+let akanPulih = null; const sah = $('e-sahpulih');
+$('e-pulih').onclick = () => { nota(''); $('e-failsalinan').click(); };
+$('e-failsalinan').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const x = akanPulih = await bacaSalinan(f); $('e-isipulih').textContent = [tr('Dibuat {0}.', tarikh(x.masa)), tr('Ada {0} video Trend, {1} app Referral, {2} idea, {3} hari rekod views dan {4} invoice.', x.video, x.app, x.jadual, x.hari, x.invois)].join(' '); bukaBorang(sah); } catch (x) { nota(mesej(x), true); }
+};
+$('e-batalpulih').onclick = () => sah.close(); sah.onclick = (e) => { if (e.target === sah) sah.close(); };
+$('e-terus').onclick = async () => {
+  $('e-terus').disabled = true; try { await pulihSalinan(akanPulih); sessionStorage.setItem('setempat-pulih', '1'); location.reload(); } catch (e) { sah.close(); nota(e?.name === 'QuotaExceededError' ? tr('Ruang telefon penuh, jadi salinan tak dapat dipulihkan sepenuhnya.') : mesej(e), true); } $('e-terus').disabled = false;
+};
+try { if (sessionStorage.getItem('setempat-pulih')) { sessionStorage.removeItem('setempat-pulih'); nota(tr('Salinan sudah dipulihkan.')); } } catch { /* simpanan disekat */ }
+paparAkhir();
 $('e-semak').onclick = async () => {
   const b = $('e-semak'); b.disabled = true; $('e-notaversi').textContent = tr('Menyemak');
   try { const v = await semakVersi(); $('e-versi').textContent = v.kini; $('e-notaversi').textContent = !v.baharu ? tr('App ini sudah versi terkini.') : lapang() ? tr('Versi baharu dijumpai. App dimuat semula.') : tr('Versi baharu dijumpai. Simpan kerja awak dahulu, kemudian tekan Kemas kini di atas.'); if (v.baharu && !lapang()) $('kemaskini').hidden = false; else if (v.baharu) setTimeout(() => location.reload(), 700); } catch { $('e-notaversi').textContent = tr('Tak dapat semak. Pastikan ada internet.'); }

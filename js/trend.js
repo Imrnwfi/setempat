@@ -4,10 +4,11 @@ import { $, bukaBorang, jagaSentuhan, RalatPengguna, tekanLama } from './util.js
 import { salin } from './tag.js';
 import { adaPenghubung, gambarIkon, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
 import { buatGerak } from './gerak.js';
+import { cadangIkon, senaraiIkon, svgIkon } from './ikon-kategori.js';
 import { hiasMenu, tutupMenu } from './menu.js';
 import { bukaYouTube, dataPlaylist, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
 
-const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', IKUT = 'setempat-playlist', SEMAKAN = 'setempat-playlist-semak', JAM = 36e5, LIHAT = 'setempat-trend-paparan', VIEWS = 'setempat-trend-views', SEJARAH = 'setempat-views-sejarah', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
+const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', IKUT = 'setempat-playlist', SEMAKAN = 'setempat-playlist-semak', JAM = 36e5, LIHAT = 'setempat-trend-paparan', VIEWS = 'setempat-trend-views', SEJARAH = 'setempat-views-sejarah', IKONKAT = 'setempat-ikon-kategori', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
 const dialog = $('r-dialog'), medan = { app: $('r-app'), kategori: $('r-kategori') };
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x || x === 0)); return e; };
 const bacaObjek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
@@ -47,12 +48,12 @@ const masaViews = () => Math.max(0, ...Object.values(bacaObjek(VIEWS)).map((x) =
 /** Ambil views semua video. paksa: abaikan had 6 jam. */
 /* Sejarah views: YouTube hanya memberi jumlah semasa, jadi app merekod satu gambaran sehari.
    'YYYY-MM-DD' -> { t: masa, v: 'id:views;...' } dengan views dalam asas 36. Device ini sahaja: terlalu besar untuk fail selaras yang dihantar setiap kali berubah. */
-const HARIAN = 35, BULANAN = 400;
+const HARIAN = 62, BULANAN = 400;
 export const bacaGambaran = (x) => new Map(String(x?.v || '').split(';').filter(Boolean).map((y) => [y.slice(0, 11), parseInt(y.slice(12), 36)]));
 function rekodHari(v, masa) {
   const isi = Object.entries(v).filter(([, x]) => typeof x.v === 'number').map(([k, x]) => `${k}:${x.v.toString(36)}`).join(';'); if (!isi) return;
   const s = bacaObjek(SEJARAH), had = hariLepas(HARIAN), tua = hariLepas(BULANAN); s[tempatan(new Date(masa))] = { t: masa, v: isi };
-  const bulan = new Set(); for (const k of Object.keys(s).sort()) { if (k >= had) continue; const b = k.slice(0, 7); if (k < tua || bulan.has(b)) delete s[k]; else bulan.add(b); } // selepas 35 hari, simpan satu sebulan
+  const bulan = new Set(); for (const k of Object.keys(s).sort()) { if (k >= had) continue; const b = k.slice(0, 7); if (k < tua || bulan.has(b)) delete s[k]; else bulan.add(b); } // selepas 62 hari, simpan satu sebulan
   try { localStorage.setItem(SEJARAH, JSON.stringify(s)); } catch (e) { console.warn('sejarah views', e); }
 }
 if (!Object.keys(bacaObjek(SEJARAH)).length && masaViews()) rekodHari(bacaObjek(VIEWS), masaViews()); // mula daripada views yang sudah ada
@@ -127,8 +128,9 @@ export function kira(senarai, medanNama, hari, views = {}, kini = hariLepas(0), 
   }
   return { adaDulu, senarai: [...m.values()].map((k) => ({ ...k, jumlah: k.video.length, beza: hari ? k.video.length - k.dulu : 0, purata: k.tahu ? k.views / k.tahu : 0 })).filter((k) => k.jumlah) };
 }
+let baruMod = false, sumber = {}; // baruMod: senarai menunjukkan views baharu dalam tempoh, bukan jumlah. sumber: id -> { v } yang sedang dipakai
 let ukur = 'video'; // ukuran yang benar-benar dipakai: video jika views belum diketahui
-const nilai = (k) => (ukur === 'naik' ? Math.max(0, k.gerak?.baru || 0) : ukur === 'views' ? k.views : ukur === 'purata' ? k.purata : k.jumlah);
+const nilai = (k) => (ukur === 'views' ? k.views : ukur === 'purata' ? k.purata : k.jumlah);
 /** 12.5k, 1.2 juta atau 1.2M */
 export function ringkas(n) { const [b, s] = n >= 999500 ? [1e6, bahasa === 'en' ? 'M' : '\u00a0juta'] : n >= 1000 ? [1e3, 'k'] : [1, '']; const v = n / b; return `${b > 1 && v < 100 ? Math.round(v * 10) / 10 : Math.round(v)}${s}`; }
 
@@ -141,10 +143,10 @@ function gerakKini(ada, views) {
   const g = buatGerak([...Object.values(s).filter((x) => x.t < t - 6e4).map((x) => ({ t: x.t, v: bacaGambaran(x) })), ...(semasa.v.size ? [semasa] : [])], (id) => d.get(id) ?? 0); simpanGerak = { tanda, g }; return g;
 }
 const idVideo = (s) => new Set(s.map(([id]) => id.slice(3))), tandaViews = (n) => `${n < 0 ? '−' : '+'}${ringkas(Math.abs(n))}`;
-const peratus = (p) => (p === null ? null : buat('em', { className: p > 0 ? 'naik' : p < 0 ? 'turun' : 'sama' }, `${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.min(999, Math.abs(p))}%`, buat('span', { className: 'sr' }, ' ', p > 0 ? tr('lebih daripada minggu lepas') : p < 0 ? tr('kurang daripada minggu lepas') : tr('sama dengan minggu lepas'))));
+const peratus = (p) => (p === null ? null : buat('em', { className: p > 0 ? 'naik' : p < 0 ? 'turun' : 'sama' }, `${p > 0 ? '▲' : p < 0 ? '▼' : '='} ${Math.min(999, Math.abs(p))}%`, buat('span', { className: 'sr' }, ' ', p > 0 ? tr('lebih daripada sebelumnya') : p < 0 ? tr('kurang daripada sebelumnya') : tr('sama dengan sebelumnya'))));
 /** Graf garis views harian. 7 hari terakhir berwarna, minggu sebelumnya malap. Sentuh untuk lihat nilai satu hari. */
-function paparGarisViews(h) {
-  const kotak = $('r-garis'), L = 320, T = 96, puncak = Math.max(1, ...h.map((x) => x.n)), x = (i) => i / (h.length - 1) * L, y = (n) => T - 4 - n / puncak * (T - 12), titik = h.map((p, i) => `${x(i).toFixed(1)} ${y(p.n).toFixed(1)}`), b = Math.max(0, h.length - 8), dulu = titik.slice(0, b + 1), kini = titik.slice(b), tarikh = (p) => tarikhTeks(tempatan(new Date(p.t)));
+function paparGarisViews(h, sorot = 7) {
+  const kotak = $('r-garis'), L = 320, T = 96, puncak = Math.max(1, ...h.map((x) => x.n)), x = (i) => i / (h.length - 1) * L, y = (n) => T - 4 - n / puncak * (T - 12), titik = h.map((p, i) => `${x(i).toFixed(1)} ${y(p.n).toFixed(1)}`), b = Math.max(0, h.length - 1 - sorot), dulu = titik.slice(0, b + 1), kini = titik.slice(b), tarikh = (p) => tarikhTeks(tempatan(new Date(p.t)));
   const svg = `<svg viewBox="0 0 ${L} ${T}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="r-pudar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--garisviews)" stop-opacity=".3"/><stop offset="1" stop-color="var(--garisviews)" stop-opacity="0"/></linearGradient></defs><path class="kawasan" d="M${kini.join('L')}L${L} ${T}L${x(b).toFixed(1)} ${T}Z"/>${dulu.length > 1 ? `<path class="dulu" d="M${dulu.join('L')}"/>` : ''}<path class="kini" d="M${kini.join('L')}"/></svg>`;
   const bekas = buat('div', { className: 'r-svg', innerHTML: svg }), jarum = buat('i', { className: 'jarum' }), noktah = buat('i', { className: 'noktah' }), label = buat('b', { className: 'r-nilaihari' }); bekas.append(jarum, noktah, label);
   const tunjuk = (i, sentuh) => { const kx = x(i) / L * 100; noktah.style.cssText = `left:${kx}%;top:${y(h[i].n) / T * 100}%`; jarum.style.left = `${kx}%`; jarum.hidden = !sentuh; label.hidden = !sentuh; label.textContent = `${tarikh(h[i])}: ${tandaViews(h[i].n)}`; label.style.cssText = `left:${Math.max(18, Math.min(82, kx))}%`; };
@@ -163,7 +165,21 @@ function petaWarna(medanNama) {
   const m = new Map(), nama = [...aktif().sort((a, b) => a[1].dibuat - b[1].dibuat).flatMap(([, x]) => pecah(x[medanNama])), ...(medanNama === 'app' ? aktifReward().map(([, x]) => x.app).sort() : [])];
   for (const n of nama) if (n && !m.has(n.toLowerCase())) m.set(n.toLowerCase(), WARNA[m.size % WARNA.length]); return m;
 }
-const avatar = (nama, warna) => { const i = buat('i', { className: 'av', ariaHidden: 'true' }, [...nama][0].toUpperCase()); i.style.background = warna; return i; };
+/* Ikon kategori: id dalam koleksi, gambar sendiri (data URL), atau 'huruf'. Tanpa pilihan, ikon yang paling sepadan dengan namanya dipakai. App guna ikon dari Referral. */
+const ikonKategori = (nama) => bacaObjek(IKONKAT)[nama.toLowerCase()]?.ikon || cadangIkon(nama)[0] || 'huruf';
+function avatar(nama, warna, medanNama = ikut) {
+  const ikon = medanNama === 'app' ? bacaObjek(REWARD)[nama.toLowerCase()]?.ikon : ikonKategori(nama), gambar = IKONSAH.test(ikon || ''), svg = !gambar && medanNama !== 'app' && svgIkon(ikon);
+  const i = buat('i', { className: gambar ? 'av gambar' : 'av', ariaHidden: 'true' }); if (gambar) i.append(buat('img', { src: ikon, alt: '' })); else if (svg) i.innerHTML = svg; else i.textContent = [...nama][0].toUpperCase(); i.style.background = warna; return i;
+}
+const dialogI = $('ik-dialog'); let namaI = '';
+function bukaIkonKategori(nama) { namaI = nama; $('ik-salah').hidden = true; paparIkonKategori(); bukaBorang(dialogI); }
+function paparIkonKategori() {
+  const kini = ikonKategori(namaI), warna = petaWarna('kategori').get(namaI.toLowerCase()) || LAIN, sesuai = cadangIkon(namaI).slice(0, 8), jubinI = (id) => { const b = buat('button', { type: 'button', innerHTML: svgIkon(id), onclick: () => pilihIkon(id) }); b.setAttribute('aria-pressed', id === kini); b.setAttribute('aria-label', tr('Ikon {0}', senaraiIkon.indexOf(id) + 1)); b.style.setProperty('--wi', warna); return b; };
+  $('ik-kepala').textContent = tr('Ikon {0}', namaI); $('ik-kini').replaceChildren(avatar(namaI, warna, 'kategori')); $('ik-kotaksesuai').hidden = !sesuai.length; $('ik-sesuai').replaceChildren(...sesuai.map(jubinI)); $('ik-semua').replaceChildren(...senaraiIkon.filter((x) => !sesuai.includes(x)).map(jubinI)); $('ik-labelsemua').textContent = sesuai.length ? tr('Ikon lain') : tr('Semua ikon'); $('ik-huruf').setAttribute('aria-pressed', kini === 'huruf');
+}
+function pilihIkon(ikon) { const k = namaI.toLowerCase(), f = document.activeElement?.getAttribute('aria-label'); if (tulis((d) => { d[k] = { ikon, m: cap(d[k]) }; }, IKONKAT)) paparIkonKategori(); if (f) [...dialogI.querySelectorAll('button')].find((b) => b.getAttribute('aria-label') === f)?.focus({ preventScroll: true }); }
+$('ik-huruf').onclick = () => pilihIkon('huruf'); $('ik-muat').onclick = () => $('ik-fail').click(); $('ik-siap').onclick = () => dialogI.close(); dialogI.onclick = (e) => { if (e.target === dialogI) dialogI.close(); };
+$('ik-fail').onchange = async (e) => { const f = e.target.files[0], nama = namaI; e.target.value = ''; if (!f) return; $('ik-salah').hidden = true; const u = URL.createObjectURL(f); try { const i = await kecilIkon(u); if (dialogI.open && nama === namaI) pilihIkon(i); } catch (x) { console.warn(x); $('ik-salah').hidden = false; } URL.revokeObjectURL(u); };
 const anakPanah = (k) => buat('em', { className: k.beza > 0 ? 'naik' : 'turun' }, `${k.beza > 0 ? '▲' : '▼'} ${Math.abs(k.beza)}`, buat('span', { className: 'sr' }, ' ', k.beza > 0 ? tr('video lebih daripada tempoh sebelumnya') : tr('video kurang daripada tempoh sebelumnya')));
 /* ---------- Mod pilih: tekan lama untuk pilih beberapa video ---------- */
 const TANDA = '<svg viewBox="0 0 24 24"><path d="M6 12.5L10.3 16.8L18.5 8"/></svg>', sahkan = $('r-sahkan'); let pilihan = null;
@@ -201,24 +217,25 @@ function padamPilihan(nama) {
 }
 $('r-sahpadam').onclick = () => padamPilihan(''); $('r-keluarkan').onclick = () => padamPilihan(satuNama); $('r-batalpadam').onclick = () => sahkan.close(); sahkan.onclick = (e) => { if (e.target === sahkan) sahkan.close(); };
 /** Pecahan app dan senarai video bagi satu kumpulan. */
+const itemVideo = ([id, x, v]) => buat('li', {}, barisVideo(id, buat('i', { className: 'r-tanda', ariaHidden: 'true', innerHTML: TANDA }), buat('span', {}, buat('b', {}, tajukVideo(x)), buat('small', {}, [tarikhTeks(x.tarikh), x.saluran].filter(Boolean).join(', '))), v !== null && buat('em', {}, baruMod ? tandaViews(v) : ringkas(v), buat('small', {}, baruMod ? tr('baharu') : ' views'))));
 const tapis = new Map(); // "kategori:pelaburan" -> app yang ditapis dalam kumpulan itu
 const kunciTapis = (k) => `${ikut}:${k.nama.toLowerCase()}`, lain = () => (ikut === 'kategori' ? 'app' : 'kategori');
 /** Video kumpulan yang sedang ditunjuk: semuanya, atau hanya satu app jika cipnya ditekan. */
 const videoNampak = (k) => { const n = tapis.get(kunciTapis(k)), s = n ? k.video.filter(([, x]) => adaNama(x[lain()], n)) : k.video; return s.length ? s : k.video; };
 function isiKumpulan(k) {
-  const kotak = buat('div', { className: 'r-isi' }), bahagi = kira(k.video, lain(), 0, bacaObjek(VIEWS)).senarai.sort((a, b) => b.jumlah - a.jumlah), urut = [...k.video].sort((a, b) => (ukur === 'video' ? 0 : (b[2] ?? -1) - (a[2] ?? -1)) || b[1].tarikh.localeCompare(a[1].tarikh) || b[1].dibuat - a[1].dibuat);
+  const kotak = buat('div', { className: 'r-isi' }), bahagi = kira(k.video, lain(), 0, sumber).senarai.sort((a, b) => b.jumlah - a.jumlah), urut = [...k.video].sort((a, b) => (ukur === 'video' ? 0 : (b[2] ?? -1) - (a[2] ?? -1)) || b[1].tarikh.localeCompare(a[1].tarikh) || b[1].dibuat - a[1].dibuat);
   const lukis = () => {
     const ini = bahagi.find((a) => a.nama.toLowerCase() === tapis.get(kunciTapis(k))), ada = new Set(videoNampak(k).map(([id]) => id)), nampak = urut.filter(([id]) => ada.has(id));
     const cip = bahagi.map((a) => { const b = buat('button', { type: 'button', onclick: () => { if (a === ini) tapis.delete(kunciTapis(k)); else tapis.set(kunciTapis(k), a.nama.toLowerCase()); const n = bahagi.indexOf(a); lukis(); kotak.querySelectorAll('.r-app button')[n]?.focus({ preventScroll: true }); } }, `${a.nama} `, buat('b', {}, String(a.jumlah))); b.setAttribute('aria-pressed', a === ini); return b; });
-    kotak.replaceChildren(...[cip.length > 0 && buat('div', { className: 'r-app', role: 'group', ariaLabel: lain() === 'app' ? tr('Tapis ikut app') : tr('Tapis ikut kategori') }, ...cip), ini && buat('p', { className: 'malap r-tapis', role: 'status' }, [`${ini.nama}: ${video(ini.jumlah)}`, ini.tahu > 0 && tr('{0} views', ringkas(ini.views))].filter(Boolean).join(', ')), butangSemua({ video: nampak }),
-      buat('ul', {}, ...nampak.map(([id, x, v]) => buat('li', {}, barisVideo(id, buat('i', { className: 'r-tanda', ariaHidden: 'true', innerHTML: TANDA }), buat('span', {}, buat('b', {}, tajukVideo(x)), buat('small', {}, [tarikhTeks(x.tarikh), x.saluran].filter(Boolean).join(', '))), v !== null && buat('em', {}, ringkas(v), buat('small', {}, ' views'))))))].filter(Boolean)); if (pilihan) segarPilih();
+    kotak.replaceChildren(...[cip.length > 0 && buat('div', { className: 'r-app', role: 'group', ariaLabel: lain() === 'app' ? tr('Tapis ikut app') : tr('Tapis ikut kategori') }, ...cip), ikut === 'kategori' && buat('button', { type: 'button', className: 'pautan r-tukarikon', onclick: () => bukaIkonKategori(k.nama) }, tr('Tukar ikon')), ini && buat('p', { className: 'malap r-tapis', role: 'status' }, [`${ini.nama}: ${video(ini.jumlah)}`, ini.tahu > 0 && tr('{0} views', baruMod ? tandaViews(ini.views) : ringkas(ini.views))].filter(Boolean).join(', ')), butangSemua({ video: nampak }),
+      buat('ul', {}, ...nampak.map(itemVideo))].filter(Boolean)); if (pilihan) segarPilih();
   };
   lukis(); return kotak;
 }
 function baris(k, besar, adaKunci, adaDulu, warna) { // anak panah mengira video, jadi ia hanya keluar di sebelah bilangan video
-  const kunci = `${ikut}:${k.nama.toLowerCase()}`, palang = buat('i', { className: 'r-palang', ariaHidden: 'true' }, buat('u')); palang.firstChild.style.cssText = `width:${besar ? nilai(k) / besar * 100 : 0}%;background:${warna}`;
-  const butir = [ukur !== 'video' && video(k.jumlah), k.tahu > 0 && ukur !== 'views' && tr('{0} views', ringkas(k.views)), k.tahu > 0 && ukur !== 'purata' && tr('purata {0}', ringkas(k.purata)), adaKunci && !k.tahu && tr('views belum ada')].filter(Boolean).join(', ') || video(k.jumlah);
-  const d = buat('details', { className: 'r-baris kad', open: terbuka.has(kunci) }, buat('summary', {}, avatar(k.nama, warna), buat('span', { className: 'r-nama' }, buat('b', {}, k.nama), buat('span', { className: 'r-pecah' }, butir), palang), buat('span', { className: 'r-nilai' }, buat('strong', {}, ukur === 'video' ? String(k.jumlah) : ukur === 'naik' ? tandaViews(k.gerak.baru) : k.tahu ? ringkas(nilai(k)) : '–'), k.gerak && buat('span', { className: 'r-gerak' }, ukur !== 'naik' && k.gerak.baru ? `${tandaViews(k.gerak.baru)} ` : '', peratus(k.gerak.peratus)), adaDulu && ukur === 'video' && k.beza !== 0 && anakPanah(k))));
+  const kunci = `${ikut}:${k.nama.toLowerCase()}`, palang = buat('i', { className: 'r-palang', ariaHidden: 'true' }, buat('u')); palang.firstChild.style.cssText = `width:${besar ? Math.max(0, nilai(k)) / besar * 100 : 0}%;background:${warna}`;
+  const butir = [ukur !== 'video' && video(k.jumlah), baruMod ? k.semua > 0 && tr('{0} views', ringkas(k.semua)) : k.tahu > 0 && ukur !== 'views' && tr('{0} views', ringkas(k.views)), !baruMod && k.tahu > 0 && ukur !== 'purata' && tr('purata {0}', ringkas(k.purata)), adaKunci && !k.tahu && tr('views belum ada')].filter(Boolean).join(', ') || video(k.jumlah);
+  const d = buat('details', { className: 'r-baris kad', open: terbuka.has(kunci) }, buat('summary', {}, avatar(k.nama, warna), buat('span', { className: 'r-nama' }, buat('b', {}, k.nama), buat('span', { className: 'r-pecah' }, butir), palang), buat('span', { className: 'r-nilai' }, buat('strong', {}, ukur === 'video' ? String(k.jumlah) : k.tahu ? (baruMod ? tandaViews(Math.round(nilai(k))) : ringkas(nilai(k))) : '–'), k.gerak && ukur !== 'video' && buat('span', { className: 'r-gerak' }, !baruMod && k.gerak.baru ? `${tandaViews(k.gerak.baru)} ` : '', peratus(k.gerak.peratus)), adaDulu && ukur === 'video' && k.beza !== 0 && anakPanah(k))));
   const isi = () => { if (d.children.length < 2) { d.append(isiKumpulan(k)); if (pilihan) segarPilih(); } };
   d.nama = k.nama; tekanLama(d.firstChild, () => { d.open = true; terbuka.add(kunci); isi(); mulaPilih(d.firstChild, videoNampak(k).map(([id]) => id)); }); // tekan lama pada kategori: pilih semua videonya
   if (d.open) isi(); d.ontoggle = () => { if (d.open) { terbuka.add(kunci); isi(); } else terbuka.delete(kunci); }; return d;
@@ -244,15 +261,15 @@ export function susunBulatan(nilai, L) {
 const HADGELEMBUNG = 12;
 function paparGelembung(urut, warna, adaDulu) {
   const s = urut.filter((k) => nilai(k) > 0).slice(0, HADGELEMBUNG), kotak = $('r-gelembung'); $('r-gelembung').hidden = $('r-panel').hidden = $('r-soal').hidden = !s.length; if (!s.length) return 0;
-  $('r-soal').textContent = { video: tr('Yang paling banyak video'), views: tr('Yang paling banyak ditonton'), purata: tr('Purata views paling tinggi'), naik: tr('Views baharu paling banyak') }[ukur];
+  $('r-soal').textContent = { video: tr('Yang paling banyak video'), views: tr('Yang paling banyak ditonton'), purata: tr('Purata views paling tinggi') }[ukur]; if (baruMod && ukur === 'views') $('r-soal').textContent = tr('Views baharu paling banyak');
   const { tinggi, bulatan } = susunBulatan(s.map(nilai), Math.min(520, kotak.clientWidth || 350)), k0 = s.find((k) => k.nama.toLowerCase() === dipilih) || s[0], lebar = Math.min(520, kotak.clientWidth || 350); kotak.style.height = `${tinggi + 8}px`;
   kotak.replaceChildren(...s.map((k, n) => {
-    const { x, y, r } = bulatan[n], teks = ukur === 'video' ? String(k.jumlah) : ringkas(nilai(k)), b = buat('button', { type: 'button', onclick: () => { dipilih = k.nama.toLowerCase(); paparTrend(); $('r-gelembung').children[n]?.focus({ preventScroll: true }); } }, r >= 36 ? buat('b', {}, k.nama) : buat('b', {}, [...k.nama][0].toUpperCase()), r >= 28 && buat('strong', {}, teks));
+    const { x, y, r } = bulatan[n], teks = ukur === 'video' ? String(k.jumlah) : baruMod ? tandaViews(Math.round(nilai(k))) : ringkas(nilai(k)), b = buat('button', { type: 'button', onclick: () => { dipilih = k.nama.toLowerCase(); paparTrend(); $('r-gelembung').children[n]?.focus({ preventScroll: true }); } }, r >= 36 ? buat('b', {}, k.nama) : buat('b', {}, [...k.nama][0].toUpperCase()), r >= 28 && buat('strong', {}, teks));
     b.style.cssText = `left:${((kotak.clientWidth || lebar) - lebar) / 2 + x - r}px;top:${y - r + 4}px;width:${2 * r}px;height:${2 * r}px;background:${warna.get(k.nama.toLowerCase()) || LAIN};--s:${Math.max(12, Math.min(17, r * 0.19))}px;--n:${Math.max(13, r * 0.36)}px`;
     b.setAttribute('aria-pressed', k === k0); b.setAttribute('aria-label', `${k.nama}, ${ukur === 'video' ? video(k.jumlah) : ukur === 'purata' ? tr('purata {0}', teks) : tr('{0} views', teks)}`); return b;
   }));
   const angka = (n, t) => buat('div', {}, buat('strong', {}, n), t);
-  $('r-panel').replaceChildren(buat('div', { className: 'r-kepalapanel' }, avatar(k0.nama, warna.get(k0.nama.toLowerCase()) || LAIN), buat('h2', {}, k0.nama), adaDulu && k0.beza !== 0 && buat('span', {}, anakPanah(k0), ' video')), buat('div', { className: 'r-tiga' }, angka(String(k0.jumlah), 'video'), angka(k0.tahu ? ringkas(k0.views) : '–', 'views'), angka(k0.tahu ? ringkas(k0.purata) : '–', tr('purata'))), isiKumpulan(k0));
+  $('r-panel').replaceChildren(buat('div', { className: 'r-kepalapanel' }, avatar(k0.nama, warna.get(k0.nama.toLowerCase()) || LAIN), buat('h2', {}, k0.nama), adaDulu && k0.beza !== 0 && buat('span', {}, anakPanah(k0), ' video')), buat('div', { className: 'r-tiga' }, angka(String(k0.jumlah), 'video'), angka(k0.tahu ? (baruMod ? tandaViews(k0.views) : ringkas(k0.views)) : '–', baruMod ? tr('views baharu') : 'views'), angka(k0.tahu ? ringkas(k0.purata) : '–', tr('purata'))), isiKumpulan(k0));
   return urut.length - s.length;
 }
 
@@ -262,26 +279,47 @@ function baldi(senarai) {
   if (tempoh) { const n = tempoh === 7 ? 7 : 6, L = tempoh / n; return { label: tempoh === 7 ? tr('Video setiap hari') : tr('Video setiap {0} hari', L), n: Array.from({ length: n }, (_, i) => { const a = hariLepas((n - i) * L - 1), b = hariLepas((n - 1 - i) * L); return senarai.filter(([, x]) => x.tarikh >= a && x.tarikh <= b).length; }) }; }
   const kini1 = new Date(); return { label: tr('Video setiap bulan'), n: Array.from({ length: 6 }, (_, i) => { const t = tempatan(new Date(kini1.getFullYear(), kini1.getMonth() - 5 + i, 1)).slice(0, 7); return senarai.filter(([, x]) => x.tarikh.startsWith(t)).length; }) };
 }
+/** Lima video dengan views baharu paling banyak. Tekan untuk buka di YouTube. */
+function paparNaik(gerak, ada, n, sejak) {
+  const m = gerak?.setiap(n), s = m ? ada.map(([id, x]) => [id, x, m.get(id.slice(3)) || 0]).filter((x) => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 5) : [], k = $('r-naik'); k.hidden = !s.length; if (!s.length) return;
+  k.replaceChildren(buat('h2', {}, tr('Video tengah naik')), buat('p', { className: 'malap' }, tr('Views baharu, {0}', sejak)), buat('ol', {}, ...s.map(([id, x, v]) => { const img = buat('img', { alt: '', loading: 'lazy', referrerPolicy: 'no-referrer', onerror: () => img.remove() }); img.src = `https://i.ytimg.com/vi/${id.slice(3)}/mqdefault.jpg`; return buat('li', {}, buat('a', { href: x.url, target: '_blank', rel: 'noopener noreferrer' }, buat('span', { className: 'g-gambar' }, img), buat('span', { className: 'g-tajuk' }, tajukVideo(x)), buat('strong', {}, tandaViews(v)))); })));
+}
+/* ---------- Cari video ---------- */
+const HADCARI = 50; let cari = '';
+function paparCarian(ada) {
+  const k = cari.trim().toLowerCase().split(/\s+/).filter(Boolean), aktifCari = k.length > 0; $('j-trend').classList.toggle('mencari', aktifCari); $('r-kotakcari').hidden = ada.length < 10 && !cari; $('r-jumpa').hidden = !aktifCari; if (!aktifCari) return;
+  const simpan = bacaObjek(VIEWS), asal = baruMod, s = ada.filter(([, x]) => { const t = `${x.tajuk} ${x.app || ''} ${x.kategori}`.toLowerCase(); return k.every((y) => t.includes(y)); }).map(([id, x]) => [id, x, simpan[id.slice(3)]?.v ?? null]).sort((a, b) => (b[2] ?? -1) - (a[2] ?? -1) || b[1].tarikh.localeCompare(a[1].tarikh));
+  baruMod = false; $('r-jumpa').replaceChildren(buat('p', { className: 'malap', role: 'status' }, s.length ? (s.length > HADCARI ? tr('{0} dijumpai, {1} pertama ditunjuk', video(s.length), HADCARI) : tr('{0} dijumpai', video(s.length))) : tr('Tiada video dengan perkataan itu.')), ...(s.length ? [buat('div', { className: 'kad r-isi' }, butangSemua({ video: s }), buat('ul', {}, ...s.slice(0, HADCARI).map(itemVideo)))] : [])); baruMod = asal;
+}
+$('r-cari').oninput = (e) => { tamatPilih(); cari = e.target.value; $('r-padamcari').hidden = !cari; paparTrend(); }; $('r-cari').onkeydown = (e) => { if (e.key === 'Enter') e.target.blur(); };
+$('r-padamcari').onclick = () => { $('r-cari').value = cari = ''; $('r-padamcari').hidden = true; tamatPilih(); paparTrend(); };
 function kad(id, label, nama, teks) { const k = $(id); k.hidden = !nama; k.replaceChildren(buat('p', {}, label), buat('b', {}, nama || ''), buat('p', {}, teks)); }
 export function paparTrend() {
   const ada = aktif(), adaKunci = !!kunciYouTube(), nMain = aktifMain().length; $('r-main').hidden = !nMain; $('r-bilmain').textContent = nMain; $('r-kosong').hidden = !!ada.length; $('r-ada').hidden = !ada.length; if (!ada.length) return;
-  const simpan = bacaObjek(VIEWS), { senarai, adaDulu } = kira(ada, ikut, tempoh, simpan), dalam = ada.filter(([, x]) => x.tarikh <= hariLepas(0) && (!tempoh || x.tarikh >= hariLepas(tempoh - 1))), vw = dalam.map(([id]) => simpan[id.slice(3)]?.v).filter((v) => typeof v === 'number'), jumlah = dalam.length, tahu = vw.length, views = vw.reduce((a, v) => a + v, 0);
-  // Naik turun hanya ditunjuk selepas sekurang-kurangnya sehari direkod.
-  const g0 = tahu ? gerakKini(ada, simpan) : null, gerak = g0?.hari >= 0.9 ? g0 : null, semuaGerak = gerak?.minggu(idVideo(dalam)), sejak = gerak && (gerak.hari >= 6.5 ? tr('minggu ini') : tr('sejak {0}', tarikhTeks(tempatan(new Date(gerak.mula))))); if (gerak) for (const k of senarai) k.gerak = gerak.minggu(idVideo(k.video));
-  const pil = [...$('r-susun').options].find((o) => o.value === 'naik'); if (gerak && !pil) $('r-susun').append(buat('option', { value: 'naik' }, tr('Views baharu'))); else if (!gerak && pil) { pil.remove(); if (susun === 'naik') susun = 'views'; }
+  paparCarian(ada); const n = tempoh || 7, simpan = bacaObjek(VIEWS), g0 = Object.values(simpan).some((x) => typeof x.v === 'number') ? gerakKini(ada, simpan) : null, gerak = g0?.hari >= 0.9 ? g0 : null, modBaru = !!tempoh && !!gerak; // naik turun hanya ditunjuk selepas sekurang-kurangnya sehari direkod
+  // 7 atau 30 hari: views yang masuk dalam tempoh itu daripada semua video. Bilangan video pula mengira video yang diupload dalam tempoh itu.
+  baruMod = modBaru && susun !== 'video'; if (baruMod) { const m = gerak.setiap(n); sumber = Object.fromEntries(Object.entries(simpan).filter(([, x]) => typeof x.v === 'number').map(([k]) => [k, { v: m.get(k) || 0 }])); } else sumber = simpan;
+  const hariKira = baruMod ? 0 : tempoh, { senarai, adaDulu } = kira(ada, ikut, hariKira, sumber), dalam = ada.filter(([, x]) => x.tarikh <= hariLepas(0) && (!hariKira || x.tarikh >= hariLepas(hariKira - 1))), vw = dalam.map(([id]) => sumber[id.slice(3)]?.v).filter((v) => typeof v === 'number'), jumlah = dalam.length, tahu = vw.length, views = vw.reduce((a, v) => a + v, 0);
+  const sejak = gerak && (gerak.hari >= n - 0.5 ? tr('{0} hari terakhir', n) : tr('sejak {0}', tarikhTeks(tempatan(new Date(gerak.mula))))), idGerak = idVideo(modBaru ? ada : dalam), semuaGerak = gerak?.minggu(idGerak, n);
+  if (gerak) for (const k of senarai) { k.gerak = gerak.minggu(idVideo(k.video), n); k.semua = k.video.reduce((t, [id]) => t + (simpan[id.slice(3)]?.v || 0), 0); }
   ukur = tahu ? susun : 'video';
   // Tanpa data tempoh lepas, kita hanya tahu yang paling banyak, bukan yang paling naik.
   const ikutBeza = [...senarai].sort((a, b) => b.beza - a.beza || b.jumlah - a.jumlah), ikutJumlah = [...senarai].sort((a, b) => b.jumlah - a.jumlah), naik = adaDulu && ikutBeza[0]?.beza > 0 ? ikutBeza[0] : null, seri = ikutJumlah.filter((k) => k.jumlah === ikutJumlah[0]?.jumlah);
   kad('r-juara', naik ? tr('Tengah trending') : seri.length > 1 ? tr('Paling banyak, seri') : tr('Paling banyak'), naik ? naik.nama : seri.slice(0, 3).map((k) => k.nama).join(', '), naik ? tr('{0}, {1} lebih daripada sebelumnya', video(naik.jumlah), naik.beza) : seri.length ? video(seri[0].jumlah) : '');
-  const melonjak = gerak ? [...senarai].filter((k) => k.gerak.peratus > 0).sort((a, b) => b.gerak.peratus - a.gerak.peratus)[0] : null;
-  if (melonjak) { kad('r-juara', tr('Paling naik'), melonjak.nama, tr('{0} minggu ini', tandaViews(melonjak.gerak.baru))); $('r-juara').append(peratus(melonjak.gerak.peratus)); }
-  const tinggi = [...senarai].filter((k) => k.tahu).sort((a, b) => b.purata - a.purata)[0]; kad('r-tinggi', tr('Purata tertinggi'), senarai.length > 1 && tinggi?.nama, tinggi ? tr('{0} setiap video, daripada {1}', ringkas(tinggi.purata), video(tinggi.tahu)) : '');
+  if (baruMod) { const k = [...senarai].sort((a, b) => b.views - a.views)[0]; if (k?.views > 0) kad('r-juara', tr('Paling banyak views baharu'), k.nama, tandaViews(k.views)); else $('r-juara').hidden = true; }
+  const melonjak = gerak && ukur !== 'video' ? [...senarai].filter((k) => k.gerak.peratus > 0).sort((a, b) => b.gerak.peratus - a.gerak.peratus)[0] : null;
+  if (melonjak) { kad('r-juara', tr('Paling naik'), melonjak.nama, tr('{0} views baharu', tandaViews(melonjak.gerak.baru))); $('r-juara').append(peratus(melonjak.gerak.peratus)); }
+  const tinggi = [...senarai].filter((k) => k.tahu).sort((a, b) => b.purata - a.purata)[0]; kad('r-tinggi', tr('Purata tertinggi'), senarai.length > 1 && tinggi?.nama, tinggi ? tr('{0} setiap video, daripada {1}', baruMod ? tandaViews(Math.round(tinggi.purata)) : ringkas(tinggi.purata), video(tinggi.tahu)) : '');
   const dulu = ada.filter(([, x]) => tempoh && x.tarikh >= hariLepas(tempoh * 2 - 1) && x.tarikh < hariLepas(tempoh - 1)).length, beza = jumlah - dulu, banding = dulu && beza ? (beza > 0 ? tr('{0} lebih daripada sebelumnya', beza) : tr('{0} kurang daripada sebelumnya', -beza)) : '';
-  $('r-jumlah').replaceChildren(buat('p', {}, tahu ? tr('Jumlah views') : tr('Jumlah video')), buat('strong', {}, ...(tahu ? ringkas(views) : String(jumlah)).split('\u00a0').map((t, n) => (n ? buat('small', {}, ` ${t}`) : t))), buat('p', {}, [tahu && video(jumlah), banding].filter(Boolean).join(', ')));
-  const hari = gerak ? gerak.harian(idVideo(dalam)) : [], adaGaris = hari.length >= 3; $('r-wira').classList.toggle('ada-garis', adaGaris); $('r-garis').hidden = !adaGaris; $('r-graf').hidden = adaGaris; $('r-gerak').hidden = !gerak; if (adaGaris) paparGarisViews(hari);
-  if (gerak) $('r-gerak').replaceChildren(buat('b', {}, tandaViews(semuaGerak.baru)), buat('span', {}, sejak), ...[peratus(semuaGerak.peratus)].filter(Boolean));
+  const besarkan = (t) => t.split('\u00a0').map((x, i) => (i ? buat('small', {}, ` ${x}`) : x)), upload = modBaru ? ada.filter(([, x]) => x.tarikh <= hariLepas(0) && x.tarikh >= hariLepas(tempoh - 1)).length : 0;
+  if (modBaru) $('r-jumlah').replaceChildren(buat('p', {}, tr('Views baharu')), buat('strong', {}, ...besarkan(tandaViews(semuaGerak.baru))), buat('p', {}, sejak, ' ', peratus(semuaGerak.peratus) || ''));
+  else $('r-jumlah').replaceChildren(buat('p', {}, tahu ? tr('Jumlah views') : tr('Jumlah video')), buat('strong', {}, ...besarkan(tahu ? ringkas(views) : String(jumlah))), buat('p', {}, [tahu && video(jumlah), banding].filter(Boolean).join(', ')));
+  const hari = gerak ? gerak.harian(idGerak, tempoh === 30 ? 30 : 14) : [], adaGaris = hari.length >= 3; $('r-wira').classList.toggle('ada-garis', adaGaris); $('r-garis').hidden = !adaGaris; $('r-graf').hidden = adaGaris; $('r-gerak').hidden = !gerak; if (adaGaris) paparGarisViews(hari, n);
+  if (modBaru) $('r-gerak').replaceChildren(buat('b', {}, ringkas(Object.values(simpan).reduce((t, x) => t + (x.v || 0), 0))), buat('span', {}, tr('jumlah views')), buat('span', {}, tr('{0} diupload', video(upload))));
+  else if (gerak) $('r-gerak').replaceChildren(buat('b', {}, tandaViews(semuaGerak.baru)), buat('span', {}, sejak), ...[peratus(semuaGerak.peratus)].filter(Boolean));
+  paparNaik(gerak, ada, n, sejak);
   const g = baldi(ada), puncak = Math.max(1, ...g.n); $('r-labelbar').textContent = g.label; $('r-bar').replaceChildren(...g.n.map((n, i) => { const b = buat('i', { className: i === g.n.length - 1 ? 'kini' : '' }, buat('b', {}, n ? String(n) : '')); b.style.height = `${Math.max(4, n / puncak * 100)}%`; return b; }));
-  $('r-susun').parentElement.hidden = !tahu; $('r-sambung').hidden = adaKunci; $('r-bawahviews').hidden = !adaKunci; const t = masaViews(), w = new Date(t), b = $('r-segar'); b.disabled = sedang; b.textContent = sedang ? tr('Mengambil views') : tr('Kemas kini views');
+  $('r-susun').parentElement.hidden = !tahu && !gerak; $('r-sambung').hidden = adaKunci; $('r-bawahviews').hidden = !adaKunci; const t = masaViews(), w = new Date(t), b = $('r-segar'); b.disabled = sedang; b.textContent = sedang ? tr('Mengambil views') : tr('Kemas kini views');
   $('r-masaviews').textContent = t ? tr('Views dikemas kini {0}', `${tempatan(w) === hariLepas(0) ? '' : `${tarikhTeks(tempatan(w))}, `}${String(w.getHours()).padStart(2, '0')}:${String(w.getMinutes()).padStart(2, '0')}`) : ''; $('r-ralatviews').textContent = ralatViews; $('r-ralatviews').hidden = !ralatViews;
   const urut = [...senarai].sort((a, c) => nilai(c) - nilai(a) || c.jumlah - a.jumlah || a.nama.localeCompare(c.nama)), besar = Math.max(0, ...urut.map(nilai)), warna = petaWarna(ikut), bulat = lihat === 'gelembung' && urut.length > 0, tanpa = ikut === 'app' ? dalam.filter(([, x]) => !pecah(x.app).length).length : 0, berbilang = dalam.filter(([, x]) => pecah(x[ikut]).length > 1).length, hilang = adaKunci && !sedang ? jumlah - tahu : 0;
   for (const r of document.querySelectorAll('[name=rlihat]')) r.checked = r.value === lihat;
@@ -289,7 +327,7 @@ export function paparTrend() {
   if (bulat) lebih = paparGelembung(urut, warna, adaDulu);
   else $('r-senarai').replaceChildren(...(urut.length ? urut.map((k) => baris(k, besar, adaKunci, adaDulu, warna.get(k.nama.toLowerCase()) || LAIN)) : [buat('p', { className: 'malap' }, ikut === 'app' && jumlah ? tr('Belum ada nama app pada video dalam tempoh ini.') : tr('Tiada video dalam tempoh ini.'))]));
   if (pilihan) segarPilih();
-  $('r-nota').textContent = [tr('Tekan lama pada video untuk pilih dan padam.'), tahu && adaKunci && g0 && g0.hari < 13 && tr('Views direkod sejak {0}. Peratus naik turun keluar selepas 14 hari.', tarikhTeks(tempatan(new Date(g0.mula)))), gerak?.hari >= 13 && tr('Peratus membandingkan views baharu 7 hari ini dengan 7 hari sebelumnya.'), lebih > 0 && tr('{0} lagi ada dalam paparan Senarai.', lebih), tanpa && urut.length && tr('{0} tiada nama app.', video(tanpa)), berbilang && tr('{0} ada lebih daripada satu {1}. Ia dikira dalam setiap satu, tetapi sekali sahaja dalam jumlah.', video(berbilang), ikut === 'app' ? 'app' : tr('kategori')), hilang && tahu && tr('{0} tak dikira dalam views sebab viewsnya disorok atau video sudah tiada.', video(hilang)), tr('Dikira daripada link yang awak masukkan, bukan semua video di YouTube.')].filter(Boolean).join(' ');
+  $('r-nota').textContent = [tr('Tekan lama pada video untuk pilih dan padam.'), adaKunci && g0 && tempoh && !gerak && tr('Views baharu daripada semua video mula ditunjuk esok. Buat masa ini, hanya video yang diupload dalam {0} hari ini dikira.', tempoh), adaKunci && g0 && g0.hari < 2 * n - 1 && tr('Views direkod sejak {0}. Peratus naik turun keluar selepas {1} hari.', tarikhTeks(tempatan(new Date(g0.mula))), 2 * n), gerak?.hari >= 2 * n - 1 && tr('Peratus membandingkan views baharu {0} hari ini dengan {0} hari sebelumnya.', n), lebih > 0 && tr('{0} lagi ada dalam paparan Senarai.', lebih), tanpa && urut.length && tr('{0} tiada nama app.', video(tanpa)), berbilang && tr('{0} ada lebih daripada satu {1}. Ia dikira dalam setiap satu, tetapi sekali sahaja dalam jumlah.', video(berbilang), ikut === 'app' ? 'app' : tr('kategori')), hilang && tahu && tr('{0} tak dikira dalam views sebab viewsnya disorok atau video sudah tiada.', video(hilang)), tr('Dikira daripada link yang awak masukkan, bukan semua video di YouTube.')].filter(Boolean).join(' ');
 }
 $('r-tempoh').onchange = (e) => { tamatPilih(); tempoh = Number(e.target.value); paparTrend(); }; $('r-ikut').onchange = (e) => { tamatPilih(); ikut = e.target.value; paparTrend(); }; $('r-susun').onchange = (e) => { susun = e.target.value; paparTrend(); };
 for (const k of ['r-tempoh', 'r-ikut', 'r-susun']) hiasMenu($(k));
@@ -379,15 +417,23 @@ function butangSalin(nama, isi, app, papar1 = nama) {
   let masa = 0; const teks = buat('span', {}, papar1), b = buat('button', { type: 'button', className: 'w-salin', innerHTML: IKONSALIN }); b.append(teks); b.setAttribute('aria-label', `${nama}, ${app}`);
   b.onclick = async () => { const jadi = await salin(isi), mesej = jadi ? tr('Sudah disalin') : tr('Tak dapat disalin'), berdua = b.parentNode?.children.length > 1; if (!jadi || !berdua) teks.textContent = mesej; b.classList.toggle('sudah', jadi); $('w-status').textContent = `${mesej}, ${app}`; clearTimeout(masa); masa = setTimeout(() => { teks.textContent = papar1; b.classList.remove('sudah'); }, 2000); }; return b;
 }
+/** Tiga app yang paling patut dibuat video: reward tinggi, videonya ditonton, dan dah lama tiada video baharu. App yang videonya sudah dirancang dilangkau. */
+export function cadangan(senarai, kumpulan, rancangan = Object.values(bacaObjek('setempat-jadual')).filter((x) => !x.padam && x.status < 3).map((x) => ` ${String(x.tajuk).toLowerCase()} `), kini = Date.now()) {
+  const tahu = senarai.filter((x) => x.tahu), biasa = tahu.reduce((a, x) => a + x.views, 0) / Math.max(1, tahu.reduce((a, x) => a + x.tahu, 0)) || 1;
+  return senarai.filter((x) => x.rm > 0 && !rancangan.some((t) => t.includes(x.app.toLowerCase()))).map((x) => {
+    const akhir = kumpulan.get(x.app.toLowerCase())?.video.reduce((a, [, v]) => (v.tarikh > a ? v.tarikh : a), '') || '', bulan = akhir ? (kini - new Date(`${akhir}T12:00`)) / 2.63e9 : 0, purata = x.tahu ? x.views / x.tahu : 0;
+    return { ...x, skor: x.rm * Math.sqrt(Math.max(0.25, Math.min(4, (purata || biasa) / biasa))) * (akhir ? Math.min(1.5, 0.3 + bulan / 6) : 1.5), sebab: akhir ? [purata && tr('purata {0} views', ringkas(purata)), tr('video terakhir {0}', lepasBerapa(akhir))].filter(Boolean).join(', ') : tr('Belum ada video') };
+  }).sort((a, b) => b.skor - a.skor).slice(0, 3);
+}
 /** Ikon app, atau huruf pertama namanya jika belum ada ikon. */
 const jubin = (nama, ikon) => (IKONSAH.test(ikon) ? buat('img', { className: 'w-ikon', src: ikon, alt: '' }) : buat('span', { className: 'w-ikon', ariaHidden: 'true' }, (nama.match(/[\p{L}\p{N}]/u)?.[0] || '?').toUpperCase()));
 /** Link dengan https. null jika bukan link, '' jika kosong. */
 export function bacaLinkReferral(t) { const s = t.trim(); if (!s) return ''; if (/\s/.test(s)) return null; try { const u = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(s) ? s : `https://${s}`); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch { return null; } }
 function paparReward() {
   const simpan = bacaObjek(VIEWS), video1 = new Map(kira(aktif(), 'app', 0, simpan).senarai.map((k) => [k.nama.toLowerCase(), k]));
-  const senarai = aktifReward().map(([id, x]) => { const k = video1.get(x.app.toLowerCase()); return { id, app: x.app, rm: x.rm, link: x.link, kod: x.kod, ikon: x.ikon, jumlah: k?.jumlah || 0, views: k?.views || 0, tahu: k?.tahu || 0 }; }).sort((a, b) => b.rm - a.rm || b.views - a.views || a.app.localeCompare(b.app)), peluang = senarai.find((x) => !x.jumlah), warna = petaWarna('app'); let sebelum = '';
+  const senarai = aktifReward().map(([id, x]) => { const k = video1.get(x.app.toLowerCase()); return { id, app: x.app, rm: x.rm, link: x.link, kod: x.kod, ikon: x.ikon, jumlah: k?.jumlah || 0, views: k?.views || 0, tahu: k?.tahu || 0 }; }).sort((a, b) => b.rm - a.rm || b.views - a.views || a.app.localeCompare(b.app)), warna = petaWarna('app'); let sebelum = '';
   $('w-kosong').hidden = !!senarai.length; $('w-ada').hidden = !senarai.length; if (!senarai.length) return;
-  $('w-peluang').hidden = !peluang; if (peluang) { $('w-peluang').replaceChildren(jubin(peluang.app, peluang.ikon), buat('small', {}, tr('Peluang terbaik')), buat('b', {}, `${peluang.app}, ${rm(peluang.rm)}`), buat('span', {}, tr('Belum ada video untuk app ini. Tekan untuk rancang videonya.'))); $('w-peluang').onclick = () => rancang(peluang.app); }
+  const idea = cadangan(senarai, video1); $('w-peluang').hidden = !idea.length; $('w-peluang').replaceChildren(buat('h2', {}, tr('Cadangan video seterusnya')), buat('ul', {}, ...idea.map((x) => buat('li', {}, buat('button', { type: 'button', onclick: () => rancang(x.app) }, jubin(x.app, x.ikon), buat('span', {}, buat('b', {}, `${x.app}, ${rm(x.rm)}`), buat('small', {}, x.sebab)))))));
   lengkapIkon();
   $('w-senarai').replaceChildren(...senarai.map((x) => {
     const tekan = buat('button', { type: 'button', ariaLabel: tr('Lihat video {0}', x.app), onclick: () => bukaGaris(x.id, w) }), li = buat('li', {}, tekan, buat('div', { className: 'w-kiri' }, jubin(x.app, x.ikon)),
@@ -495,10 +541,10 @@ function paparGaris() {
 for (const x of document.querySelectorAll('[name=gsusun]')) x.onchange = () => { susunG = x.value; paparGaris(); };
 $('g-rancang').onclick = () => { const r = bacaObjek(REWARD)[idGaris]; dialogG.close(); rancang(r.app); };
 dialogG.onclick = (e) => { if (e.target === dialogG) dialogG.close(); };
-addEventListener('storage', (e) => { if ([KUNCI, VIEWS, REWARD, IKUT].includes(e.key)) segarPaparan(); });
+addEventListener('storage', (e) => { if ([KUNCI, VIEWS, REWARD, IKUT, IKONKAT].includes(e.key)) segarPaparan(); });
 addEventListener('setempat-youtube', () => { ralatViews = ''; ambilViews(true); semakMain(true); });
 let rancang = () => {}; export function sediaTrend(x) { undur = x.undur; rancang = x.rancang; }
-export const tutupTrend = () => { tutupMenu(); tamatPilih(); if (sahkan.open) sahkan.close(); if (dialog.open) dialog.close(); for (const x of [dialogW, dialogG, dialogP, menuG]) if (x.open) x.close(); tutupYouTube(); };
+export const tutupTrend = () => { tutupMenu(); tamatPilih(); $('r-cari').value = cari = ''; $('r-padamcari').hidden = true; if (sahkan.open) sahkan.close(); if (dialog.open) dialog.close(); for (const x of [dialogW, dialogG, dialogP, dialogI, menuG]) if (x.open) x.close(); tutupYouTube(); };
 /** Dipanggil apabila Trend dibuka: views yang lebih 6 jam disegarkan, dan tajuk yang belum ada dicuba sekali lagi. */
 let sudahCuba = false;
 export function segarTrend() { ambilViews(); semakMain(); if (sudahCuba) return; sudahCuba = true; ambilTajuk(aktif().filter(([, x]) => !x.saluran).map(([k]) => k).slice(-40)); }

@@ -253,6 +253,7 @@
 <section id="tetapan" class="alat satu-lajur" hidden>
   <p class="besar">Sambungan</p><p class="malap">Alat lain berjalan dalam telefon awak sahaja dan tak perlukan akaun.</p>
   <div id="e-senarai"></div>
+  <section class="e-kad"><h2>Salinan data</h2><p class="malap">Simpan semua data Setempat dalam satu fail: jadual, Trend, Referral, rekod views, invoice, templat dan tetapan. API key dan token tak disertakan.</p><p class="e-butir" id="e-salinanakhir" hidden></p><p class="malap" id="e-notasalinan" role="status" hidden></p><div class="s-pautan"><button type="button" class="pautan" id="e-salin">Simpan salinan</button><button type="button" class="pautan" id="e-pulih">Pulihkan</button><input type="file" id="e-failsalinan" accept=".json,application/json" hidden></div></section>
   <section class="e-kad"><h2>Bahasa</h2><div id="bahasa" role="group" aria-label="Bahasa / Language"><button type="button" data-b="ms" lang="ms">Bahasa Melayu</button><button type="button" data-b="en" lang="en">English</button></div></section>
   <section class="e-kad"><div class="e-atas"><h2>Versi app</h2><span id="e-versi" class="e-status"></span></div><p class="malap" id="e-notaversi" role="status"></p><div class="s-pautan"><button type="button" class="pautan" id="e-semak">Semak kemas kini</button></div></section>
 </section>
@@ -300,8 +301,10 @@
     <div id="r-ada">
       <div class="r-alat"><span class="pl"><select id="r-tempoh" aria-label="Tempoh"><option value="7" selected>7 hari</option><option value="30">30 hari</option><option value="0">Semua masa</option></select></span><div id="r-lihat" role="group" aria-label="Paparan Trend"><label><input type="radio" name="rlihat" value="senarai" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6H20M8.5 12H20M8.5 18H20M4 6H4.1M4 12H4.1M4 18H4.1"/></svg>Senarai</span></label><label><input type="radio" name="rlihat" value="gelembung"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="10" r="5.5"/><circle cx="17.5" cy="16" r="3.5"/><circle cx="17.5" cy="6" r="1.8"/></svg>Gelembung</span></label></div></div>
       <div id="r-atas"><section id="r-wira" class="kad"><div id="r-jumlah"></div><div id="r-graf"><div id="r-bar" aria-hidden="true"></div><small id="r-labelbar"></small></div><p id="r-gerak" hidden></p><div id="r-garis" hidden></div></section>
-      <div id="r-kad"><section id="r-juara" class="kad"></section><section id="r-tinggi" class="kad"></section></div></div>
+      <div id="r-kad"><section id="r-juara" class="kad"></section><section id="r-tinggi" class="kad"></section></div><section id="r-naik" class="kad" hidden></section></div>
       <div id="r-sambung" class="kad"><p>Nak lihat views? Sambungkan YouTube sekali sahaja, percuma.</p><button type="button" class="pautan" id="r-sambungkan">Sambung YouTube</button></div>
+      <div id="r-kotakcari" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input id="r-cari" type="search" aria-label="Cari video" placeholder="Cari tajuk, app atau kategori" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button type="button" id="r-padamcari" aria-label="Padam carian" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
+      <div id="r-jumpa" hidden></div>
       <div class="r-alat r-tajuk"><span class="pl"><select id="r-ikut" aria-label="Kira ikut"><option value="kategori" selected>Kategori</option><option value="app">App</option></select></span><span class="pl"><select id="r-susun" aria-label="Susun ikut"><option value="video">Bilangan video</option><option value="views" selected>Jumlah views</option><option value="purata">Purata views</option></select></span></div>
       <p id="r-soal" hidden></p>
       <div id="r-gelembung" role="group" aria-label="Gelembung" hidden></div>
@@ -315,7 +318,7 @@
   </div>
   <div id="j-referral" hidden>
     <div id="w-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Masukkan nama app, jumlah RM dan link atau kod awak. App susun dari yang paling tinggi, sekali dengan bilangan video dan views.</p></div>
-    <div id="w-ada"><button type="button" id="w-peluang" hidden></button><ul id="w-senarai"></ul><p class="sr" id="w-status" role="status"></p><p class="malap r-nota">Tekan kad untuk lihat videonya. Tekan lama untuk ubah atau padam.</p><p class="malap r-nota">Video dan views dikira daripada semua link dalam Trend yang guna nama app sama.</p></div>
+    <div id="w-ada"><section id="w-peluang" hidden></section><ul id="w-senarai"></ul><p class="sr" id="w-status" role="status"></p><p class="malap r-nota">Tekan kad untuk lihat videonya. Tekan lama untuk ubah atau padam.</p><p class="malap r-nota">Video dan views dikira daripada semua link dalam Trend yang guna nama app sama.</p></div>
   </div>
   <div id="j-undur" role="status" hidden></div>
   <div id="r-pilihbar" role="group" aria-label="Video dipilih" hidden><div><button type="button" id="r-tutuppilih" aria-label="Batal pilih"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><b id="r-bilpilih" role="status"></b><button type="button" class="btn merah" id="r-padampilih">Padam video</button></div></div>
@@ -449,12 +452,27 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
+<dialog id="e-sahpulih" class="soal" aria-labelledby="e-tanyapulih">
+  <h2 id="e-tanyapulih">Pulihkan salinan ini?</h2>
+  <p class="malap" id="e-isipulih"></p>
+  <p class="malap">Data dalam telefon ini tak dipadam. Isi salinan digabungkan, dan rekod yang lebih baharu dikekalkan.</p>
+  <button type="button" class="btn" id="e-terus">Pulihkan</button>
+  <button type="button" class="btn dua" id="e-batalpulih">Batal</button>
+</dialog>
 <dialog id="r-sahkan" class="soal" aria-labelledby="r-tanyapadam">
   <h2 id="r-tanyapadam"></h2>
   <p class="malap" id="r-kesan"></p>
   <button type="button" class="btn merah" id="r-sahpadam"></button>
   <button type="button" class="btn dua" id="r-keluarkan"></button>
   <button type="button" class="btn dua" id="r-batalpadam">Batal</button>
+</dialog>
+<dialog id="ik-dialog" class="lembar" aria-labelledby="ik-kepala">
+  <div id="ik-atas"><span id="ik-kini"></span><h2 id="ik-kepala"></h2></div>
+  <div id="ik-kotaksesuai"><h3>Cadangan</h3><div id="ik-sesuai" class="ik-petak" role="group" aria-label="Cadangan"></div></div>
+  <h3 id="ik-labelsemua"></h3><div id="ik-semua" class="ik-petak" role="group" aria-label="Ikon lain"></div>
+  <p class="salah" id="ik-salah" role="alert" hidden>Gambar ini tak dapat dibuka. Cuba JPG, PNG atau WebP.</p>
+  <div class="berdua"><button type="button" class="btn dua" id="ik-muat">Muat naik</button><button type="button" class="btn dua" id="ik-huruf">Guna huruf</button></div><input type="file" id="ik-fail" accept="image/*" hidden>
+  <button type="button" class="btn" id="ik-siap">Siap</button>
 </dialog>
 <dialog id="p-dialog" class="lembar" aria-labelledby="p-kepala">
   <h2 id="p-kepala">Playlist yang diikuti</h2>
