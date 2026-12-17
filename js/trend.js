@@ -131,17 +131,53 @@ function petaWarna(medanNama) {
 }
 const avatar = (nama, warna) => { const i = buat('i', { className: 'av', ariaHidden: 'true' }, [...nama][0].toUpperCase()); i.style.background = warna; return i; };
 const anakPanah = (k) => buat('em', { className: k.beza > 0 ? 'naik' : 'turun' }, `${k.beza > 0 ? '▲' : '▼'} ${Math.abs(k.beza)}`, buat('span', { className: 'sr' }, ' ', k.beza > 0 ? tr('video lebih daripada tempoh sebelumnya') : tr('video kurang daripada tempoh sebelumnya')));
+/* ---------- Mod pilih: tekan lama untuk pilih beberapa video ---------- */
+const TANDA = '<svg viewBox="0 0 24 24"><path d="M6 12.5L10.3 16.8L18.5 8"/></svg>', sahkan = $('r-sahkan'); let pilihan = null;
+function barisVideo(id, ...isi) { const b = buat('button', { type: 'button', onclick: () => { if (!pilihan) { bukaTrend(id); return; } if (!pilihan.delete(id)) pilihan.add(id); segarPilih(); } }, ...isi); b.dataset.vid = id; tekanLama(b, () => mulaPilih(b, [id])); return b; }
+/** Satu butang di atas senarai setiap kumpulan. Ia hanya kelihatan dalam mod pilih. */
+function butangSemua(k) { const id = k.video.map(([x]) => x), b = buat('button', { type: 'button', className: 'r-semua', onclick: () => { if (id.every((x) => pilihan?.has(x))) { for (const x of id) pilihan.delete(x); segarPilih(); } else pilihLagi(id); } }, buat('i', { className: 'r-tanda', ariaHidden: 'true', innerHTML: TANDA }), buat('span', {}, tr('Pilih semua {0}', video(id.length)))); b.kumpulan = id; return b; }
+function pilihLagi(id) { pilihan ||= new Set(); for (const x of id) pilihan.add(x); segarPilih(); }
+/** Butang "Pilih semua" muncul di atas baris yang ditekan. Skrol dilaras supaya baris itu kekal di bawah jari, dan klik semasa jari diangkat diabaikan. */
+let jariLama = false;
+function mulaPilih(e, id) { const y = e.getBoundingClientRect().top; jariLama = true; pilihLagi(id); scrollBy({ top: e.getBoundingClientRect().top - y, behavior: 'instant' }); }
+addEventListener('pointerdown', () => { jariLama = false; }, true); addEventListener('keydown', () => { jariLama = false; }, true);
+$('jadual').addEventListener('click', (e) => { if (jariLama) { jariLama = false; e.preventDefault(); e.stopPropagation(); } }, true);
+function tamatPilih() { if (!pilihan) return; pilihan = null; segarPilih(); }
+/** Tukar tanda di tempatnya, tanpa melukis semula senarai, supaya kedudukan skrol tak berubah. */
+function segarPilih() {
+  const t = $('j-trend'), ada = !!pilihan; if (ada) { const d = baca(); for (const x of pilihan) if (!d[x] || d[x].padam) pilihan.delete(x); }
+  t.classList.toggle('memilih', ada); $('r-pilihbar').hidden = !ada; $('j-nav').hidden = ada; if (ada) $('j-undur').hidden = true;
+  for (const b of t.querySelectorAll('[data-vid]')) if (ada) b.setAttribute('aria-pressed', pilihan.has(b.dataset.vid)); else b.removeAttribute('aria-pressed');
+  for (const b of t.querySelectorAll('.r-semua')) b.setAttribute('aria-pressed', ada && b.kumpulan.every((x) => pilihan.has(x)));
+  if (ada) { $('r-bilpilih').textContent = tr('{0} dipilih', pilihan.size); $('r-padampilih').disabled = !pilihan.size; }
+}
+$('r-tutuppilih').onclick = tamatPilih; addEventListener('keydown', (e) => { if (e.key === 'Escape' && pilihan && !document.querySelector('dialog[open]')) tamatPilih(); });
+let satuNama = '';
+$('r-padampilih').onclick = () => {
+  const d = baca(), x = [...pilihan].map((id) => d[id]), sama = pecah(x[0]?.[ikut]).filter((n) => x.every((y) => adaNama(y[ikut], n))); if (!x.length) return;
+  // Video yang ada beberapa kategori boleh dikeluarkan daripada satu kategori sahaja. Ditawarkan hanya jika kategorinya jelas.
+  const bukaan = [...$('r-senarai').querySelectorAll('details[open]')].map((y) => y.nama), calon = sama.filter((n) => lihat === 'gelembung' || bukaan.some((y) => y.toLowerCase() === n.toLowerCase())), n = calon.length === 1 && ikut === 'kategori' ? x.filter((y) => pecah(y.kategori).length > 1).length : 0;
+  satuNama = n ? calon[0] : ''; $('r-tanyapadam').textContent = tr('Padam {0}?', video(x.length)); $('r-kesan').textContent = [tr('Video di YouTube tak terjejas.'), n && tr('{0} juga ada dalam kategori lain. Kalau dibuang dari {1} sahaja, ia kekal dalam kategori lain itu.', video(n), satuNama)].filter(Boolean).join(' ');
+  $('r-sahpadam').textContent = tr('Padam {0}', video(x.length)); $('r-keluarkan').hidden = !n; $('r-keluarkan').textContent = tr('Buang dari {0} sahaja', satuNama); bukaBorang(sahkan);
+};
+function padamPilihan(nama) {
+  const id = [...pilihan], d0 = baca(), kekal = (x) => nama && pecah(x.kategori).length > 1; sahkan.close(); pilihan = null;
+  if (tulis((d) => { for (const k of id) if (d[k] && !d[k].padam) d[k] = kekal(d[k]) ? { ...d[k], kategori: pecah(d[k].kategori).filter((x) => x.toLowerCase() !== nama.toLowerCase()).join(', '), m: cap(d[k]) } : { padam: 1, m: cap(d[k]) }; })) undur(nama ? tr('{0} dibuang dari {1}.', video(id.length), nama) : tr('{0} dipadam.', video(id.length)), () => tulis((d) => { for (const k of id) if (d0[k]) d[k] = { ...d0[k], m: cap(d[k]) }; }));
+  segarPilih();
+}
+$('r-sahpadam').onclick = () => padamPilihan(''); $('r-keluarkan').onclick = () => padamPilihan(satuNama); $('r-batalpadam').onclick = () => sahkan.close(); sahkan.onclick = (e) => { if (e.target === sahkan) sahkan.close(); };
 /** Pecahan app dan senarai video bagi satu kumpulan. */
 function isiKumpulan(k) {
   const bahagi = kira(k.video, ikut === 'kategori' ? 'app' : 'kategori', 0).senarai.sort((a, b) => b.jumlah - a.jumlah), urut = [...k.video].sort((a, b) => (ukur === 'video' ? 0 : (b[2] ?? -1) - (a[2] ?? -1)) || b[1].tarikh.localeCompare(a[1].tarikh) || b[1].dibuat - a[1].dibuat);
   return buat('div', { className: 'r-isi' }, bahagi.length > 0 && buat('p', { className: 'r-app' }, ...bahagi.map((a) => buat('span', {}, `${a.nama} `, buat('b', {}, String(a.jumlah))))),
-    buat('ul', {}, ...urut.map(([id, x, v]) => buat('li', {}, buat('button', { type: 'button', onclick: () => bukaTrend(id) }, buat('span', {}, buat('b', {}, tajukVideo(x)), buat('small', {}, [tarikhTeks(x.tarikh), x.saluran].filter(Boolean).join(', '))), v !== null && buat('em', {}, ringkas(v), buat('small', {}, ' views')))))));
+    butangSemua(k), buat('ul', {}, ...urut.map(([id, x, v]) => buat('li', {}, barisVideo(id, buat('i', { className: 'r-tanda', ariaHidden: 'true', innerHTML: TANDA }), buat('span', {}, buat('b', {}, tajukVideo(x)), buat('small', {}, [tarikhTeks(x.tarikh), x.saluran].filter(Boolean).join(', '))), v !== null && buat('em', {}, ringkas(v), buat('small', {}, ' views')))))));
 }
 function baris(k, besar, adaKunci, adaDulu, warna) { // anak panah mengira video, jadi ia hanya keluar di sebelah bilangan video
   const kunci = `${ikut}:${k.nama.toLowerCase()}`, palang = buat('i', { className: 'r-palang', ariaHidden: 'true' }, buat('u')); palang.firstChild.style.cssText = `width:${besar ? nilai(k) / besar * 100 : 0}%;background:${warna}`;
   const butir = [ukur !== 'video' && video(k.jumlah), k.tahu > 0 && ukur !== 'views' && tr('{0} views', ringkas(k.views)), k.tahu > 0 && ukur !== 'purata' && tr('purata {0}', ringkas(k.purata)), adaKunci && !k.tahu && tr('views belum ada')].filter(Boolean).join(', ') || video(k.jumlah);
   const d = buat('details', { className: 'r-baris kad', open: terbuka.has(kunci) }, buat('summary', {}, avatar(k.nama, warna), buat('span', { className: 'r-nama' }, buat('b', {}, k.nama), buat('span', { className: 'r-pecah' }, butir), palang), buat('span', { className: 'r-nilai' }, buat('strong', {}, ukur === 'video' ? String(k.jumlah) : k.tahu ? ringkas(nilai(k)) : '–'), adaDulu && ukur === 'video' && k.beza !== 0 && anakPanah(k))));
-  const isi = () => { if (d.children.length < 2) d.append(isiKumpulan(k)); };
+  const isi = () => { if (d.children.length < 2) { d.append(isiKumpulan(k)); if (pilihan) segarPilih(); } };
+  d.nama = k.nama; tekanLama(d.firstChild, () => { d.open = true; terbuka.add(kunci); isi(); mulaPilih(d.firstChild, k.video.map(([id]) => id)); }); // tekan lama pada kategori: pilih semua videonya
   if (d.open) isi(); d.ontoggle = () => { if (d.open) { terbuka.add(kunci); isi(); } else terbuka.delete(kunci); }; return d;
 }
 
@@ -201,11 +237,12 @@ export function paparTrend() {
   $('r-atas').hidden = bulat; $('r-senarai').hidden = bulat; $('r-gelembung').hidden = $('r-panel').hidden = $('r-soal').hidden = !bulat; let lebih = 0;
   if (bulat) lebih = paparGelembung(urut, warna, adaDulu);
   else $('r-senarai').replaceChildren(...(urut.length ? urut.map((k) => baris(k, besar, adaKunci, adaDulu, warna.get(k.nama.toLowerCase()) || LAIN)) : [buat('p', { className: 'malap' }, ikut === 'app' && jumlah ? tr('Belum ada nama app pada video dalam tempoh ini.') : tr('Tiada video dalam tempoh ini.'))]));
-  $('r-nota').textContent = [lebih > 0 && tr('{0} lagi ada dalam paparan Senarai.', lebih), tanpa && urut.length && tr('{0} tiada nama app.', video(tanpa)), berbilang && tr('{0} ada lebih daripada satu {1}. Ia dikira dalam setiap satu, tetapi sekali sahaja dalam jumlah.', video(berbilang), ikut === 'app' ? 'app' : tr('kategori')), hilang && tahu && tr('{0} tak dikira dalam views sebab viewsnya disorok atau video sudah tiada.', video(hilang)), tr('Dikira daripada link yang awak masukkan, bukan semua video di YouTube.')].filter(Boolean).join(' ');
+  if (pilihan) segarPilih();
+  $('r-nota').textContent = [tr('Tekan lama pada video untuk pilih dan padam.'), lebih > 0 && tr('{0} lagi ada dalam paparan Senarai.', lebih), tanpa && urut.length && tr('{0} tiada nama app.', video(tanpa)), berbilang && tr('{0} ada lebih daripada satu {1}. Ia dikira dalam setiap satu, tetapi sekali sahaja dalam jumlah.', video(berbilang), ikut === 'app' ? 'app' : tr('kategori')), hilang && tahu && tr('{0} tak dikira dalam views sebab viewsnya disorok atau video sudah tiada.', video(hilang)), tr('Dikira daripada link yang awak masukkan, bukan semua video di YouTube.')].filter(Boolean).join(' ');
 }
-$('r-tempoh').onchange = (e) => { tempoh = Number(e.target.value); paparTrend(); }; $('r-ikut').onchange = (e) => { ikut = e.target.value; paparTrend(); }; $('r-susun').onchange = (e) => { susun = e.target.value; paparTrend(); };
+$('r-tempoh').onchange = (e) => { tamatPilih(); tempoh = Number(e.target.value); paparTrend(); }; $('r-ikut').onchange = (e) => { tamatPilih(); ikut = e.target.value; paparTrend(); }; $('r-susun').onchange = (e) => { susun = e.target.value; paparTrend(); };
 for (const k of ['r-tempoh', 'r-ikut', 'r-susun']) hiasMenu($(k));
-for (const r of document.querySelectorAll('[name=rlihat]')) r.onchange = () => { lihat = r.value; try { localStorage.setItem(LIHAT, lihat); } catch { /* simpanan disekat */ } paparTrend(); };
+for (const r of document.querySelectorAll('[name=rlihat]')) r.onchange = () => { tamatPilih(); lihat = r.value; try { localStorage.setItem(LIHAT, lihat); } catch { /* simpanan disekat */ } paparTrend(); };
 let lebarLama = innerWidth; addEventListener('resize', () => { if (innerWidth !== lebarLama) { lebarLama = innerWidth; if (lihat === 'gelembung' && !$('j-trend').hidden) paparTrend(); } });
 $('r-segar').onclick = () => ambilViews(true); $('r-sambungkan').onclick = bukaYouTube;
 
@@ -401,7 +438,7 @@ dialogG.onclick = (e) => { if (e.target === dialogG) dialogG.close(); };
 addEventListener('storage', (e) => { if ([KUNCI, VIEWS, REWARD, IKUT].includes(e.key)) segarPaparan(); });
 addEventListener('setempat-youtube', () => { ralatViews = ''; ambilViews(true); semakMain(true); });
 let rancang = () => {}; export function sediaTrend(x) { undur = x.undur; rancang = x.rancang; }
-export const tutupTrend = () => { tutupMenu(); if (dialog.open) dialog.close(); for (const x of [dialogW, dialogG, dialogP, menuG]) if (x.open) x.close(); tutupYouTube(); };
+export const tutupTrend = () => { tutupMenu(); tamatPilih(); if (sahkan.open) sahkan.close(); if (dialog.open) dialog.close(); for (const x of [dialogW, dialogG, dialogP, menuG]) if (x.open) x.close(); tutupYouTube(); };
 /** Dipanggil apabila Trend dibuka: views yang lebih 6 jam disegarkan, dan tajuk yang belum ada dicuba sekali lagi. */
 let sudahCuba = false;
 export function segarTrend() { ambilViews(); semakMain(); if (sudahCuba) return; sudahCuba = true; ambilTajuk(aktif().filter(([, x]) => !x.saluran).map(([k]) => k).slice(-40)); }

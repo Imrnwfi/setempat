@@ -318,6 +318,7 @@
     <div id="w-ada"><button type="button" id="w-peluang" hidden></button><ul id="w-senarai"></ul><p class="sr" id="w-status" role="status"></p><p class="malap r-nota">Tekan kad untuk lihat videonya. Tekan lama untuk ubah atau padam.</p><p class="malap r-nota">Video dan views dikira daripada semua link dalam Trend yang guna nama app sama.</p></div>
   </div>
   <div id="j-undur" role="status" hidden></div>
+  <div id="r-pilihbar" role="group" aria-label="Video dipilih" hidden><div><button type="button" id="r-tutuppilih" aria-label="Batal pilih"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><b id="r-bilpilih" role="status"></b><button type="button" class="btn merah" id="r-padampilih">Padam video</button></div></div>
   <div id="j-nav"><div role="group" aria-label="Paparan"><label><input type="radio" name="jpapar" value="minggu" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5H20M8.5 3V7M15.5 3V7"/></svg>Minggu</span></label><label><input type="radio" name="jpapar" value="papan"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="4.6" height="16" rx="1.6"/><rect x="9.8" y="4" width="4.6" height="11" rx="1.6"/><rect x="15.6" y="4" width="4.6" height="7" rx="1.6"/></svg>Papan</span></label><button type="button" id="j-tambah" aria-label="Tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button><label><input type="radio" name="jpapar" value="trend"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L9.5 11.5L13 15L20 7.5M15 7H20.5V12.5"/></svg>Trend</span></label><label><input type="radio" name="jpapar" value="referral"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12V18.5A1.5 1.5 0 0 0 6 20H18A1.5 1.5 0 0 0 19.5 18.5V12M3.5 8.5H20.5V12H3.5ZM12 8.5V20M12 8.5C8 8.5 7 4 9.5 4C11.3 4 12 8.5 12 8.5C12 8.5 12.7 4 14.5 4C17 4 16 8.5 12 8.5Z"/></svg>Referral</span></label></div></div>
 </section>
 
@@ -448,6 +449,13 @@
   <div class="n-bawah berdua"><button type="button" class="btn dua kongsi" id="n-balik">Kembali</button><span id="n-kongsikotak" hidden><button type="button" class="btn dua" id="n-kongsi" hidden>Kongsi</button></span><button type="button" class="btn dua kongsi" id="n-undurpadam" hidden>Undur</button><button type="button" class="btn" id="n-siappadam" hidden>Siap</button><button type="button" class="btn dua kongsi" id="n-batalwarna" hidden>Batal</button><button type="button" class="btn" id="n-gunawarna" hidden>Guna warna ini</button><button type="button" class="btn" id="n-terus">Seterusnya</button><button type="button" class="btn" id="n-turun" hidden>Muat turun</button></div>
 </section>
 </main>
+<dialog id="r-sahkan" class="soal" aria-labelledby="r-tanyapadam">
+  <h2 id="r-tanyapadam"></h2>
+  <p class="malap" id="r-kesan"></p>
+  <button type="button" class="btn merah" id="r-sahpadam"></button>
+  <button type="button" class="btn dua" id="r-keluarkan"></button>
+  <button type="button" class="btn dua" id="r-batalpadam">Batal</button>
+</dialog>
 <dialog id="p-dialog" class="lembar" aria-labelledby="p-kepala">
   <h2 id="p-kepala">Playlist yang diikuti</h2>
   <p class="malap">Bila awak buka Trend atau Referral, app semak playlist ini sekali sejam dan masukkan video baharu.</p>
