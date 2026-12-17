@@ -21,6 +21,7 @@ function senaraiSyarikat(semua = aktif()) {
   for (const [n, x] of Object.entries(objek(SYARIKAT))) if (!x.padam && x.nama && !m.has(n)) m.set(n, { nama: x.nama, s: [], dibuat: x.dibuat || 0 });
   return new Map([...m].sort(([, a], [, b]) => b.s.length - a.s.length || jumlah(b.s) - jumlah(a.s) || b.dibuat - a.dibuat || a.nama.localeCompare(b.nama)));
 }
+const dibuka = new Set(); // bulan lama yang dibuka pengguna, 'tahun-bulan'
 let undur = () => {}, tahun = 0, bulan = 0; export const sediaBayaran = (x) => { undur = x.undur; };
 function tulis(fn, kunci = KUNCI) {
   const d = objek(kunci); fn(d); for (const [k, x] of Object.entries(d)) if (x.padam && Date.now() - x.m > LUPUT) delete d[k];
@@ -54,23 +55,35 @@ export function papar() {
   $('py-tempoh').textContent = bulan ? `${BULAN[bulan - 1]} ${tahun}` : tr('Pendapatan {0}', tahun); $('py-jumlah').textContent = rm(jumlah(pilih)); $('py-butir').textContent = [video(pilih.length), v !== null && tr('{0} views', ringkas(v))].filter(Boolean).join(', ');
   $('py-belum').hidden = !belum.length || !!bulan; $('py-belum').textContent = tr('{0} belum dibayar', rm(jumlah(belum))); $('py-dulu').disabled = tahun <= awal; $('py-depan').disabled = tahun >= akhir;
   const fokus = document.activeElement?.closest?.('#py-bar') ? [...$('py-bar').children].indexOf(document.activeElement) : -1;
-  $('py-bar').replaceChildren(...rmBulan.map((n, i) => { const b = buat('button', { type: 'button', ariaLabel: `${BULAN[i]}, ${rm(n)}`, onclick: () => { bulan = bulan === i + 1 ? 0 : i + 1; papar(); } }, buat('i'), buat('span', { ariaHidden: 'true' }, BULAN[i][0])); b.setAttribute('aria-pressed', bulan === i + 1); b.firstChild.style.height = `${n ? Math.max(5, n / besar * 66) : 3}px`; b.classList.toggle('ada', n > 0); return b; })); if (fokus >= 0) $('py-bar').children[fokus].focus({ preventScroll: true });
+  $('py-bar').replaceChildren(...rmBulan.map((n, i) => { const b = buat('button', { type: 'button', ariaLabel: `${BULAN[i]}, ${rm(n)}`, onclick: () => { bulan = bulan === i + 1 ? 0 : i + 1; papar(); } }, n > 0 && buat('b', { ariaHidden: 'true' }, n >= 999.5 ? `${Math.round(n / 100) / 10}k` : String(Math.round(n))), buat('i'), buat('span', { ariaHidden: 'true' }, BULAN[i][0])); b.setAttribute('aria-pressed', bulan === i + 1); b.querySelector('i').style.height = `${n ? Math.max(5, n / besar * 46) : 3}px`; b.classList.toggle('ada', n > 0); return b; })); if (fokus >= 0) $('py-bar').children[fokus].focus({ preventScroll: true });
   const kumpulan = (nama, s, kanan) => buat('section', {}, buat('h2', {}, nama, buat('span', {}, kanan)), buat('ul', { className: 'py-senarai kad' }, ...s.map((x) => satuBaris(x, simpan))));
-  $('py-papar').replaceChildren(...(belum.length && !bulan ? [kumpulan(tr('Belum dibayar'), belum, rm(jumlah(belum)))] : []), ...ikutBulan.map((s, i) => [s, i]).filter(([s, i]) => s.length && (!bulan || bulan === i + 1)).reverse().map(([s, i]) => kumpulan(BULAN[i], s, rm(rmBulan[i]))), ...(pilih.length ? [] : [buat('p', { className: 'malap' }, bulan ? tr('Tiada bayaran pada bulan ini.') : tr('Tiada bayaran pada tahun {0}.', tahun))]));
+  const adaBulan = ikutBulan.map((s, i) => [s, i]).filter(([s, i]) => s.length && (!bulan || bulan === i + 1)).reverse(), terbuka = adaBulan.slice(0, 2), lama = adaBulan.slice(2); // dua bulan terkini terbuka, yang lain satu baris
+  const lipat = ([s, i]) => {
+    const k = `${tahun}-${i}`, buka = dibuka.has(k), b = buat('button', { type: 'button', className: 'py-bukabulan', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9L12 17L20 9"/></svg>', onclick: () => { if (!dibuka.delete(k)) dibuka.add(k); papar(); [...document.querySelectorAll('.py-bukabulan')].find((x) => x.dataset.k === k)?.focus({ preventScroll: true }); } }); b.dataset.k = k;
+    b.prepend(buat('b', {}, BULAN[i], buat('small', {}, video(s.length))), buat('strong', {}, rm(rmBulan[i]))); b.setAttribute('aria-expanded', buka); return buat('li', {}, b, buka && buat('ul', { className: 'py-senarai' }, ...s.map((x) => satuBaris(x, simpan))));
+  };
+  $('py-papar').replaceChildren(...(belum.length && !bulan ? [kumpulan(tr('Belum dibayar'), belum, rm(jumlah(belum)))] : []), ...terbuka.map(([s, i]) => kumpulan(BULAN[i], s, rm(rmBulan[i]))), ...(lama.length ? [buat('ul', { className: 'py-lipat kad' }, ...lama.map(lipat))] : []), ...(pilih.length ? [] : [buat('p', { className: 'malap' }, bulan ? tr('Tiada bayaran pada bulan ini.') : tr('Tiada bayaran pada tahun {0}.', tahun))]));
   $('py-youtube').hidden = !!kunciYouTube();
 }
 $('py-dulu').onclick = () => { tahun--; bulan = 0; papar(); }; $('py-depan').onclick = () => { tahun++; bulan = 0; papar(); }; $('py-sambung').onclick = () => bukaYouTube();
 
 /* ---------- Logo bergerak ---------- */
 // Logo bergerak ke kiri tanpa nama. Sentuhan pertama menghentikannya dan memaparkan nama; sentuhan seterusnya membuka syarikat itu. Disambung selepas 7 saat tanpa sentuhan.
-const jalur = $('py-rakan'), TENANG = matchMedia('(prefers-reduced-motion: reduce)'), REHAT = 7000, LAJU = 26; let tandaRakan = '', separuh = 0, tempat = 0, lalu = 0, bingkai = 0, jamRehat = 0, rehat = false, baruHenti = false, nampak = true;
+const jalur = $('py-rakan'), TENANG = matchMedia('(prefers-reduced-motion: reduce)'), REHAT = 7000, LAJU = 26; let tandaRakan = '', separuh = 0, tempat = 0, lalu = 0, bingkai = 0, jamRehat = 0, rehat = false, baruHenti = false, nampak = true, putar = 0, skrolApp = -1; // skrolApp: kedudukan yang diletak oleh app sendiri
 function paparRakan(senarai) {
-  const tanda = JSON.stringify([...senarai].map(([n, y]) => { const i = ikonSyarikat(y.nama); return [n, y.nama, i.length, i.slice(-40)]; })); if (tanda === tandaRakan) { aturGerak(); return; } tandaRakan = tanda;
+  const tanda = JSON.stringify([...senarai].map(([n, y]) => { const i = ikonSyarikat(y.nama); return [n, y.nama, i.length, i.slice(-40)]; })); if (tanda === tandaRakan) { aturGerak(); return; } tandaRakan = tanda; rehat = false; clearTimeout(jamRehat); putar = 0;
   const satu = ([n, y]) => buat('li', {}, buat('button', { type: 'button', onclick: () => { if (baruHenti) { baruHenti = false; return; } syarikatKini = n; paparSyarikat(); bukaBorang(dialogS); } }, jubin(y.nama, ikonSyarikat(y.nama)), buat('span', {}, buat('span', {}, y.nama))));
-  jalur.replaceChildren(...[...senarai].map(satu), ...[...senarai].map((x) => { const e = satu(x); e.className = 'salinan'; e.setAttribute('aria-hidden', 'true'); e.firstChild.tabIndex = -1; return e; })); tempat = 0; jalur.scrollLeft = 0; aturGerak();
+  jalur.replaceChildren(...[...senarai].map(satu), ...[...senarai].map((x) => { const e = satu(x); e.className = 'salinan'; e.setAttribute('aria-hidden', 'true'); e.firstChild.tabIndex = -1; return e; })); tempat = 0; jalur.scrollLeft = 0; susunUrut(); aturGerak();
+}
+const susunUrut = () => { const n = jalur.children.length / 2; [...jalur.children].forEach((e, i) => { e.style.order = ((i % n) - putar + n) % n + (i < n ? 0 : n); }); };
+/** Salinan disembunyikan bila berhenti, supaya setiap logo nampak sekali sahaja. Senarai diputar supaya logo di skrin kekal di tempatnya. */
+function satuSet() {
+  const n = jalur.children.length / 2, lebar = separuh / n, x = jalur.scrollLeft, j = Math.round(x / lebar); putar = (putar + j) % n; susunUrut(); jalur.classList.add('satu'); jalur.scrollLeft = Math.max(0, x - j * lebar); skrolApp = jalur.scrollLeft;
+  const anjak = j * lebar - x + jalur.scrollLeft; if (Math.abs(anjak) > 1) for (const e of jalur.children) e.animate([{ translate: `${anjak}px 0` }, { translate: '0 0' }], { duration: 220, easing: 'ease-out' });
 }
 /** Bergerak hanya jika logo tak muat di skrin. Salinan kedua menyambung hujung ke pangkal. */
 function aturGerak() {
+  if (rehat) return; jalur.classList.remove('satu');
   const asal = jalur.children.length / 2, s = jalur.children[asal]; if (!s || !jalur.offsetParent) { henti(); return; } jalur.classList.remove('muat'); separuh = s.offsetLeft - jalur.children[0].offsetLeft;
   const perlu = separuh > jalur.clientWidth - 30 && !TENANG.matches; jalur.classList.toggle('muat', !perlu); if (!perlu) { henti(); jalur.classList.remove('gerak'); return; } if (!rehat) mula();
 }
@@ -80,9 +93,10 @@ function langkah(t) {
   if (!jalur.offsetParent) { bingkai = 0; return; } if (!dialog.open && !dialogS.open) { tempat += Math.min(64, Math.max(0, t - lalu)) / 1000 * LAJU; if (tempat >= separuh) tempat -= separuh; jalur.scrollLeft = tempat; } lalu = t; bingkai = requestAnimationFrame(langkah);
 }
 function tungguSambung() { clearTimeout(jamRehat); jamRehat = setTimeout(() => { if (dialog.open || dialogS.open || jalur.matches(':focus-within:has(:focus-visible)')) { tungguSambung(); return; } rehat = false; aturGerak(); }, REHAT); }
-function rehatkan() { if (jalur.classList.contains('muat')) return false; const tadi = jalur.classList.contains('gerak'); rehat = true; henti(); jalur.classList.remove('gerak'); tungguSambung(); return tadi; }
-jalur.addEventListener('pointerdown', () => { baruHenti = rehatkan(); }); for (const n of ['pointerup', 'pointercancel', 'touchend']) jalur.addEventListener(n, () => { if (rehat) tungguSambung(); }, { passive: true });
-jalur.addEventListener('scroll', () => { if (rehat) { baruHenti = false; tungguSambung(); } }, { passive: true }); jalur.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) rehatkan(); });
+function rehatkan() { if (jalur.classList.contains('muat')) return false; const tadi = jalur.classList.contains('gerak'); rehat = true; henti(); if (tadi) satuSet(); jalur.classList.remove('gerak'); tungguSambung(); return tadi; }
+jalur.addEventListener('pointerdown', () => { baruHenti = rehatkan(); }); for (const n of ['pointerup', 'pointercancel', 'touchend']) jalur.addEventListener(n, () => { if (rehat) tungguSambung(); setTimeout(() => { baruHenti = false; }, 400); }, { passive: true }); // klik daripada sentuhan yang sama tiba sebelum ini
+jalur.addEventListener('scroll', () => { if (rehat && Math.abs(jalur.scrollLeft - skrolApp) > 1) { skrolApp = -1; baruHenti = false; tungguSambung(); } }, { passive: true }); jalur.addEventListener('focusin', (e) => { if (e.target.matches(':focus-visible')) rehatkan(); });
+jalur.addEventListener('click', () => { baruHenti = false; });
 new IntersectionObserver(([x]) => { nampak = x.isIntersecting; if (!nampak) henti(); else if (!rehat && jalur.children.length) aturGerak(); }).observe(jalur);
 document.addEventListener('visibilitychange', () => { if (document.hidden) henti(); else if (!rehat) aturGerak(); }); TENANG.addEventListener('change', aturGerak); addEventListener('resize', aturGerak);
 
