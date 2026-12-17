@@ -163,7 +163,7 @@ function pantas() {
 }
 $('j-tarikh').oninput = pantas;
 $('j-tambah').onclick = () => { if (paparan === 'trend') bukaTrend(); else if (paparan === 'referral') bukaReward(); else sunting(null, { status: paparan === 'papan' ? Math.max(0, peringkat) : 0 }); };
-sediaTrend({ undur, rancang: (app) => sunting(null, { tajuk: `${app}: ` }) });
+sediaTrend({ undur, rancang: (app) => sunting(null, { tajuk: `${app}: ` }), rancangTajuk: (tajuk) => sunting(null, { tajuk }) });
 /** Simpan borang dan pulangkan id video, atau null jika tajuk kosong. */
 function simpanBorang() {
   const t = $('j-tajuk').value.trim(); if (!t) { $('j-tajuk').focus(); return null; }
