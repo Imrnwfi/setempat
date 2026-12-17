@@ -371,6 +371,7 @@ const KAMUS = {
   'Kilau': 'Shine',
   'Pusing': 'Turn',
   'Tukar ikon': 'Change icon',
+  'App dalam kategori ini': 'Apps in this category',
   'Cuba versi AI': 'Try the AI version',
   'Menyediakan': 'Preparing',
   'Sedang dibina': 'Building',

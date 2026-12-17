@@ -216,6 +216,9 @@ function padamPilihan(nama) {
   segarPilih();
 }
 $('r-sahpadam').onclick = () => padamPilihan(''); $('r-keluarkan').onclick = () => padamPilihan(satuNama); $('r-batalpadam').onclick = () => sahkan.close(); sahkan.onclick = (e) => { if (e.target === sahkan) sahkan.close(); };
+/** Label cip di kiri, "Tukar ikon" dalam warna kategori di kanan, supaya ia tak dikelirukan dengan cip nama app. */
+const PENSEL = '<svg viewBox="0 0 24 24"><path d="M4.5 19.5L5.5 15.3L16 4.8A1.7 1.7 0 0 1 18.4 4.8L19.2 5.6A1.7 1.7 0 0 1 19.2 8L8.7 18.5ZM13.8 7L17 10.2"/></svg>';
+function kepalaApp(nama, adaApp) { const b = buat('button', { type: 'button', className: 'r-tukarikon', onclick: () => bukaIkonKategori(nama) }, buat('i', { ariaHidden: 'true', innerHTML: PENSEL }), buat('span', {}, tr('Tukar ikon'))); b.style.setProperty('--wi', petaWarna('kategori').get(nama.toLowerCase()) || LAIN); return buat('div', { className: 'r-kepalaapp' }, buat('span', {}, adaApp ? tr('App dalam kategori ini') : ''), b); }
 /** Pecahan app dan senarai video bagi satu kumpulan. */
 const itemVideo = ([id, x, v]) => buat('li', {}, barisVideo(id, buat('i', { className: 'r-tanda', ariaHidden: 'true', innerHTML: TANDA }), buat('span', {}, buat('b', {}, tajukVideo(x)), buat('small', {}, [tarikhTeks(x.tarikh), x.saluran].filter(Boolean).join(', '))), v !== null && buat('em', {}, baruMod ? tandaViews(v) : ringkas(v), buat('small', {}, baruMod ? tr('baharu') : ' views'))));
 const tapis = new Map(); // "kategori:pelaburan" -> app yang ditapis dalam kumpulan itu
@@ -227,7 +230,7 @@ function isiKumpulan(k) {
   const lukis = () => {
     const ini = bahagi.find((a) => a.nama.toLowerCase() === tapis.get(kunciTapis(k))), ada = new Set(videoNampak(k).map(([id]) => id)), nampak = urut.filter(([id]) => ada.has(id));
     const cip = bahagi.map((a) => { const b = buat('button', { type: 'button', onclick: () => { if (a === ini) tapis.delete(kunciTapis(k)); else tapis.set(kunciTapis(k), a.nama.toLowerCase()); const n = bahagi.indexOf(a); lukis(); kotak.querySelectorAll('.r-app button')[n]?.focus({ preventScroll: true }); } }, `${a.nama} `, buat('b', {}, String(a.jumlah))); b.setAttribute('aria-pressed', a === ini); return b; });
-    kotak.replaceChildren(...[cip.length > 0 && buat('div', { className: 'r-app', role: 'group', ariaLabel: lain() === 'app' ? tr('Tapis ikut app') : tr('Tapis ikut kategori') }, ...cip), ikut === 'kategori' && buat('button', { type: 'button', className: 'pautan r-tukarikon', onclick: () => bukaIkonKategori(k.nama) }, tr('Tukar ikon')), ini && buat('p', { className: 'malap r-tapis', role: 'status' }, [`${ini.nama}: ${video(ini.jumlah)}`, ini.tahu > 0 && tr('{0} views', baruMod ? tandaViews(ini.views) : ringkas(ini.views))].filter(Boolean).join(', ')), butangSemua({ video: nampak }),
+    kotak.replaceChildren(...[ikut === 'kategori' && kepalaApp(k.nama, cip.length > 0), cip.length > 0 && buat('div', { className: 'r-app', role: 'group', ariaLabel: lain() === 'app' ? tr('Tapis ikut app') : tr('Tapis ikut kategori') }, ...cip), ini && buat('p', { className: 'malap r-tapis', role: 'status' }, [`${ini.nama}: ${video(ini.jumlah)}`, ini.tahu > 0 && tr('{0} views', baruMod ? tandaViews(ini.views) : ringkas(ini.views))].filter(Boolean).join(', ')), butangSemua({ video: nampak }),
       buat('ul', {}, ...nampak.map(itemVideo))].filter(Boolean)); if (pilihan) segarPilih();
   };
   lukis(); return kotak;
