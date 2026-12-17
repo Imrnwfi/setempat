@@ -5,17 +5,16 @@ import { pasangKongsi } from './kongsi.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { terimaAudio } from './noise.js';
 import { aktifSkrip, baris, bukaSenarai, namaSkrip, satuSkrip, simpanSkrip, skripVideo, tarikhMasa, videoSkrip } from './skrip.js';
-import { bukaSuara } from './suara-ai.js';
 import { bukaTelegram, channel, hantarTeks } from './telegram.js';
 
 const seksyen = $('rakam'), skrip = $('k-skrip'), bacaan = $('k-bacaan'), SAIZ = 'setempat-rakam-saiz';
-const jam = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+export const jam = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const salah = (m) => { $('k-salah').textContent = m; $('k-salah').hidden = !m; };
 let kerja = null, hasil = null, hidup = () => {};
 
 /* ---------- Skrip: ditulis di sini, boleh disimpan ke Telegram, dan boleh diimport dalam Teks ke .txt ---------- */
 let idSkrip = null, sengajaKosong = false, lihat = 0; const tajuk = $('k-tajuk');
-let menghantar = false; const mesej = (m) => { $('k-mesej').textContent = m; $('k-mesej').hidden = !m; }, segarSkrip = () => { $('k-telegram').disabled = menghantar || !skrip.value.trim(); $('k-suara').disabled = !skrip.value.trim(); };
+let menghantar = false; const mesej = (m) => { $('k-mesej').textContent = m; $('k-mesej').hidden = !m; }, segarSkrip = () => { $('k-telegram').disabled = menghantar || !skrip.value.trim(); };
 /** Tunjuk skrip semasa daripada simpanan. Kotak yang sedang ditaip tak diganggu. */
 function segarKotak(paksa) {
   const [idBaru, baru] = aktifSkrip()[0] || []; // skrip yang baru diubah di device lain terus dibuka, kecuali ada skrip lain di skrin
@@ -47,18 +46,11 @@ $('k-telegram').onclick = async () => {
 segarKotak(true);
 
 /** Pengepala WAV mono 16-bit. */
-function wav(bahagian, kadar) {
+export function wav(bahagian, kadar) {
   const n = bahagian.reduce((a, b) => a + (b.size ?? b.byteLength), 0), v = new DataView(new ArrayBuffer(44)), t = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
   t(0, 'RIFF'); v.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, kadar, true); v.setUint32(28, kadar * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, n, true);
   return new Blob([v.buffer, ...bahagian], { type: 'audio/wav' });
 }
-
-/* ---------- Suara AI: hasilnya disimpan sebagai rakaman biasa ---------- */
-const wavAi = (h) => wav([h.pcm], h.kadar);
-$('k-suara').onclick = () => bukaSuara(skrip.value, { wav: wavAi, simpan: async (h) => {
-  const r = { id: crypto.randomUUID(), nama: namaBaharu(), blob: wavAi(h), tempoh: h.tempoh, kuat: h.kuat, masa: Date.now(), ai: 1 }; papar(r);
-  try { await letakRekod('rakaman', r); rakaman.unshift(r); segarLama(); } catch (e) { console.warn('suara', e); $('k-simpan').hidden = false; }
-} });
 
 /* ---------- Rakaman dalam telefon ---------- */
 const SEMENTARA = '~'; let rakaman = [];
@@ -74,7 +66,7 @@ async function muatRakaman() {
   const lama = (await semua('draf')).find((x) => x.id === 'rakaman'); // sebelum ini hanya satu rakaman disimpan
   if (lama) { await letakRekod('rakaman', { ...lama, id: crypto.randomUUID(), nama: 'voice-over' }); await buangRekod('draf', 'rakaman'); }
   const s = await semua('rakaman'), siap = new Set(s.filter((x) => !x.sesi).map((x) => x.id)), putus = Map.groupBy ? Map.groupBy(s.filter((x) => x.sesi), (x) => x.sesi) : s.filter((x) => x.sesi).reduce((m, x) => m.set(x.sesi, [...(m.get(x.sesi) || []), x]), new Map());
-  rakaman = s.filter((x) => !x.sesi); let selamat = null;
+  rakaman = s.filter((x) => !x.sesi && !x.ai); let selamat = null;
   for (const [sesi, isi] of putus) {
     const buatnya = async () => { if (siap.has(sesi)) { for (const x of isi) await buangRekod('rakaman', x.id); } else rakaman.push(selamat = await sambungTerputus(sesi, isi)); };
     if (navigator.locks) await navigator.locks.request(`rakam-${sesi}`, { ifAvailable: true }, (l) => l && buatnya()); else await buatnya();
@@ -82,7 +74,8 @@ async function muatRakaman() {
   rakaman.sort((a, b) => b.masa - a.masa); segarLama();
   if (selamat) { $('k-infolama').textContent = tr('Rakaman yang terputus berjaya diselamatkan, {0}.', jam(selamat.tempoh)); $('k-lama').hidden = false; $('k-buka').onclick = () => { $('k-lama').hidden = true; papar(selamat); }; }
 }
-const mb = (n) => `${Math.max(0.1, n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB`, dialogR = $('k-dialograkaman');
+export const mb = (n) => `${Math.max(0.1, n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB`;
+const dialogR = $('k-dialograkaman');
 function segarLama() { $('k-rakaman').textContent = `${tr('Rakaman')} ${rakaman.length}`; $('k-rakaman').hidden = !rakaman.length; }
 function paparRakaman() {
   $('k-senarairakaman').replaceChildren(...rakaman.map((r) => baris(r.nama, [jam(r.tempoh), tarikhMasa(r.masa), mb(r.blob.size)].join(', '), () => { dialogR.close(); papar(r); }, () => buangRakaman(r).then(() => { if (rakaman.length) paparRakaman(); else dialogR.close(); }))));
@@ -146,7 +139,7 @@ $('k-kecil').onclick = () => tukarSaiz(-4); $('k-besar').onclick = () => tukarSa
 /* ---------- Hasil ---------- */
 function papar(r) {
   if (hasil) URL.revokeObjectURL(hasil.url); hasil = { r, url: URL.createObjectURL(r.blob) };
-  $('k-main').src = hasil.url; $('k-info').textContent = tr('Rakaman {0}', jam(r.tempoh)); $('k-perlahan').hidden = !!r.ai || r.kuat > 0.12; $('k-noise').hidden = !!r.ai; $('k-simpan').hidden = true; $('k-nama').value = r.nama; batalBuang();
+  $('k-main').src = hasil.url; $('k-info').textContent = tr('Rakaman {0}', jam(r.tempoh)); $('k-perlahan').hidden = r.kuat > 0.12; $('k-simpan').hidden = true; $('k-nama').value = r.nama; batalBuang();
   kongsi.semula(); keadaan(seksyen, 'hasil'); scrollTo(0, 0);
 }
 const nama = () => `${bersihNama($('k-nama').value.replace(/\.wav$/i, '')) || 'voice-over'}.wav`;

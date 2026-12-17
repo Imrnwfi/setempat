@@ -43,6 +43,7 @@
   <a href="#tag" class="petak-tag"><span><b>Tag YouTube</b>Jana dan salin</span><img src="ikon/alat-tag.svg" alt="" width="104" height="104"></a>
   <a href="#huraian" class="petak-huraian"><span><b>Description YouTube</b>Isi, susun, salin</span><img src="ikon/alat-huraian.svg" alt="" width="104" height="104"></a>
   <a href="#rakam" class="petak-rakam"><span><b>Rakam Suara</b>Baca skrip sambil rakam</span><img src="ikon/alat-rakam.svg" alt="" width="104" height="104"></a>
+  <a href="#suara" class="petak-suara"><span><b>Suara AI</b>Tulis, AI bacakan</span><img src="ikon/alat-suara.svg" alt="" width="104" height="104"></a>
   <a href="#noise" class="petak-noise"><span><b>Buang Noise</b>Voice over lebih jelas</span><img src="ikon/alat-noise.svg" alt="" width="104" height="104"></a>
   <a href="#invois" class="petak-invois"><span><b>Invoice</b>Buat, simpan, PDF</span><img src="ikon/alat-invois.svg" alt="" width="104" height="104"></a>
   <a href="#jadual" class="petak-jadual"><span><b>Urus Konten</b>Idea hingga siap</span><img src="ikon/alat-jadual.svg" alt="" width="104" height="104"></a>
@@ -259,6 +260,36 @@
   <section class="e-kad"><div class="e-atas"><h2>Versi app</h2><span id="e-versi" class="e-status"></span></div><p class="malap" id="e-notaversi" role="status"></p><div class="s-pautan"><button type="button" class="pautan" id="e-semak">Semak kemas kini</button></div></section>
 </section>
 
+<!-- Suara AI -->
+<section id="suara" class="alat satu-lajur" data-keadaan="mula" hidden>
+  <div class="bila-mula timbun">
+    <div id="sa-tiada" class="timbun" hidden><p class="besar">Sambungkan Cloudflare dahulu.</p><p>Skrip dihantar ke ElevenLabs melalui Cloudflare awak, supaya API key tak disimpan dalam app.</p><a class="btn" href="#jana">Sambung Cloudflare</a></div>
+    <div id="sa-langkah" class="timbun" hidden><p class="besar">Sambungkan ElevenLabs.</p><ol class="i-langkah"><li><b>Buat API key</b><p>Di ElevenLabs, buka Developers, kemudian API Keys. Benarkan Text to Speech, dan bacaan untuk Voices, Models dan User.</p><a class="pautan" href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener noreferrer">Buka ElevenLabs</a></li>
+      <li><b>Simpan key di Cloudflare</b><p>Buka worker setempat-ai, kemudian Settings, Variables and Secrets. Tambah Secret bernama ELEVENLABS dan tampal key di situ.</p></li></ol><button type="button" class="btn" id="sa-semak">Semak sambungan</button></div>
+    <div id="sa-isi" class="timbun" hidden>
+      <div class="sa-baris"><button type="button" class="pautan" id="sa-import">Import skrip</button><button type="button" class="pautan" id="sa-audio" hidden>Audio saya</button></div>
+      <label class="medan" id="sa-kotakskrip">Skrip<textarea id="sa-skrip" placeholder="Tulis atau tampal skrip di sini"></textarea></label>
+      <div id="sa-intonasi" class="sa-baris"><button type="button" class="pautan" id="sa-tambahtag">Tambah intonasi</button><button type="button" class="pautan" id="sa-buangtag" hidden>Buang intonasi</button></div>
+      <p class="malap" id="sa-petuatag" hidden>Tag dalam kurungan jadi arahan nada dan tak dibaca. Awak boleh ubah atau padam.</p>
+      <p class="malap" id="sa-mesej" role="status" hidden></p>
+      <div><p class="sa-label" id="sa-labelsuara">Suara</p><button type="button" id="sa-suara" aria-labelledby="sa-labelsuara sa-namasuara"><span><b id="sa-namasuara"></b><span id="sa-butirsuara"></span></span><span class="sa-tukar">Tukar</span></button></div>
+      <label class="medan">Model<span><select id="sa-model"></select></span></label>
+      <fieldset><legend>Stability</legend><div class="pilih"><label><input type="radio" name="vstabil" value="0"><span>Creative</span></label><label><input type="radio" name="vstabil" value="0.5" checked><span>Natural</span></label><label><input type="radio" name="vstabil" value="1"><span>Robust</span></label></div></fieldset>
+      <fieldset><legend>Bahasa</legend><div class="pilih"><label><input type="radio" name="vbahasa" value="ms" checked><span>Melayu</span></label><label><input type="radio" name="vbahasa" value="en"><span>English</span></label><label><input type="radio" name="vbahasa" value=""><span>Auto</span></label></div></fieldset>
+      <div class="bawah"><div id="sa-hasilcuba" hidden><audio id="sa-bunyi" controls></audio></div><p id="sa-kos" class="malap"></p><div class="berdua"><button type="button" class="btn dua" id="sa-cuba">Cuba sikit dulu</button><button type="button" class="btn" id="sa-jana">Jana suara</button></div></div>
+    </div>
+    <p class="salah" id="sa-salah" role="alert" hidden></p>
+  </div>
+  <div class="bila-kerja timbun"><p class="besar" role="status">Menjana suara <b id="sa-peratus"></b></p><progress id="sa-maju" max="1" value="0" aria-label="Kemajuan"></progress><p class="malap">Jangan tutup app sehingga siap.</p><button type="button" class="btn dua" id="sa-batalkerja">Batal</button></div>
+  <div class="bila-hasil timbun">
+    <p class="besar" id="sa-info"></p><audio id="sa-main" controls preload="metadata"></audio>
+    <p class="salah" id="sa-taksimpan" hidden>Ruang telefon penuh, jadi audio ini tak disimpan. Muat turun sekarang.</p>
+    <label class="medan">Nama fail<span><input id="sa-nama" type="text" autocomplete="off" spellcheck="false"><b>.wav</b></span></label>
+    <div class="s-pautan"><button type="button" class="pautan" id="sa-semula">Kembali ke skrip</button><button type="button" class="pautan" id="sa-buang">Buang audio</button></div>
+    <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="sa-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="sa-turun">Muat turun</button></div>
+  </div>
+</section>
+
 <!-- Rakam Suara -->
 <section id="rakam" class="alat satu-lajur" data-keadaan="mula" hidden>
   <div class="bila-mula timbun">
@@ -269,7 +300,7 @@
     <label class="medan" id="k-kotakskrip">Skrip<textarea id="k-skrip" placeholder="Tulis atau tampal skrip di sini, atau terus rakam tanpa skrip"></textarea></label>
     <p class="salah" id="k-salah" role="alert" hidden></p>
     <p class="malap" id="k-mesej" role="status" hidden></p>
-    <div class="bawah berdua" id="k-pilih"><button type="button" class="btn dua" id="k-telegram" disabled>Simpan ke Telegram</button><button type="button" class="btn dua" id="k-suara" disabled>Suara AI</button><button type="button" class="btn" id="k-mula">Mula rakam</button></div>
+    <div class="bawah berdua" id="k-pilih"><button type="button" class="btn dua" id="k-telegram" disabled>Simpan ke Telegram</button><button type="button" class="btn" id="k-mula">Mula rakam</button></div>
   </div>
   <div class="bila-kerja" id="k-rakam">
     <div id="k-bacaan" tabindex="0" role="region" aria-label="Skrip"></div>
@@ -482,20 +513,13 @@
   <button type="button" class="btn dua" id="k-tutuprakaman">Tutup</button>
 </dialog>
 <dialog id="sa-dialog" class="lembar" aria-labelledby="sa-kepala">
-  <h2 id="sa-kepala">Suara AI</h2>
-  <div id="sa-tiada" hidden><p>Skrip dihantar ke ElevenLabs melalui Cloudflare awak, supaya API key tak disimpan dalam app. Sambung Cloudflare dahulu.</p><a class="btn" id="sa-sambung" href="#jana">Sambung Cloudflare</a></div>
-  <div id="sa-langkah" hidden><ol class="i-langkah"><li><b>Buat API key</b><p>Di ElevenLabs, buka Developers, kemudian API Keys. Benarkan Text to Speech, dan bacaan untuk Voices, Models dan User.</p><a class="pautan" href="https://elevenlabs.io/app/developers/api-keys" target="_blank" rel="noopener noreferrer">Buka ElevenLabs</a></li>
-    <li><b>Simpan key di Cloudflare</b><p>Buka worker setempat-ai, kemudian Settings, Variables and Secrets. Tambah Secret bernama ELEVENLABS dan tampal key di situ.</p></li></ol><button type="button" class="btn" id="sa-semak">Semak sambungan</button></div>
-  <p id="sa-muat" class="malap" role="status" hidden>Mengambil suara awak</p>
-  <div id="sa-isi" hidden><div id="sa-kotakcari"><input id="sa-cari" type="search" aria-label="Cari suara" placeholder="Cari suara" autocomplete="off" spellcheck="false"></div><ul id="sa-senarai"></ul>
-    <fieldset><legend>Bahasa</legend><div class="pilih"><label><input type="radio" name="vbahasa" value="ms" checked><span>Melayu</span></label><label><input type="radio" name="vbahasa" value="en"><span>English</span></label><label><input type="radio" name="vbahasa" value=""><span>Auto</span></label></div></fieldset>
-    <label class="medan">Model<span><select id="sa-model"></select></span></label>
-    <fieldset><legend>Stability</legend><div class="pilih"><label><input type="radio" name="vstabil" value="0"><span>Creative</span></label><label><input type="radio" name="vstabil" value="0.5" checked><span>Natural</span></label><label><input type="radio" name="vstabil" value="1"><span>Robust</span></label></div></fieldset>
-    <div id="sa-intonasi"><div id="sa-kotaktag" hidden><label for="sa-tag">Skrip dengan intonasi</label><textarea id="sa-tag" rows="7" spellcheck="false"></textarea><p class="malap">Tag dalam kurungan jadi arahan nada dan tak dibaca. Awak boleh ubah atau padam.</p></div><div class="sa-baris"><button type="button" class="pautan" id="sa-tambahtag">Tambah intonasi</button><button type="button" class="pautan" id="sa-buangtag" hidden>Buang intonasi</button></div></div>
-    <div id="sa-hasilcuba" hidden><audio id="sa-bunyi" controls></audio></div><p id="sa-kos" class="malap"></p>
-    <div class="berdua"><button type="button" class="btn dua" id="sa-cuba">Cuba sikit dulu</button><button type="button" class="btn" id="sa-jana">Jana semua</button></div></div>
-  <div id="sa-kerja" hidden><p role="status">Menjana suara <b id="sa-peratus"></b></p><progress id="sa-maju" max="1" value="0"></progress><button type="button" class="btn dua" id="sa-batalkerja">Batal</button></div>
-  <p class="salah" id="sa-salah" role="alert" hidden></p><button type="button" class="pautan" id="sa-tutup">Tutup</button>
+  <h2 id="sa-kepala">Pilih suara</h2>
+  <div id="sa-kotakcari"><input id="sa-cari" type="search" aria-label="Cari suara" placeholder="Cari suara" autocomplete="off" spellcheck="false"></div><ul id="sa-senarai"></ul>
+  <button type="button" class="btn" id="sa-tutup">Siap</button>
+</dialog>
+<dialog id="sa-dialogaudio" class="lembar" aria-labelledby="sa-kepalaaudio">
+  <h2 id="sa-kepalaaudio">Audio saya</h2><p class="malap" id="sa-jumlah"></p><ul class="k-barisan" id="sa-senaraiaudio"></ul>
+  <button type="button" class="btn dua" id="sa-tutupaudio">Tutup</button>
 </dialog>
 <dialog id="tg-dialog" class="lembar" aria-labelledby="tg-kepala">
   <h2 id="tg-kepala">Sambung Telegram</h2>

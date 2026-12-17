@@ -1,10 +1,14 @@
 // Suara AI: skrip dijadikan audio oleh ElevenLabs melalui penghubung Cloudflare milik pengguna. API key berada di Cloudflare, bukan dalam app ini.
 import { t as tr } from './bahasa.js';
-import { $, bukaBorang, RalatPengguna } from './util.js';
+import { $, bersihNama, bukaBorang, keadaan, kekalHidup, muatTurun, RalatPengguna } from './util.js';
 import { adaPenghubung } from './carian.js';
+import { pasangKongsi } from './kongsi.js';
+import { jam, mb, wav } from './rakam.js';
+import { buangRekod, letakRekod, semua } from './simpanan.js';
+import { aktifSkrip, baris, bukaSenarai, namaSkrip, satuSkrip, tarikhMasa } from './skrip.js';
 import { pecahTeks } from './telegram.js';
 
-const SIMPAN = 'setempat-suara-ai', SEKALI = 4500, KADAR = 44100, CONTOH = 260, dialog = $('sa-dialog'); // SEKALI: aksara bagi satu permintaan, di bawah had semua model
+const SIMPAN = 'setempat-suara-ai', SEKALI = 4500, KADAR = 44100, CONTOH = 260, DRAF = 'setempat-suara-draf', seksyen = $('suara'), dialog = $('sa-dialog'), kotak = $('sa-skrip'); // SEKALI: aksara bagi satu permintaan, di bawah had semua model
 const baca = () => { try { const d = JSON.parse(localStorage.getItem(SIMPAN)); return d && typeof d === 'object' ? d : {}; } catch { return {}; } };
 const simpan = (isi) => { try { localStorage.setItem(SIMPAN, JSON.stringify({ ...baca(), ...isi })); } catch { /* simpanan disekat */ } };
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak); return e; };
@@ -24,8 +28,8 @@ async function hantar(badan, isyarat) {
 }
 
 /* ---------- Suara, model dan baki ---------- */
-let senarai = null, model = [], baki = null, kerja = null, teks = '', siap = null;
-const TETAP = [['eleven_v4', 'Eleven v4'], ['eleven_v3', 'Eleven v3'], ['eleven_multilingual_v2', 'Multilingual v2'], ['eleven_flash_v2_5', 'Flash v2.5']].map(([id, nama]) => ({ id, nama, kos: id.includes('flash') ? 0.5 : 1 }));
+let senarai = null, baki = null, kerja = null, audio = [];
+const TETAP = [['eleven_v4', 'Eleven v4'], ['eleven_v3', 'Eleven v3'], ['eleven_multilingual_v2', 'Multilingual v2'], ['eleven_flash_v2_5', 'Flash v2.5']].map(([id, nama]) => ({ id, nama, kos: id.includes('flash') ? 0.5 : 1 })); let model = TETAP;
 const biasa = (x) => /\bshahrul\b/i.test(x.nama); // suara yang biasa digunakan untuk channel
 const MILIK = ['cloned', 'professional', 'generated'];
 async function muat() {
@@ -37,49 +41,65 @@ async function muat() {
 function segarBaki(b) { baki = b && Number.isFinite(b.character_limit) ? Math.max(0, b.character_limit - b.character_count) : null; }
 const modelKini = () => model.find((x) => x.id === baca().model) || ['eleven_v4', 'eleven_multilingual_v2'].map((k) => model.find((x) => x.id === k)).find(Boolean) || model[0], suaraKini = () => senarai?.find((x) => x.id === baca().id) || senarai?.find(biasa) || null, stabilKini = () => [0, 0.5, 1].includes(baca().stabil) ? baca().stabil : 0.5; // 0 Creative, 0.5 Natural, 1 Robust
 
+/* ---------- Skrip ---------- */
+let tajuk = '', menambah = false; try { const d = JSON.parse(localStorage.getItem(DRAF)); if (d) { kotak.value = String(d.teks || ''); tajuk = String(d.tajuk || ''); } } catch { /* tiada draf */ }
+const simpanDraf = () => { if (!kotak.value.trim()) tajuk = ''; try { localStorage.setItem(DRAF, JSON.stringify({ teks: kotak.value, tajuk })); } catch { /* simpanan penuh atau disekat */ } };
+const TAG = /\[[a-z][a-z ,'-]{1,38}\][ \t]?/g, buangTag = (t) => t.replace(TAG, ''), adaTag = () => kotak.value.search(TAG) >= 0;
+const bolehTag = () => /^eleven_v[34]/.test(modelKini().id), teksKini = () => (bolehTag() ? kotak.value : buangTag(kotak.value)).trim(); // model lain akan membaca tag itu kuat-kuat
+/** Mesej di bawah skrip, dengan butang Undur jika teks lama diganti. */
+function mesej(t, undur) { $('sa-mesej').replaceChildren(t || '', ...(undur ? [' ', buat('button', { type: 'button', className: 'pautan', onclick: undur }, tr('Undur'))] : [])); $('sa-mesej').hidden = !t; }
+function letakTeks(t) { kotak.value = t; kotak.scrollTop = 0; $('sa-hasilcuba').hidden = true; simpanDraf(); segar(); }
+kotak.oninput = () => { mesej(''); simpanDraf(); segar(); };
+function masuk(id) {
+  const x = satuSkrip(id), lama = kotak.value, namaLama = tajuk; if (!x?.isi.trim()) return; tajuk = namaSkrip(x); letakTeks(x.isi);
+  if (lama.trim() && lama !== x.isi) mesej(tr('Teks lama diganti dengan skrip dari Rakam Suara.'), () => { tajuk = namaLama; letakTeks(lama); mesej(''); }); else mesej(tr('Skrip dari Rakam Suara diimport.'));
+}
+$('sa-import').onclick = () => { const s = aktifSkrip().filter(([, x]) => x.isi.trim()); if (!s.length) mesej(tr('Belum ada skrip dalam Rakam Suara.')); else if (s.length === 1) masuk(s[0][0]); else bukaSenarai(masuk, false); };
+
 /* ---------- Intonasi ---------- */
-let bertag = null, menambah = false; // { asal, teks }: salinan skrip dengan tag, skrip asal tak disentuh
-const bolehTag = () => /^eleven_v[34]/.test(modelKini().id), adaTag = () => bertag?.asal === teks && bolehTag(), teksKini = () => (adaTag() ? bertag.teks.trim() : '') || teks;
 /** Kedudukan mula setiap ayat. Titik dalam angka seperti 6.00 tak dikira. */
 function mulaAyat(t) { const p = [0]; for (const m of t.matchAll(/[.!?…]+["”')\]]*\s+|\n+/g)) { const i = m.index + m[0].length; if (i < t.length && i !== p.at(-1)) p.push(i); } return p; }
 async function tambahIntonasi() {
-  if (menambah) return; const asal = teks, p = mulaAyat(asal), ayat = p.map((x, i) => asal.slice(x, p[i + 1])), tag = new Map(); menambah = true; salah(''); segar();
+  if (menambah || kerja) return; const asal = kotak.value, bersih = buangTag(asal).trim(), p = mulaAyat(bersih), ayat = p.map((x, i) => bersih.slice(x, p[i + 1])), tag = new Map(); menambah = true; kotak.readOnly = true; salah(''); mesej(''); segar();
   try {
-    for (let i = 0; i < ayat.length; i += 40) { const d = await (await hantar({ intonasi: ayat.slice(i, i + 40) })).json(); for (const [n, t] of d.tag || []) if (ayat[i + n] && !/^\s*\[/.test(ayat[i + n])) tag.set(i + n, t); }
-    if (!tag.size) throw new RalatPengguna(MESEJ.intonasi()); bertag = { asal, teks: ayat.map((x, i) => (tag.has(i) ? `[${tag.get(i)}] ${x}` : x)).join('') }; if (asal === teks) { $('sa-tag').value = bertag.teks; $('sa-hasilcuba').hidden = true; }
-  } catch (e) { if (!(e instanceof RalatPengguna)) console.warn(e); if (asal === teks) salah(e instanceof RalatPengguna ? e.message : MESEJ.intonasi()); }
-  menambah = false; segar();
+    for (let i = 0; i < ayat.length; i += 40) { const d = await (await hantar({ intonasi: ayat.slice(i, i + 40) })).json(); for (const [n, t] of d.tag || []) if (ayat[i + n]?.trim()) tag.set(i + n, t); }
+    if (!tag.size) throw new RalatPengguna(MESEJ.intonasi()); letakTeks(ayat.map((x, i) => (tag.has(i) ? `[${tag.get(i)}] ${x}` : x)).join('')); // perkataan asal tak pernah ditulis semula
+  } catch (e) { if (!(e instanceof RalatPengguna)) console.warn(e); salah(e instanceof RalatPengguna ? e.message : MESEJ.intonasi()); }
+  menambah = kotak.readOnly = false; segar();
 }
-$('sa-tambahtag').onclick = tambahIntonasi; $('sa-tag').oninput = (e) => { bertag = { asal: teks, teks: e.target.value }; kos(); }; $('sa-buangtag').onclick = () => { bertag = null; segar(); };
+$('sa-tambahtag').onclick = tambahIntonasi; $('sa-buangtag').onclick = () => letakTeks(buangTag(kotak.value));
 
 /* ---------- Skrin ---------- */
 const salah = (t) => { $('sa-salah').textContent = t || ''; $('sa-salah').hidden = !t; };
 const main = new Audio(); main.preload = 'none'; let mainButang = null;
 function henti() { main.pause(); if (mainButang) { mainButang.classList.remove('main'); mainButang = null; } } main.onended = main.onerror = henti;
 function dengar(b, url) { const sama = mainButang === b; henti(); if (sama) return; mainButang = b; b.classList.add('main'); main.src = url; main.play().catch(henti); }
-const IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="mula" d="M8 5.5V18.5L19 12Z"/><path class="henti" d="M8 6V18M16 6V18"/></svg>';
+const IKON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="mula" d="M8 5.5V18.5L19 12Z"/><path class="henti" d="M8 6V18M16 6V18"/></svg>', butirSuara = (x) => [x.milik && tr('Suara saya'), x.butir].filter(Boolean).join(', ');
 function paparSuara() {
   const kini = suaraKini(), cari = $('sa-cari').value.trim().toLowerCase(), s = senarai.filter((x) => !cari || `${x.nama} ${x.butir}`.toLowerCase().includes(cari)); $('sa-kotakcari').hidden = senarai.length < 9;
-  $('sa-senarai').replaceChildren(...s.map((x) => { const b = buat('button', { type: 'button', className: 'sa-pilih', onclick: () => { simpan({ id: x.id, nama: x.nama }); paparSuara(); segar(); } }, buat('b', {}, x.nama), buat('span', {}, [x.milik && tr('Suara saya'), x.butir].filter(Boolean).join(', '))); b.setAttribute('aria-pressed', x === kini); return buat('li', {}, b, ...(x.contoh ? [(() => { const m = buat('button', { type: 'button', className: 'sa-main', innerHTML: IKON, ariaLabel: tr('Dengar {0}', x.nama) }); m.onclick = () => dengar(m, x.contoh); return m; })()] : [])); }));
+  $('sa-senarai').replaceChildren(...s.map((x) => { const b = buat('button', { type: 'button', className: 'sa-pilih', onclick: () => { simpan({ id: x.id, nama: x.nama }); paparSuara(); segar(); } }, buat('b', {}, x.nama), buat('span', {}, butirSuara(x))); b.setAttribute('aria-pressed', x === kini); return buat('li', {}, b, ...(x.contoh ? [(() => { const m = buat('button', { type: 'button', className: 'sa-main', innerHTML: IKON, ariaLabel: tr('Dengar {0}', x.nama) }); m.onclick = () => dengar(m, x.contoh); return m; })()] : [])); }));
   if (!s.length) $('sa-senarai').replaceChildren(buat('li', { className: 'malap' }, senarai.length ? tr('Tiada suara dengan nama itu. Simpan suara itu ke My Voices di ElevenLabs dahulu.') : tr('Tiada suara dalam akaun ini. Tambah di ElevenLabs dahulu.')));
 }
-function kos() {
-  const n = teksKini().length * modelKini().kos; $('sa-kos').textContent = baki === null ? tr('Skrip ini guna kira-kira {0} kredit.', nom(n)) : tr('Skrip ini guna kira-kira {0} kredit. Baki awak {1}.', nom(n), nom(baki)); $('sa-kos').className = baki !== null && n > baki ? 'salah' : 'malap'; $('sa-cuba').hidden = teksKini().length <= CONTOH;
-}
 function segar() {
-  const m = modelKini(), x = suaraKini(), ada = adaTag(); $('sa-intonasi').hidden = !bolehTag(); $('sa-kotaktag').hidden = $('sa-buangtag').hidden = !ada; $('sa-tambahtag').disabled = menambah || !!kerja; $('sa-tambahtag').textContent = menambah ? tr('Menambah intonasi') : ada ? tr('Cuba intonasi lain') : tr('Tambah intonasi'); $('sa-model').replaceChildren(...model.map((y) => buat('option', { value: y.id, selected: y === m }, y.nama))); for (const r of dialog.querySelectorAll('[name=vbahasa]')) r.checked = r.value === (baca().bahasa ?? 'ms'); for (const r of dialog.querySelectorAll('[name=vstabil]')) r.checked = +r.value === stabilKini();
-  kos(); $('sa-jana').disabled = $('sa-cuba').disabled = !x || !!kerja || menambah;
+  const m = modelKini(), x = suaraKini(), t = teksKini(), n = t.length * m.kos, ada = adaTag(), sedia = !!senarai && !!t && !menambah && !kerja;
+  $('sa-namasuara').textContent = x?.nama || (senarai ? tr('Pilih suara') : baca().nama || tr('Mengambil suara awak')); $('sa-butirsuara').textContent = x ? butirSuara(x) : ''; $('sa-suara').disabled = !senarai;
+  $('sa-model').replaceChildren(...model.map((y) => buat('option', { value: y.id, selected: y === m }, y.nama))); for (const r of seksyen.querySelectorAll('[name=vbahasa]')) r.checked = r.value === (baca().bahasa ?? 'ms'); for (const r of seksyen.querySelectorAll('[name=vstabil]')) r.checked = +r.value === stabilKini();
+  $('sa-intonasi').hidden = !bolehTag(); $('sa-buangtag').hidden = !ada; $('sa-petuatag').hidden = !ada || !bolehTag(); $('sa-buangtag').disabled = menambah; $('sa-tambahtag').disabled = menambah || !t; $('sa-import').disabled = menambah; $('sa-tambahtag').textContent = menambah ? tr('Menambah intonasi') : ada ? tr('Cuba intonasi lain') : tr('Tambah intonasi');
+  $('sa-kos').hidden = !t; $('sa-kos').textContent = baki === null ? tr('Skrip ini guna kira-kira {0} kredit.', nom(n)) : tr('Skrip ini guna kira-kira {0} kredit. Baki awak {1}.', nom(n), nom(baki)); $('sa-kos').className = baki !== null && n > baki ? 'salah' : 'malap';
+  $('sa-cuba').disabled = $('sa-jana').disabled = !sedia || !x; $('sa-cuba').hidden = !!t && t.length <= CONTOH; $('sa-audio').hidden = !audio.length; $('sa-audio').textContent = tr('Audio saya {0}', audio.length);
 }
-const tunjuk = (n) => { for (const k of ['tiada', 'langkah', 'muat', 'isi', 'kerja']) $(`sa-${k}`).hidden = k !== n; $('sa-tutup').hidden = n === 'kerja'; };
+const tunjuk = (n) => { for (const k of ['tiada', 'langkah', 'isi']) $(`sa-${k}`).hidden = k !== n; };
+let memuat = false;
 async function sediakan() {
-  salah(''); if (!adaPenghubung()) { tunjuk('tiada'); return; } if (senarai) { tunjuk('isi'); paparSuara(); segar(); return; } tunjuk('muat');
-  try { await muat(); tunjuk('isi'); paparSuara(); segar(); } catch (e) { if (!(e instanceof RalatPengguna)) console.warn(e); tunjuk('langkah'); if (!e.belum) salah(e instanceof RalatPengguna ? e.message : tr('Tak menjadi. Cuba lagi.')); }
+  if (!adaPenghubung()) { salah(''); tunjuk('tiada'); return; } if (senarai) { tunjuk('isi'); segar(); return; } if (memuat) return; memuat = true; salah('');
+  tunjuk('isi'); segar(); // skrip boleh terus ditulis sementara suara dimuatkan
+  try { await muat(); simpan({ sah: 1 }); } catch (e) {
+    if (!(e instanceof RalatPengguna)) console.warn(e); if (e.belum || !baca().sah) tunjuk('langkah'); if (!e.belum) { salah(e instanceof RalatPengguna ? e.message : tr('Tak menjadi. Cuba lagi.')); if (baca().sah) $('sa-salah').append(' ', buat('button', { type: 'button', className: 'pautan', onclick: sediakan }, tr('Cuba lagi'))); }
+  }
+  memuat = false; segar();
 }
-/** fn({ blob, tempoh, kuat }) dipanggil bila audio penuh siap. */
-export function bukaSuara(t, fn) { teks = t.trim(); siap = fn; if (bertag?.asal === teks) $('sa-tag').value = bertag.teks; $('sa-cari').value = ''; $('sa-hasilcuba').hidden = true; if (!kerja) sediakan(); bukaBorang(dialog); }
-export const suaraSibuk = () => !!kerja;
-$('sa-semak').onclick = () => { senarai = null; sediakan(); }; $('sa-cari').oninput = paparSuara;
-$('sa-model').onchange = (e) => { simpan({ model: e.target.value }); segar(); }; for (const r of dialog.querySelectorAll('[name=vbahasa]')) r.onchange = () => simpan({ bahasa: r.value }); for (const r of dialog.querySelectorAll('[name=vstabil]')) r.onchange = () => simpan({ stabil: +r.value });
+$('sa-semak').onclick = sediakan; $('sa-cari').oninput = paparSuara; $('sa-suara').onclick = () => { $('sa-cari').value = ''; paparSuara(); bukaBorang(dialog); }; $('sa-tutup').onclick = () => dialog.close(); dialog.onclick = (e) => { if (e.target === dialog) dialog.close(); }; dialog.onclose = henti;
+$('sa-model').onchange = (e) => { simpan({ model: e.target.value }); segar(); }; for (const r of seksyen.querySelectorAll('[name=vbahasa]')) r.onchange = () => simpan({ bahasa: r.value }); for (const r of seksyen.querySelectorAll('[name=vstabil]')) r.onchange = () => simpan({ stabil: +r.value });
 
 /* ---------- Jana ---------- */
 let bahagian = new Map(); // bahagian yang sudah dijana dan dibayar, supaya cuba semula selepas terputus tak mengenakan kredit dua kali
@@ -99,13 +119,37 @@ async function jana(t, isyarat, maju) {
   return { pcm, kadar: KADAR, tempoh: n / KADAR, kuat };
 }
 async function jalankan(t, selesai) {
-  if (kerja || !suaraKini()) return; henti(); salah(''); const c = kerja = new AbortController(); tunjuk('kerja'); const maju = (p) => { $('sa-maju').value = p; $('sa-peratus').textContent = `${Math.round(p * 100)}%`; }; maju(0);
-  try { const h = await jana(t, c.signal, maju); kerja = null; tunjuk('isi'); await selesai(h); bahagian.clear(); minta({ ambil: 'baki' }).then((r) => r.json()).then((x) => { segarBaki(x); if (dialog.open) segar(); }, () => {}); } catch (e) { kerja = null; tunjuk('isi'); if (!c.signal.aborted) { if (!(e instanceof RalatPengguna)) console.warn(e); salah(e instanceof RalatPengguna ? e.message : tr('Tak menjadi. Cuba lagi.')); if (!dialog.open) bukaBorang(dialog); } }
-  segar();
+  if (kerja || !suaraKini() || !t) return; henti(); $('sa-bunyi').pause(); salah(''); mesej(''); const c = kerja = new AbortController(); keadaan(seksyen, 'kerja'); scrollTo(0, 0); const maju = (p) => { $('sa-maju').value = p; $('sa-peratus').textContent = `${Math.round(p * 100)}%`; }; maju(0); const lepas = await kekalHidup();
+  try { const h = await jana(t, c.signal, maju); kerja = null; keadaan(seksyen, 'mula'); await selesai(h); bahagian.clear(); minta({ ambil: 'baki' }).then((r) => r.json()).then((x) => { segarBaki(x); segar(); }, () => {}); } catch (e) { kerja = null; keadaan(seksyen, 'mula'); if (!c.signal.aborted) { if (!(e instanceof RalatPengguna)) console.warn(e); salah(e instanceof RalatPengguna ? e.message : tr('Tak menjadi. Cuba lagi.')); } }
+  lepas(); segar(); if (!$('sa-salah').hidden) $('sa-salah').scrollIntoView({ block: 'center' });
 }
-let urlCuba = '';
-$('sa-cuba').onclick = () => { const p = pecahTeks(teksKini(), CONTOH)[0]; jalankan(p, async (h) => { URL.revokeObjectURL(urlCuba); urlCuba = URL.createObjectURL(siap.wav(h)); $('sa-bunyi').src = urlCuba; $('sa-hasilcuba').hidden = false; $('sa-bunyi').play().catch(() => {}); }); };
-$('sa-jana').onclick = () => { $('sa-bunyi').pause(); jalankan(teksKini(), async (h) => { await siap.simpan(h, suaraKini().nama); dialog.close(); }); };
-$('sa-batalkerja').onclick = () => kerja?.abort(); $('sa-tutup').onclick = () => dialog.close(); $('sa-sambung').onclick = () => dialog.close();
-dialog.onclick = (e) => { if (e.target === dialog && !kerja) dialog.close(); }; dialog.oncancel = (e) => { if (kerja) e.preventDefault(); }; dialog.onclose = () => { henti(); $('sa-bunyi').pause(); };
-addEventListener('beforeunload', (e) => { if (kerja) e.preventDefault(); });
+const jadiWav = (h) => wav([h.pcm], h.kadar); let urlCuba = '';
+$('sa-cuba').onclick = () => jalankan(pecahTeks(teksKini(), CONTOH)[0], async (h) => { URL.revokeObjectURL(urlCuba); urlCuba = URL.createObjectURL(jadiWav(h)); $('sa-bunyi').src = urlCuba; $('sa-hasilcuba').hidden = false; if (!seksyen.hidden) $('sa-bunyi').play().catch(() => {}); });
+$('sa-jana').onclick = () => jalankan(teksKini(), async (h) => {
+  const r = { id: crypto.randomUUID(), nama: namaBaharu(), blob: jadiWav(h), tempoh: h.tempoh, kuat: h.kuat, masa: Date.now(), ai: 1 }; papar(r);
+  try { await letakRekod('rakaman', r); audio.unshift(r); navigator.storage?.persist?.().catch(() => {}); } catch (e) { console.warn('suara', e); $('sa-taksimpan').hidden = false; }
+});
+$('sa-batalkerja').onclick = () => kerja?.abort(); addEventListener('beforeunload', (e) => { if (kerja) e.preventDefault(); });
+
+/* ---------- Hasil dan audio tersimpan ---------- */
+let hasil = null; const dialogA = $('sa-dialogaudio');
+function namaBaharu() { const asas = bersihNama(tajuk || buangTag(kotak.value).trim().split('\n')[0]).slice(0, 60).trim().replace(/\.+$/, '') || 'suara-ai', ada = new Set(audio.map((r) => r.nama.toLowerCase())); let n = asas; for (let i = 2; ada.has(n.toLowerCase()); i++) n = `${asas} ${i}`; return n; }
+function papar(r) { if (hasil) URL.revokeObjectURL(hasil.url); hasil = { r, url: URL.createObjectURL(r.blob) }; $('sa-main').src = hasil.url; $('sa-info').textContent = tr('Audio {0}', jam(r.tempoh)); $('sa-taksimpan').hidden = true; $('sa-nama').value = r.nama; batalBuang(); kongsi.semula(); keadaan(seksyen, 'hasil'); scrollTo(0, 0); }
+const namaFail = () => `${bersihNama($('sa-nama').value.replace(/\.wav$/i, '')) || 'suara-ai'}.wav`, kongsi = pasangKongsi($('sa-kongsi'), async () => [{ blob: hasil.r.blob, nama: namaFail() }]);
+$('sa-nama').oninput = () => kongsi.semula(); $('sa-nama').onchange = () => { const r = hasil.r; r.nama = namaFail().slice(0, -4); if (audio.includes(r)) letakRekod('rakaman', r).catch((e) => console.warn('nama', e)); };
+$('sa-turun').onclick = () => muatTurun(hasil.r.blob, namaFail()); $('sa-semula').onclick = () => { $('sa-main').pause(); keadaan(seksyen, 'mula'); segar(); scrollTo(0, 0); };
+async function buangAudio(r) { await buangRekod('rakaman', r.id); audio = audio.filter((x) => x.id !== r.id); segar(); }
+let sah = 0; function batalBuang() { clearTimeout(sah); sah = 0; $('sa-buang').textContent = tr('Buang audio'); }
+$('sa-buang').onclick = async () => {
+  if (!sah) { $('sa-buang').textContent = tr('Tekan lagi untuk buang'); sah = setTimeout(batalBuang, 4000); return; }
+  batalBuang(); const { r, url } = hasil; $('sa-main').pause(); $('sa-main').removeAttribute('src'); URL.revokeObjectURL(url); hasil = null; keadaan(seksyen, 'mula'); scrollTo(0, 0); try { await buangAudio(r); } catch (e) { console.warn('buang', e); }
+};
+function paparAudio() {
+  $('sa-senaraiaudio').replaceChildren(...audio.map((r) => baris(r.nama, [jam(r.tempoh), tarikhMasa(r.masa), mb(r.blob.size)].join(', '), () => { dialogA.close(); papar(r); }, () => buangAudio(r).then(() => { if (audio.length) paparAudio(); else dialogA.close(); }))));
+  $('sa-jumlah').textContent = tr('{0} dalam telefon ini. Audio tak diselaraskan dan tak masuk dalam salinan data.', mb(audio.reduce((n, r) => n + r.blob.size, 0)));
+}
+$('sa-audio').onclick = () => { $('sa-bunyi').pause(); paparAudio(); bukaBorang(dialogA); }; $('sa-tutupaudio').onclick = () => dialogA.close(); dialogA.onclick = (e) => { if (e.target === dialogA) dialogA.close(); };
+semua('rakaman').then((s) => { audio = s.filter((x) => x.ai).sort((a, b) => b.masa - a.masa); segar(); }).catch((e) => console.warn('suara', e));
+
+/** Dipanggil setiap kali skrin dibuka atau ditinggalkan. Penjanaan diteruskan walaupun pengguna buka fungsi lain. */
+export function modSuara(buka) { if (buka) { sediakan(); return; } henti(); $('sa-bunyi').pause(); $('sa-main').pause(); }

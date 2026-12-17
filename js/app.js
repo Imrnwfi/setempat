@@ -12,6 +12,7 @@ import './jana.js';
 import { modInvois } from './invois.js';
 import { modNoise } from './noise.js';
 import { modRakam } from './rakam.js';
+import { modSuara } from './suara-ai.js';
 import { ingatSalinan, modTetapan } from './tetapan.js';
 import { modJadual } from './jadual.js';
 import { bukaSensor } from './sensor.js';
@@ -32,6 +33,7 @@ const ALAT = {
   invois: { tajuk: tr('Invoice'), seksyen: 'invois', warna: '#C5D86D' },
   noise: { tajuk: tr('Buang Noise'), seksyen: 'noise', warna: '#0F6E7C' },
   rakam: { tajuk: tr('Rakam Suara'), seksyen: 'rakam', warna: '#5A3E9E' },
+  suara: { tajuk: tr('Suara AI'), seksyen: 'suara', warna: '#CDB8F5' },
   jadual: { tajuk: tr('Urus Konten'), seksyen: 'jadual', warna: '#FFFFFF' },
   tetapan: { tajuk: tr('Tetapan'), seksyen: 'tetapan', warna: '#D5D9E0' },
   tag: { tajuk: tr('Tag YouTube'), seksyen: 'tag', warna: '#C9352A' },
@@ -49,7 +51,7 @@ function laluan() {
   document.querySelector('meta[name=theme-color]').content = a.warna === '#FFFFFF' && GELAP.matches ? '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
   if (a.seksyen === 'thumbnail') modPenyunting(id);
-  if (id === 'utama') ingatSalinan(); modRakam(id === 'rakam'); modJadual(id === 'jadual'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');
+  if (id === 'utama') ingatSalinan(); modRakam(id === 'rakam'); modSuara(id === 'suara'); modJadual(id === 'jadual'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');
   if (laluan.akhir === 'tetapan' && id !== 'tetapan') laluan.dari = id; else if (id !== laluan.dari) laluan.dari = ''; // dibuka dari Tetapan: butang kembali membawa ke sana semula
   document.querySelector('.balik').href = laluan.dari === id && id !== 'utama' ? '#tetapan' : penuh.includes('/') && id !== 'utama' ? `#${id}` : '#utama';
   if (id !== laluan.akhir) scrollTo(0, 0);
