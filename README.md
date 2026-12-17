@@ -1,6 +1,6 @@
 # Setempat
 
-Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana pelayan, kecuali audio dalam alat **Buang Noise** yang dihantar ke Auphonic.
+Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana pelayan, kecuali audio dalam alat **Buang Noise** yang dihantar ke Auphonic, dan skrip yang anda sendiri simpan ke Telegram.
 
 ![Tiga skrin Setempat: petak alat, buang latar, tag YouTube](docs/skrin.png)
 
@@ -13,7 +13,7 @@ Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana 
 - **Auto Sensor.** Crop screenshot, kemudian app membaca teksnya dalam pelayar dan mengaburkan atau membuang nama, no. IC, telefon, emel, alamat, no. akaun dan jumlah RM. Sentiasa semak hasilnya.
 - **Draf.** Thumbnail dan poster yang belum siap disimpan sendiri dalam pelayar, dan boleh disambung kemudian.
 - **Jana Gambar.** Teks kepada gambar melalui Cloudflare Workers AI dalam akaun anda sendiri. Hanya arahan dan gambar rujukan (jika dipilih) dihantar. Kod penghubung ada dalam `pekerja-ai/`.
-- **Rakam Suara.** Rakam voice over sambil membaca skrip yang bergerak, simpan sebagai WAV atau hantar ke Buang Noise.
+- **Rakam Suara.** Rakam voice over sambil membaca skrip yang bergerak, simpan sebagai WAV atau hantar ke Buang Noise. Skrip boleh disimpan dalam channel Telegram anda melalui penghubung Cloudflare (token bot sebagai rahsia `TELEGRAM_BOT`) dan diimport dalam Teks ke .txt.
 - **Urus Konten.** Idea video dari Idea ke Rakam, Edit dan Siap, dengan tarikh siar, dalam paparan Minggu atau Papan. Paparan Trend mengira link video YouTube mengikut kategori dan app. Dengan API key YouTube Data API v3 milik sendiri, views turut dijumlahkan; hanya ID video dihantar ke Google. Bahagian Referral menyusun app mengikut referral reward. Diselaraskan satu demi satu video.
 - **Tetapan.** Status sambungan GitHub, Cloudflare dan Auphonic, serta versi app, di satu tempat.
 - **Ikon 3D.** Ikon atau logo rata ditukar kepada objek 3D dalam pelayar dengan WebGL2, tanpa AI dan tanpa dihantar ke mana-mana. Bentuk (petak atau bulat), bucu, tebal, kilau dan sudut boleh dilaras. Versi AI ialah pilihan.

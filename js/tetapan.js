@@ -7,6 +7,7 @@ import { lapang, semakVersi } from './kemaskini.js';
 import { selarasSekarang, statusSelaras } from './invois.js';
 import { alamatAi, bukaSambungAi, putusAi, semakAi } from './jana.js';
 import { bukaYouTube, kunciYouTube, putusYouTube, semakYouTube } from './youtube.js';
+import { bukaTelegram, channel, putusTelegram } from './telegram.js';
 import { akaunAuphonic, putusAuphonic, semakAuphonic } from './noise.js';
 
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter(Boolean)); return e; };
@@ -24,16 +25,18 @@ function putus(fn) { // dua tekanan supaya tak terputus secara tak sengaja
   let masa = 0; const b = butang(tr('Putuskan'), () => { if (masa) { clearTimeout(masa); fn(); papar(); return; } b.textContent = tr('Tekan lagi untuk putuskan'); masa = setTimeout(() => { masa = 0; b.textContent = tr('Putuskan'); }, 4000); }); b.classList.add('e-putus'); return b;
 }
 function papar() {
-  if (!buka) return; const g = statusSelaras(), ai = alamatAi(), au = akaunAuphonic();
+  if (!buka) return; const g = statusSelaras(), ai = alamatAi(), au = akaunAuphonic(), tg = channel();
   $('e-senarai').replaceChildren(
     kad({ tajuk: 'GitHub', guna: tr('Selaraskan invoice, jadual, templat dan tetapan antara device.'), ada: g.ada, s: g.sedang ? null : { baik: !g.ralat, teks: g.ralat }, butiran: g.ada ? [g.tempat, !g.ralat && g.teks] : [],
       aksi: g.ada ? [butang(tr('Selaraskan sekarang'), selarasSekarang), pautan(tr('Urus'), '#invois/selaras')] : [pautan(tr('Sambung'), '#invois/selaras')] }),
-    kad({ tajuk: 'Cloudflare', guna: tr('Untuk Jana Gambar dan carian dalam Tag YouTube.'), ada: !!ai, s: keadaan.awan, butiran: ai ? [ai, keadaan.awan?.baik && keadaan.awan.teks] : [],
+    kad({ tajuk: 'Cloudflare', guna: tr('Untuk Jana Gambar, carian Tag YouTube dan Telegram.'), ada: !!ai, s: keadaan.awan, butiran: ai ? [ai, keadaan.awan?.baik && keadaan.awan.teks] : [],
       aksi: ai ? [butang(tr('Semak'), semakAwan), putus(() => { putusAi(); keadaan.awan = null; })] : [pautan(tr('Sambung'), '#jana', bukaSambungAi)] }),
     kad({ tajuk: 'YouTube', guna: tr('Untuk views, tajuk dan tarikh video dalam Trend.'), ada: !!kunciYouTube(), s: keadaan.video, butiran: [],
       aksi: kunciYouTube() ? [butang(tr('Semak'), semakVideo), putus(() => { putusYouTube(); keadaan.video = null; })] : [butang(tr('Sambung'), bukaYouTube)] }),
     kad({ tajuk: 'Auphonic', guna: tr('Untuk Buang Noise. Perlu diisi di setiap device.'), ada: !!au, s: keadaan.suara, butiran: [keadaan.suara?.baik && keadaan.suara.teks],
-      aksi: au ? [butang(tr('Semak'), semakSuara), putus(() => { putusAuphonic(); keadaan.suara = null; })] : [pautan(tr('Sambung'), '#noise')] }));
+      aksi: au ? [butang(tr('Semak'), semakSuara), putus(() => { putusAuphonic(); keadaan.suara = null; })] : [pautan(tr('Sambung'), '#noise')] }),
+    kad({ tajuk: 'Telegram', guna: tr('Untuk simpan skrip Rakam Suara dalam channel awak.'), ada: !!tg, s: { baik: true }, butiran: tg ? [tg.nama] : [],
+      aksi: tg ? [butang(tr('Tukar channel'), () => bukaTelegram(papar)), putus(putusTelegram)] : [butang(tr('Sambung'), () => bukaTelegram(papar))] }));
 }
 async function semakAwan() {
   const no = ++giliran; keadaan.awan = null; papar(); let h;

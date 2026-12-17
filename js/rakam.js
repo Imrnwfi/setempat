@@ -1,17 +1,27 @@
 // Rakam Suara: rakam voice over sambil membaca skrip. Audio kekal dalam telefon sebagai WAV.
 import { t as tr } from './bahasa.js';
-import { $, bersihNama, keadaan, kekalHidup, muatTurun } from './util.js';
+import { $, bersihNama, keadaan, kekalHidup, muatTurun, RalatPengguna } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { terimaAudio } from './noise.js';
+import { bukaTelegram, channel, hantarTeks } from './telegram.js';
 
-const seksyen = $('rakam'), skrip = $('k-skrip'), asal = $('t-isi'), bacaan = $('k-bacaan'), SAIZ = 'setempat-rakam-saiz';
+const seksyen = $('rakam'), skrip = $('k-skrip'), SKRIP = 'setempat-rakam-skrip', bacaan = $('k-bacaan'), SAIZ = 'setempat-rakam-saiz';
 const jam = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const salah = (m) => { $('k-salah').textContent = m; $('k-salah').hidden = !m; };
 let kerja = null, hasil = null, hidup = () => {};
 
-// Skrip yang sama dengan alat Teks ke .txt
-skrip.oninput = () => { asal.value = skrip.value; asal.dispatchEvent(new Event('input')); };
+/* ---------- Skrip: ditulis di sini, boleh disimpan ke Telegram, dan boleh diimport dalam Teks ke .txt ---------- */
+let menghantar = false; const mesej = (m) => { $('k-mesej').textContent = m; $('k-mesej').hidden = !m; }, segarSkrip = () => { $('k-telegram').disabled = menghantar || !skrip.value.trim(); };
+try { const lama = localStorage.getItem(SKRIP); skrip.value = lama ?? (JSON.parse(localStorage.getItem('setempat-skrip'))?.isi || ''); } catch { /* rosak atau disekat */ } // sebelum ini skrip dikongsi terus dengan Teks ke .txt
+skrip.oninput = () => { try { localStorage.setItem(SKRIP, skrip.value); } catch { /* simpanan penuh atau disekat */ } mesej(''); segarSkrip(); };
+$('k-telegram').onclick = async () => {
+  const b = $('k-telegram'); if (!channel()) { bukaTelegram((c) => mesej(tr('Channel {0} dipilih. Tekan Simpan ke Telegram untuk simpan.', c.nama))); return; }
+  menghantar = b.disabled = true; b.textContent = tr('Menyimpan'); mesej('');
+  try { const h = await hantarTeks(skrip.value, 'skrip.txt', (n, jumlah) => { b.textContent = tr('Menyimpan {0}/{1}', n, jumlah); }); mesej(h.fail ? tr('Skrip terlalu panjang untuk mesej, jadi ia disimpan sebagai fail di {0}.', h.channel) : h.bil > 1 ? tr('Disimpan di {0} dalam {1} mesej.', h.channel, h.bil) : tr('Disimpan di {0}.', h.channel)); } catch (e) { if (!(e instanceof RalatPengguna)) console.warn(e); mesej(e instanceof RalatPengguna ? e.message : tr('Tak menjadi. Cuba lagi.')); }
+  menghantar = false; b.textContent = tr('Simpan ke Telegram'); segarSkrip();
+};
+segarSkrip();
 
 /** Pengepala WAV mono 16-bit. */
 function wav(bahagian, kadar) {
@@ -79,11 +89,11 @@ $('k-nama').oninput = () => kongsi.semula();
 $('k-turun').onclick = () => muatTurun(hasil.blob, nama());
 $('k-noise').onclick = () => { $('k-main').pause(); const f = new File([hasil.blob], nama(), { type: 'audio/wav' }); location.hash = 'noise'; terimaAudio(f); };
 function segarLama() { $('k-lama').hidden = !hasil; if (hasil) $('k-infolama').textContent = tr('Rakaman terakhir, {0}', jam(hasil.tempoh)); }
-$('k-semula').onclick = () => { $('k-main').pause(); skrip.value = asal.value; keadaan(seksyen, 'mula'); segarLama(); scrollTo(0, 0); };
+$('k-semula').onclick = () => { $('k-main').pause(); keadaan(seksyen, 'mula'); segarLama(); scrollTo(0, 0); };
 $('k-buka').onclick = () => papar(hasil);
 $('k-buang').onclick = async () => { URL.revokeObjectURL(hasil.url); $('k-main').removeAttribute('src'); hasil = null; segarLama(); try { await buangRekod('draf', 'rakaman'); } catch { /* simpanan disekat */ } };
 semua('draf').then((x) => { const r = x.find((y) => y.id === 'rakaman'); if (r && !hasil) { hasil = { ...r, url: URL.createObjectURL(r.blob) }; segarLama(); } }, () => {});
 addEventListener('beforeunload', (e) => { if (kerja) e.preventDefault(); });
 
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. Rakaman yang ditinggalkan disimpan, tak dibuang. */
-export function modRakam(buka) { if (buka) { if (!kerja) skrip.value = asal.value; return; } $('k-main').pause(); tamat(); }
+export function modRakam(buka) { if (buka) return; $('k-main').pause(); tamat(); }

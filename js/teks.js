@@ -32,6 +32,11 @@ $('t-tampal').onclick = async () => {
     beritahu(tr('Pelayar tak benarkan butang ini. Tekan lama dalam ruang teks dan pilih Tampal.'));
   }
 };
+$('t-import').onclick = () => {
+  const s = $('k-skrip').value, lama = isi.value; if (!s.trim()) { beritahu(tr('Belum ada skrip dalam Rakam Suara.')); return; } if (s === lama) { beritahu(tr('Skrip ini sudah ada di sini.')); return; }
+  isi.value = s; isi.scrollTop = 0; segar(); if (!lama.trim()) { beritahu(tr('Skrip dari Rakam Suara diimport.')); return; }
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'pautan'; b.textContent = tr('Undur'); b.onclick = () => { isi.value = lama; beritahu(''); segar(); }; beritahu(tr('Teks lama diganti dengan skrip dari Rakam Suara.'), ' ', b);
+};
 $('t-kosong').onclick = () => {
   const lama = isi.value, b = document.createElement('button'); b.type = 'button'; b.className = 'pautan'; b.textContent = tr('Undur');
   b.onclick = () => { isi.value = lama + isi.value; beritahu(''); segar(); };
