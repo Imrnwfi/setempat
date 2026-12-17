@@ -36,3 +36,7 @@ export function perluBaharu(video, rancangan = [], kini = new Date(), had = 5) {
   }
   return hasil.sort((a, b) => b.skor - a.skor).slice(0, had);
 }
+/** Video yang paling mirip tajuknya, untuk meneka app dan kategori atau mencari video yang sama. video: [{ tajuk, ... }], urutan asal memutuskan seri. */
+export function palingMirip(tajuk, video, batas = 0.3) {
+  const a = kata(tajuk); return video.map((x) => { const b = kata(x.tajuk || ''); let n = 0; for (const y of a) if (b.has(y)) n++; return { x, s: n < 2 ? 0 : n / (a.size + b.size - n) }; }).filter((y) => y.s >= batas).sort((p, q) => q.s - p.s).map((y) => y.x);
+}
