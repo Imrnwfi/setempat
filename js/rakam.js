@@ -14,7 +14,9 @@ let kerja = null, hasil = null, hidup = () => {};
 /* ---------- Skrip: ditulis di sini, boleh disimpan ke Telegram, dan boleh diimport dalam Teks ke .txt ---------- */
 let menghantar = false; const mesej = (m) => { $('k-mesej').textContent = m; $('k-mesej').hidden = !m; }, segarSkrip = () => { $('k-telegram').disabled = menghantar || !skrip.value.trim(); };
 try { const lama = localStorage.getItem(SKRIP); skrip.value = lama ?? (JSON.parse(localStorage.getItem('setempat-skrip'))?.isi || ''); } catch { /* rosak atau disekat */ } // sebelum ini skrip dikongsi terus dengan Teks ke .txt
-skrip.oninput = () => { try { localStorage.setItem(SKRIP, skrip.value); } catch { /* simpanan penuh atau disekat */ } mesej(''); segarSkrip(); };
+let tunda = 0; const selaras = () => { if (!tunda) return; clearTimeout(tunda); tunda = 0; dispatchEvent(new Event('setempat-ubah')); }; // diselaraskan selepas berhenti menaip
+skrip.oninput = () => { try { localStorage.setItem(SKRIP, skrip.value); } catch { /* simpanan penuh atau disekat */ } mesej(''); segarSkrip(); clearTimeout(tunda); tunda = setTimeout(selaras, 2500); }; skrip.onblur = selaras;
+addEventListener('setempat-skrip', () => { skrip.value = localStorage.getItem(SKRIP) || ''; mesej(''); segarSkrip(); }); // skrip baharu dari device lain
 $('k-telegram').onclick = async () => {
   const b = $('k-telegram'); if (!channel()) { bukaTelegram((c) => mesej(tr('Channel {0} dipilih. Tekan Simpan ke Telegram untuk simpan.', c.nama))); return; }
   menghantar = b.disabled = true; b.textContent = tr('Menyimpan'); mesej('');
@@ -96,4 +98,4 @@ semua('draf').then((x) => { const r = x.find((y) => y.id === 'rakaman'); if (r &
 addEventListener('beforeunload', (e) => { if (kerja) e.preventDefault(); });
 
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. Rakaman yang ditinggalkan disimpan, tak dibuang. */
-export function modRakam(buka) { if (buka) return; $('k-main').pause(); tamat(); }
+export function modRakam(buka) { if (buka) { dispatchEvent(new Event('setempat-ubah')); return; } $('k-main').pause(); tamat(); }

@@ -5,9 +5,9 @@ import { lapang } from './kemaskini.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { dari64, ke64, naikAset, turunAset } from './selaras.js';
 
-export const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon', 'telegram'].map((k) => `setempat-${k}`);
+export const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon', 'telegram', 'rakam-skrip'].map((k) => `setempat-${k}`);
 export const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist', 'setempat-ikon-kategori']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
-const REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon'];
+const SKRIP = 'setempat-rakam-skrip', REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon'];
 const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 let perluMuat = false, tertangguh = false;
 let aset = { senarai: {}, padam: {} }; // senarai: uid -> { jenis, masa, f, k }. f ialah fail dalam repo, k kuncinya. padam: uid -> masa
@@ -28,7 +28,8 @@ export function catat() {
 }
 const tulisRekod = (r) => { try { localStorage.setItem(REKOD, JSON.stringify(r)); } catch { /* simpanan disekat */ } };
 /** Kali pertama dua peranti bertemu, gabungkan tetapan kedua-duanya supaya tiada yang hilang. */
-function satukan(sini, sana) {
+function satukan(sini, sana, k) {
+  if (k === SKRIP) return !sini || sana?.includes(sini) ? sana : !sana || sini.includes(sana) ? sini : `${sana}\n\n${sini}`; // dua skrip berlainan: simpan kedua-duanya
   try {
     const a = JSON.parse(sini), b = JSON.parse(sana);
     if (Array.isArray(a) && Array.isArray(b)) { const ada = new Set(b.map((x) => JSON.stringify(x))); return JSON.stringify([...b, ...a.filter((x) => !ada.has(JSON.stringify(x)))]); }
@@ -55,12 +56,13 @@ export async function gabungLain(jauh) {
     if (JADUAL.includes(k) && sah && b.v && !a?.v) { localStorage.setItem(k, b.v); dispatchEvent(new Event('setempat-jadual')); r[k] = lain[k] = { v: b.v, m: b.m }; continue; }
     if (JADUAL.includes(k) && sah && !b.v) { if (a?.v) r[k] = lain[k] = { v: a.v, m: Math.max(a.m, b.m + 1) }; continue; } // video dipadam satu demi satu, jadi data kosong tak pernah memadam seluruh jadual
     if (!sah || (a && a.m > b.m) || (a && a.m === b.m && a.v === b.v)) continue;
-    const baharu = a && a.m === b.m ? { v: satukan(a.v, b.v), m: b.m + 1 } : { v: b.v, m: b.m };
+    const baharu = a && (a.m === b.m || (k === SKRIP && a.m === 1 && a.v && b.v)) ? { v: satukan(a.v, b.v, k), m: b.m + 1 } : { v: b.v, m: b.m };
     // Alat yang terbuka memegang nilai lama, jadi tetapan hanya ditukar di skrin utama. Sementara itu nilai jauh dikekalkan.
     if (a?.v === baharu.v) { r[k] = lain[k] = baharu; continue; }
-    if (!boleh) { tertangguh = true; lain[k] = { v: b.v, m: b.m }; continue; }
+    const skrip = k === SKRIP; // skrip ditukar terus di skrin, kecuali semasa ia sedang ditaip
+    if (skrip ? document.activeElement === $('k-skrip') : !boleh) { tertangguh = true; lain[k] = { v: b.v, m: b.m }; continue; }
     if (baharu.v === null) localStorage.removeItem(k); else localStorage.setItem(k, baharu.v);
-    r[k] = lain[k] = baharu; perluMuat = true;
+    r[k] = lain[k] = baharu; if (skrip) dispatchEvent(new Event('setempat-skrip')); else perluMuat = true;
   }
   for (const k of Object.keys(lain)) if (!lain[k]) delete lain[k];
   tulisRekod(r);

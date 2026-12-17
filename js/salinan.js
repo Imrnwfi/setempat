@@ -5,7 +5,7 @@ import { letakRekod, semua } from './simpanan.js';
 import { RalatPengguna } from './util.js';
 
 const SEJARAH = 'setempat-views-sejarah', VIEWS = 'setempat-trend-views', KEDAI = ['templat', 'ikon', 'invois', 'pelanggan'];
-const KUNCI = [...TETAPAN, SEJARAH, VIEWS, ...['bahasa', 'invois-tetapan', 'invois-tetapan-masa', 'skrip', 'rakam-skrip', 'huraian-draf', 'trend-paparan'].map((k) => `setempat-${k}`)];
+const KUNCI = [...TETAPAN, SEJARAH, VIEWS, ...['bahasa', 'invois-tetapan', 'invois-tetapan-masa', 'skrip', 'huraian-draf', 'trend-paparan'].map((k) => `setempat-${k}`)];
 const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const objek = (t) => { try { const d = JSON.parse(t); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
 export async function buatSalinan() {
