@@ -42,9 +42,23 @@ async function muat() {
 let mintaKe = 0, tungguBaki = 0;
 async function ambilBaki() { const n = ++mintaKe; try { const x = await (await minta({ ambil: 'baki' })).json(); if (n === mintaKe) { segarBaki(x); segar(); } } catch { /* baki lama kekal */ } }
 /** ElevenLabs kadang-kadang lambat menolak kredit, jadi baki disemak beberapa kali sehingga ia berubah. */
-function tungguTolak() { clearTimeout(tungguBaki); const asal = baki, lewat = [0, 4000, 12000, 30000], cuba = async () => { await ambilBaki(); if (baki === asal && lewat.length) tungguBaki = setTimeout(cuba, lewat.shift()); }; lewat.shift(); cuba(); }
+function tungguTolak() {
+  clearTimeout(tungguBaki); const asal = baki, lewat = [4000, 12000, 30000];
+  const cuba = async () => { await ambilBaki(); if (asal !== null && baki !== null && baki < asal) paparTolak(asal - baki); else if (lewat.length) tungguBaki = setTimeout(cuba, lewat.shift()); }; cuba();
+}
 function segarBaki(b) { baki = b && Number.isFinite(b.character_limit) ? Math.max(0, b.character_limit - b.character_count) : null; }
 const modelKini = () => model.find((x) => x.id === baca().model) || ['eleven_v4', 'eleven_multilingual_v2'].map((k) => model.find((x) => x.id === k)).find(Boolean) || model[0], suaraKini = () => senarai?.find((x) => x.id === baca().id) || senarai?.find(biasa) || null, stabilKini = () => [0, 0.5, 1].includes(baca().stabil) ? baca().stabil : 0.5; // 0 Creative, 0.5 Natural, 1 Robust
+
+/* ---------- Meter kredit ---------- */
+const TENANG = matchMedia('(prefers-reduced-motion: reduce)');
+/** Angka bergerak dari nilai yang sedang dipapar ke nilai baharu. */
+function gerakAngka(e, ke) {
+  const dari = e.nilai ?? 0; if (e.ke === ke) return; e.ke = ke; cancelAnimationFrame(e.bingkai); const letak = (n) => { e.nilai = n; e.textContent = nom(n); };
+  if (TENANG.matches || !e.offsetParent) { letak(ke); return; } const mula = performance.now(), lama = 650;
+  const langkah = (t) => { const p = Math.min(1, Math.max(0, (t - mula) / lama)); letak(p === 1 ? ke : dari + (ke - dari) * (1 - (1 - p) ** 3)); if (p < 1) e.bingkai = requestAnimationFrame(langkah); }; e.bingkai = requestAnimationFrame(langkah);
+}
+/** Sebaik ElevenLabs menolak kredit, jumlahnya dipapar sekejap di atas baki, yang turun pada masa sama. */
+let masaTolak = 0; function paparTolak(n) { const e = $('sa-baki'); $('sa-tolak').textContent = `\u2212${nom(n)}`; e.classList.add('tolak'); clearTimeout(masaTolak); masaTolak = setTimeout(() => e.classList.remove('tolak'), 3500); }
 
 /* ---------- Skrip ---------- */
 // Satu rekod, { semasa: { teks, tajuk, m } }, diselaraskan macam skrip Rakam Suara. Yang terakhir diubah menang di semua device.
@@ -70,6 +84,7 @@ function masuk(id) {
   const x = satuSkrip(id), lama = kotak.value, namaLama = tajuk; if (!x?.isi.trim()) return; tajuk = namaSkrip(x); letakTeks(x.isi);
   if (lama.trim() && lama !== x.isi) mesej(tr('Teks lama diganti dengan skrip dari Rakam Suara.'), () => { tajuk = namaLama; letakTeks(lama); mesej(''); }); else mesej(tr('Skrip dari Rakam Suara diimport.'));
 }
+$('sa-kosongkan').onclick = () => { const lama = kotak.value, namaLama = tajuk; letakTeks(''); salah(''); mesej(tr('Skrip dikosongkan.'), () => { tajuk = namaLama; letakTeks(lama); mesej(''); }); hantarDraf(); };
 $('sa-import').onclick = () => { const s = aktifSkrip().filter(([, x]) => x.isi.trim()); if (!s.length) mesej(tr('Belum ada skrip dalam Rakam Suara.')); else if (s.length === 1) masuk(s[0][0]); else bukaSenarai(masuk, false); };
 
 /* ---------- Intonasi ---------- */
@@ -101,7 +116,8 @@ function segar() {
   $('sa-namasuara').textContent = x?.nama || (senarai ? tr('Pilih suara') : baca().nama || tr('Mengambil suara awak')); $('sa-butirsuara').textContent = x ? butirSuara(x) : ''; $('sa-suara').disabled = !senarai;
   $('sa-model').replaceChildren(...model.map((y) => buat('option', { value: y.id, selected: y === m }, y.nama))); for (const r of seksyen.querySelectorAll('[name=vbahasa]')) r.checked = r.value === (baca().bahasa ?? 'ms'); for (const r of seksyen.querySelectorAll('[name=vstabil]')) r.checked = +r.value === stabilKini();
   $('sa-intonasi').hidden = !bolehTag(); $('sa-buangtag').hidden = !ada; $('sa-petuatag').hidden = !ada || !bolehTag(); $('sa-buangtag').disabled = menambah; $('sa-tambahtag').disabled = menambah || !t; $('sa-import').disabled = menambah; $('sa-tambahtag').textContent = menambah ? tr('Menambah intonasi') : ada ? tr('Cuba intonasi lain') : tr('Tambah intonasi');
-  $('sa-kos').hidden = !t; $('sa-kos').textContent = baki === null ? tr('Skrip ini guna kira-kira {0} kredit.', nom(n)) : tr('Skrip ini guna kira-kira {0} kredit. Baki awak {1}.', nom(n), nom(baki)); $('sa-kos').className = baki !== null && n > baki ? 'salah' : 'malap';
+  const kurang = baki !== null && n > baki, angka = $('sa-baki'); $('sa-guna').hidden = !t; gerakAngka($('sa-guna').querySelector('b'), Math.round(n)); $('sa-kurang').hidden = !kurang; $('sa-kurang').textContent = kurang ? tr('Kredit tak cukup. Kurang {0}.', nom(n - baki)) : '';
+  angka.hidden = baki === null || $('sa-isi').hidden; if (baki !== null) { gerakAngka(angka.lastElementChild, baki); angka.setAttribute('aria-label', tr('Baki {0} kredit', nom(baki))); } $('sa-kosongkan').hidden = !kotak.value; $('sa-kosongkan').disabled = menambah;
   $('sa-cuba').disabled = $('sa-jana').disabled = !sedia || !x; $('sa-cuba').hidden = !!t && t.length <= CONTOH; $('sa-audio').hidden = !audio.length; $('sa-audio').textContent = tr('Audio saya {0}', audio.length);
 }
 const tunjuk = (n) => { for (const k of ['tiada', 'langkah', 'isi']) $(`sa-${k}`).hidden = k !== n; };

@@ -19,7 +19,7 @@
 <header class="atas">
   <a class="balik" href="#utama" aria-label="Kembali ke semua alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
   <img class="logo" src="ikon/ikon.svg" alt="" width="34" height="34">
-  <h1 id="tajuk">Setempat</h1>
+  <h1 id="tajuk">Setempat</h1><div id="sa-baki" role="img" hidden><small><span>Baki kredit</span><span id="sa-tolak"></span></small><b>0</b></div>
   <a id="u-selaras" href="#invois/selaras" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5H17A4.3 4.3 0 0 0 17.6 9.9A6 6 0 0 0 6.1 10.2A4.2 4.2 0 0 0 7 18.5Z"/><path class="u-siap" d="M9 13.6L11.3 15.8L15.2 11.6"/><path class="u-gagal" d="M12 10.4V13.2M12 15.8V15.9"/><path class="u-sedang" d="M8.6 14.2V14.3M12 14.2V14.3M15.4 14.2V14.3"/></svg></a>
   <a id="u-tetapan" href="#tetapan" aria-label="Tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H11M17 7H21M3 17H7M13 17H21"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg></a>
   <span id="langkah-kini" aria-hidden="true"></span>
@@ -268,7 +268,7 @@
       <li><b>Simpan key di Cloudflare</b><p>Buka worker setempat-ai, kemudian Settings, Variables and Secrets. Tambah Secret bernama ELEVENLABS dan tampal key di situ.</p></li></ol><button type="button" class="btn" id="sa-semak">Semak sambungan</button></div>
     <div id="sa-isi" class="timbun" hidden>
       <div class="sa-baris"><button type="button" class="pautan" id="sa-import">Import skrip</button><button type="button" class="pautan" id="sa-audio" hidden>Audio saya</button></div>
-      <label class="medan" id="sa-kotakskrip">Skrip<textarea id="sa-skrip" placeholder="Tulis atau tampal skrip di sini"></textarea></label>
+      <div id="sa-kotakskrip"><label class="medan">Skrip<textarea id="sa-skrip" placeholder="Tulis atau tampal skrip di sini"></textarea></label><button type="button" id="sa-kosongkan" aria-label="Kosongkan skrip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4.5H15V7M6.5 7L7.5 20H16.5L17.5 7M10.3 11V16M13.7 11V16"/></svg></button></div>
       <div id="sa-intonasi" class="sa-baris"><button type="button" class="pautan" id="sa-tambahtag">Tambah intonasi</button><button type="button" class="pautan" id="sa-buangtag" hidden>Buang intonasi</button></div>
       <p class="malap" id="sa-petuatag" hidden>Tag dalam kurungan jadi arahan nada dan tak dibaca. Awak boleh ubah atau padam.</p>
       <p class="malap" id="sa-mesej" role="status" hidden></p>
@@ -276,7 +276,7 @@
       <label class="medan">Model<span><select id="sa-model"></select></span></label>
       <fieldset><legend>Stability</legend><div class="pilih"><label><input type="radio" name="vstabil" value="0"><span>Creative</span></label><label><input type="radio" name="vstabil" value="0.5" checked><span>Natural</span></label><label><input type="radio" name="vstabil" value="1"><span>Robust</span></label></div></fieldset>
       <fieldset><legend>Bahasa</legend><div class="pilih"><label><input type="radio" name="vbahasa" value="ms" checked><span>Melayu</span></label><label><input type="radio" name="vbahasa" value="en"><span>English</span></label><label><input type="radio" name="vbahasa" value=""><span>Auto</span></label></div></fieldset>
-      <div class="bawah"><div id="sa-hasilcuba" hidden><audio id="sa-bunyi" controls></audio></div><p id="sa-kos" class="malap"></p><div class="berdua"><button type="button" class="btn dua" id="sa-cuba">Cuba sikit dulu</button><button type="button" class="btn" id="sa-jana">Jana suara</button></div></div>
+      <div class="bawah"><div id="sa-hasilcuba" hidden><audio id="sa-bunyi" controls></audio></div><p class="salah" id="sa-kurang" role="status" hidden></p><div class="berdua"><button type="button" class="btn dua" id="sa-cuba">Cuba sikit dulu</button><button type="button" class="btn" id="sa-jana"><span>Jana suara</span><small id="sa-guna" hidden><b>0</b> <span>kredit</span></small></button></div></div>
     </div>
     <p class="salah" id="sa-salah" role="alert" hidden></p>
   </div>
