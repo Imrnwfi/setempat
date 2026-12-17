@@ -5,6 +5,7 @@ import { pasangKongsi } from './kongsi.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { terimaAudio } from './noise.js';
 import { aktifSkrip, baris, bukaSenarai, namaSkrip, satuSkrip, simpanSkrip, skripVideo, tarikhMasa, videoSkrip } from './skrip.js';
+import { bukaSuara } from './suara-ai.js';
 import { bukaTelegram, channel, hantarTeks } from './telegram.js';
 
 const seksyen = $('rakam'), skrip = $('k-skrip'), bacaan = $('k-bacaan'), SAIZ = 'setempat-rakam-saiz';
@@ -14,7 +15,7 @@ let kerja = null, hasil = null, hidup = () => {};
 
 /* ---------- Skrip: ditulis di sini, boleh disimpan ke Telegram, dan boleh diimport dalam Teks ke .txt ---------- */
 let idSkrip = null, sengajaKosong = false, lihat = 0; const tajuk = $('k-tajuk');
-let menghantar = false; const mesej = (m) => { $('k-mesej').textContent = m; $('k-mesej').hidden = !m; }, segarSkrip = () => { $('k-telegram').disabled = menghantar || !skrip.value.trim(); };
+let menghantar = false; const mesej = (m) => { $('k-mesej').textContent = m; $('k-mesej').hidden = !m; }, segarSkrip = () => { $('k-telegram').disabled = menghantar || !skrip.value.trim(); $('k-suara').disabled = !skrip.value.trim(); };
 /** Tunjuk skrip semasa daripada simpanan. Kotak yang sedang ditaip tak diganggu. */
 function segarKotak(paksa) {
   const [idBaru, baru] = aktifSkrip()[0] || []; // skrip yang baru diubah di device lain terus dibuka, kecuali ada skrip lain di skrin
@@ -51,6 +52,13 @@ function wav(bahagian, kadar) {
   t(0, 'RIFF'); v.setUint32(4, 36 + n, true); t(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, kadar, true); v.setUint32(28, kadar * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); t(36, 'data'); v.setUint32(40, n, true);
   return new Blob([v.buffer, ...bahagian], { type: 'audio/wav' });
 }
+
+/* ---------- Suara AI: hasilnya disimpan sebagai rakaman biasa ---------- */
+const wavAi = (h) => wav([h.pcm], h.kadar);
+$('k-suara').onclick = () => bukaSuara(skrip.value, { wav: wavAi, simpan: async (h) => {
+  const r = { id: crypto.randomUUID(), nama: namaBaharu(), blob: wavAi(h), tempoh: h.tempoh, kuat: h.kuat, masa: Date.now(), ai: 1 }; papar(r);
+  try { await letakRekod('rakaman', r); rakaman.unshift(r); segarLama(); } catch (e) { console.warn('suara', e); $('k-simpan').hidden = false; }
+} });
 
 /* ---------- Rakaman dalam telefon ---------- */
 const SEMENTARA = '~'; let rakaman = [];
@@ -138,7 +146,7 @@ $('k-kecil').onclick = () => tukarSaiz(-4); $('k-besar').onclick = () => tukarSa
 /* ---------- Hasil ---------- */
 function papar(r) {
   if (hasil) URL.revokeObjectURL(hasil.url); hasil = { r, url: URL.createObjectURL(r.blob) };
-  $('k-main').src = hasil.url; $('k-info').textContent = tr('Rakaman {0}', jam(r.tempoh)); $('k-perlahan').hidden = r.kuat > 0.12; $('k-simpan').hidden = true; $('k-nama').value = r.nama; batalBuang();
+  $('k-main').src = hasil.url; $('k-info').textContent = tr('Rakaman {0}', jam(r.tempoh)); $('k-perlahan').hidden = !!r.ai || r.kuat > 0.12; $('k-noise').hidden = !!r.ai; $('k-simpan').hidden = true; $('k-nama').value = r.nama; batalBuang();
   kongsi.semula(); keadaan(seksyen, 'hasil'); scrollTo(0, 0);
 }
 const nama = () => `${bersihNama($('k-nama').value.replace(/\.wav$/i, '')) || 'voice-over'}.wav`;

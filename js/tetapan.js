@@ -29,7 +29,7 @@ function papar() {
   $('e-senarai').replaceChildren(
     kad({ tajuk: 'GitHub', guna: tr('Selaraskan invoice, jadual, templat dan tetapan antara device.'), ada: g.ada, s: g.sedang ? null : { baik: !g.ralat, teks: g.ralat }, butiran: g.ada ? [g.tempat, !g.ralat && g.teks] : [],
       aksi: g.ada ? [butang(tr('Selaraskan sekarang'), selarasSekarang), pautan(tr('Urus'), '#invois/selaras')] : [pautan(tr('Sambung'), '#invois/selaras')] }),
-    kad({ tajuk: 'Cloudflare', guna: tr('Untuk Jana Gambar, carian Tag YouTube dan Telegram.'), ada: !!ai, s: keadaan.awan, butiran: ai ? [ai, keadaan.awan?.baik && keadaan.awan.teks] : [],
+    kad({ tajuk: 'Cloudflare', guna: tr('Untuk Jana Gambar, Tag YouTube, Telegram dan Suara AI.'), ada: !!ai, s: keadaan.awan, butiran: ai ? [ai, keadaan.awan?.baik && keadaan.awan.teks] : [],
       aksi: ai ? [butang(tr('Semak'), semakAwan), putus(() => { putusAi(); keadaan.awan = null; })] : [pautan(tr('Sambung'), '#jana', bukaSambungAi)] }),
     kad({ tajuk: 'YouTube', guna: tr('Untuk views, tajuk dan tarikh video dalam Trend.'), ada: !!kunciYouTube(), s: keadaan.video, butiran: [],
       aksi: kunciYouTube() ? [butang(tr('Semak'), semakVideo), putus(() => { putusYouTube(); keadaan.video = null; })] : [butang(tr('Sambung'), bukaYouTube)] }),
