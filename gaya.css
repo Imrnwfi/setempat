@@ -367,7 +367,7 @@ a.btn{text-decoration:none}
 .btn:has(:focus-visible){outline:3px solid var(--dakwat);outline-offset:2px}
 :is(.pautan,.n-tambah:not(.btn)){position:relative;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-sizing:border-box;min-height:38px;padding:0 14px;border:0;border-radius:9px;background:var(--butang);color:var(--butang-teks);font:inherit;font-size:15px;font-weight:600;line-height:1.2;white-space:nowrap;text-decoration:none;cursor:pointer}
 .pautan::after{content:"";position:absolute;inset:-4px 0}:is(.pautan,.n-tambah:not(.btn)):active{background:var(--butang-tekan)}@media (hover:hover){.pautan:hover{background:var(--butang-tekan)}}.pautan:disabled{opacity:.45;cursor:default}
-.pautan:is(.buang,.e-putus,#j-padam,#k-buang,#sa-buang,#n-buangdraf,#n-buangteks,#n-buangtemplat,#n-buangapp,#n-buangikon,#n-padamikon,#n-hapustemplat,#n-buanglalai,#ai-buangrujukan,#ai-putus,#a-keluar){background:var(--bahaya);color:var(--bahaya-teks)}
+.pautan:is(.buang,.e-putus,#j-padam,#k-buang,#sa-buang,#py-buangsyarikat,#n-buangdraf,#n-buangteks,#n-buangtemplat,#n-buangapp,#n-buangikon,#n-padamikon,#n-hapustemplat,#n-buanglalai,#ai-buangrujukan,#ai-putus,#a-keluar){background:var(--bahaya);color:var(--bahaya-teks)}
 :is(#t-mesej,#ai-undur) .pautan{margin-left:8px}
 
 .petak{background:conic-gradient(#DDE2E8 25%,#fff 0 50%,#DDE2E8 0 75%,#fff 0) 0 0/20px 20px}
@@ -728,3 +728,4 @@ legend{padding:0 0 8px;font-weight:600}
 #py-atassyarikat{display:flex;align-items:center;gap:12px}#py-atassyarikat h2{margin:0;min-width:0;overflow-wrap:anywhere}#py-atassyarikat .w-ikon{width:50px;height:50px}#py-angka{display:flex;justify-content:space-between;gap:14px;margin:16px 0 10px}#py-angka small{display:block;color:var(--malap);font-size:14.5px}#py-angka b{font-size:22px;line-height:1.25}#py-belumsyarikat{margin:0 0 10px}#py-tutupsyarikat{width:100%;margin-top:12px}
 #j-nav span{font-size:clamp(11.4px,3.2vw,13px);letter-spacing:-.005em}
 @media (max-width:349px){#j-nav{padding-inline:3px}#j-nav span{letter-spacing:-.03em}}
+#py-kepalarakan{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 4px}#py-ada #py-kepalarakan h2{margin:0}#py-tiadarakan{margin:0}#py-tiadavideo{margin:14px 0}#py-pilihansyarikat{margin-top:10px}

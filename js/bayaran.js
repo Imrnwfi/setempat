@@ -6,15 +6,21 @@ import { hariLepas } from './gerak.js';
 import { bacaLink, bacaRM, jubin, linkDalam, ringkas, rm, sambungLuar, segarTrend } from './trend.js';
 import { bukaYouTube, dataVideo, kunciYouTube } from './youtube.js';
 
-// KUNCI: 'yt:id' -> { url, tajuk, syarikat, rm, bayar: 0 | 1, tarikh (tarikh duit masuk, '' jika belum), dibuat, m }. SYARIKAT: nama kecil -> { ikon, m }.
+// KUNCI: 'yt:id' -> { url, tajuk, syarikat, rm, bayar: 0 | 1, tarikh (tarikh duit masuk, '' jika belum), dibuat, m }. SYARIKAT: nama kecil -> { ikon, nama?, dibuat?, m }. Ada nama: syarikat yang ditambah sendiri, dipapar walaupun tiada video.
 const KUNCI = 'setempat-paid', SYARIKAT = 'setempat-syarikat', REWARD = 'setempat-reward', TREND = 'setempat-trend', VIEWS = 'setempat-trend-views', SEGMEN = 'setempat-pendapatan-paparan', LUPUT = 90 * 864e5;
 const BULAN = bahasa === 'en' ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x || x === 0)); return e; };
 const objek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
 const cap = (x) => Math.max(Date.now(), (x?.m || 0) + 1), video = (n) => (n === 1 ? tr('1 video') : tr('{0} video', n)), jumlah = (s) => Math.round(s.reduce((a, [, x]) => a + x.rm, 0) * 100) / 100;
 const aktif = () => Object.entries(objek(KUNCI)).filter(([k, x]) => k.startsWith('yt:') && x && !x.padam && x.syarikat && x.rm >= 0).sort((a, b) => (b[1].tarikh || '').localeCompare(a[1].tarikh || '') || b[1].dibuat - a[1].dibuat);
-const ikonSyarikat = (nama) => { const k = nama.toLowerCase(), s = objek(SYARIKAT)[k]; return s && !s.padam ? s.ikon : objek(REWARD)[k]?.ikon || ''; }; // app yang sama dalam Referral berkongsi logonya
+const ikonSyarikat = (nama) => { const k = nama.toLowerCase(), s = objek(SYARIKAT)[k]; return (s && !s.padam && s.ikon) || objek(REWARD)[k]?.ikon || ''; }; // app yang sama dalam Referral berkongsi logonya
 const tajuk = (x) => x.tajuk || tr('Video YouTube'), tarikhTeks = (t) => { const [y, b, h] = t.split('-').map(Number); return `${h} ${bahasa === 'en' ? BULAN[b - 1].slice(0, 3) : ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'][b - 1]} ${y}`; };
+/** Semua syarikat: daripada paid video, kemudian yang ditambah sendiri. Kunci ialah nama dalam huruf kecil. */
+function senaraiSyarikat(semua = aktif()) {
+  const m = new Map(); for (const [k, x] of semua) { const n = x.syarikat.toLowerCase(), y = m.get(n) || { nama: x.syarikat, s: [], dibuat: 0 }; y.s.push([k, x]); m.set(n, y); }
+  for (const [n, x] of Object.entries(objek(SYARIKAT))) if (!x.padam && x.nama && !m.has(n)) m.set(n, { nama: x.nama, s: [], dibuat: x.dibuat || 0 });
+  return new Map([...m].sort(([, a], [, b]) => b.s.length - a.s.length || jumlah(b.s) - jumlah(a.s) || b.dibuat - a.dibuat || a.nama.localeCompare(b.nama)));
+}
 let undur = () => {}, tahun = 0, bulan = 0; export const sediaBayaran = (x) => { undur = x.undur; };
 function tulis(fn, kunci = KUNCI) {
   const d = objek(kunci); fn(d); for (const [k, x] of Object.entries(d)) if (x.padam && Date.now() - x.m > LUPUT) delete d[k];
@@ -40,15 +46,14 @@ function tandaBayar(k) { const x = objek(KUNCI)[k]; if (!x || x.padam) return; t
 export function papar() {
   if ($('j-referral').hidden) return; for (const r of document.querySelectorAll('[name=pysegmen]')) r.checked = r.value === segmen; $('py-paid').hidden = segmen !== 'paid'; $('w-semua').hidden = segmen === 'paid'; if (dialogS.open) paparSyarikat(); if (segmen !== 'paid') return;
   const semua = aktif(), simpan = objek(VIEWS), dapat = semua.filter(([, x]) => x.bayar), belum = semua.filter(([, x]) => !x.bayar).sort((a, b) => a[1].dibuat - b[1].dibuat), kini = Number(hariLepas(0).slice(0, 4)), ada = dapat.map(([, x]) => Number(x.tarikh.slice(0, 4)));
-  $('py-kosong').hidden = !!semua.length; $('py-ada').hidden = !semua.length; if (!semua.length) return;
+  $('py-kosong').hidden = !!semua.length; for (const k of ['py-wira', 'py-papar', 'py-youtube']) $(k).hidden = !semua.length;
+  $('py-rakan').replaceChildren(...[...senaraiSyarikat(semua)].map(([n, y]) => buat('li', {}, buat('button', { type: 'button', onclick: () => { syarikatKini = n; paparSyarikat(); bukaBorang(dialogS); } }, jubin(y.nama, ikonSyarikat(y.nama)), buat('span', {}, y.nama))))); $('py-tiadarakan').hidden = !!$('py-rakan').children.length; if (!semua.length) return;
   const awal = Math.min(kini, ...ada), akhir = Math.max(kini, ...ada); tahun = Math.min(akhir, Math.max(awal, tahun || kini));
   const setahun = dapat.filter(([, x]) => x.tarikh.startsWith(`${tahun}-`)), ikutBulan = BULAN.map((_, n) => setahun.filter(([, x]) => Number(x.tarikh.slice(5, 7)) === n + 1)), rmBulan = ikutBulan.map(jumlah), besar = Math.max(...rmBulan), pilih = bulan ? ikutBulan[bulan - 1] : setahun, v = viewsBagi(pilih, simpan);
   $('py-tempoh').textContent = bulan ? `${BULAN[bulan - 1]} ${tahun}` : tr('Pendapatan {0}', tahun); $('py-jumlah').textContent = rm(jumlah(pilih)); $('py-butir').textContent = [video(pilih.length), v !== null && tr('{0} views', ringkas(v))].filter(Boolean).join(', ');
   $('py-belum').hidden = !belum.length || !!bulan; $('py-belum').textContent = tr('{0} belum dibayar', rm(jumlah(belum))); $('py-dulu').disabled = tahun <= awal; $('py-depan').disabled = tahun >= akhir;
   const fokus = document.activeElement?.closest?.('#py-bar') ? [...$('py-bar').children].indexOf(document.activeElement) : -1;
   $('py-bar').replaceChildren(...rmBulan.map((n, i) => { const b = buat('button', { type: 'button', ariaLabel: `${BULAN[i]}, ${rm(n)}`, onclick: () => { bulan = bulan === i + 1 ? 0 : i + 1; papar(); } }, buat('i'), buat('span', { ariaHidden: 'true' }, BULAN[i][0])); b.setAttribute('aria-pressed', bulan === i + 1); b.firstChild.style.height = `${n ? Math.max(5, n / besar * 66) : 3}px`; b.classList.toggle('ada', n > 0); return b; })); if (fokus >= 0) $('py-bar').children[fokus].focus({ preventScroll: true });
-  const rakan = new Map(); for (const [k, x] of semua) { const n = x.syarikat.toLowerCase(), y = rakan.get(n) || { nama: x.syarikat, s: [] }; y.s.push([k, x]); rakan.set(n, y); }
-  $('py-rakan').replaceChildren(...[...rakan.values()].sort((a, b) => b.s.length - a.s.length || jumlah(b.s) - jumlah(a.s) || a.nama.localeCompare(b.nama)).map((y) => buat('li', {}, buat('button', { type: 'button', onclick: () => { syarikatKini = y.nama.toLowerCase(); paparSyarikat(); bukaBorang(dialogS); } }, jubin(y.nama, ikonSyarikat(y.nama)), buat('span', {}, y.nama)))));
   const kumpulan = (nama, s, kanan) => buat('section', {}, buat('h2', {}, nama, buat('span', {}, kanan)), buat('ul', { className: 'py-senarai' }, ...s.map((x) => satuBaris(x, simpan))));
   $('py-papar').replaceChildren(...(belum.length && !bulan ? [kumpulan(tr('Belum dibayar'), belum, rm(jumlah(belum)))] : []), ...ikutBulan.map((s, i) => [s, i]).filter(([s, i]) => s.length && (!bulan || bulan === i + 1)).reverse().map(([s, i]) => kumpulan(BULAN[i], s, rm(rmBulan[i]))), ...(pilih.length ? [] : [buat('p', { className: 'malap' }, bulan ? tr('Tiada bayaran pada bulan ini.') : tr('Tiada bayaran pada tahun {0}.', tahun))]));
   $('py-youtube').hidden = !!kunciYouTube();
@@ -58,12 +63,15 @@ $('py-dulu').onclick = () => { tahun--; bulan = 0; papar(); }; $('py-depan').onc
 /* ---------- Satu syarikat ---------- */
 const dialogS = $('py-dialogsyarikat'); let syarikatKini = '';
 function paparSyarikat() {
-  const s = aktif().filter(([, x]) => x.syarikat.toLowerCase() === syarikatKini), simpan = objek(VIEWS); if (!s.length) { if (dialogS.open) dialogS.close(); return; }
-  const dapat = s.filter(([, x]) => x.bayar), belum = s.filter(([, x]) => !x.bayar), v = viewsBagi(s, simpan), nama = s[0][1].syarikat, angka = (l, n) => buat('div', {}, buat('small', {}, l), buat('b', {}, n));
-  $('py-logosyarikat').replaceChildren(jubin(nama, ikonSyarikat(nama))); $('py-namasyarikat').textContent = nama; $('py-angka').replaceChildren(angka(tr('Diterima'), rm(jumlah(dapat))), angka(tr('Video'), String(s.length)), angka(tr('Views'), v === null ? '–' : ringkas(v)));
+  const y = senaraiSyarikat().get(syarikatKini), simpan = objek(VIEWS); if (!y) { if (dialogS.open) dialogS.close(); return; } const { s } = y;
+  const dapat = s.filter(([, x]) => x.bayar), belum = s.filter(([, x]) => !x.bayar), v = viewsBagi(s, simpan), { nama } = y, angka = (l, n) => buat('div', {}, buat('small', {}, l), buat('b', {}, n));
+  $('py-logosyarikat').replaceChildren(jubin(nama, ikonSyarikat(nama))); $('py-namasyarikat').textContent = nama; $('py-buangsyarikat').hidden = !!s.length; $('py-angka').hidden = !s.length; $('py-tiadavideo').hidden = !!s.length; $('py-angka').replaceChildren(angka(tr('Diterima'), rm(jumlah(dapat))), angka(tr('Video'), String(s.length)), angka(tr('Views'), v === null ? '–' : ringkas(v)));
   $('py-belumsyarikat').hidden = !belum.length; $('py-belumsyarikat').textContent = tr('{0} belum dibayar', rm(jumlah(belum)));
   $('py-videosyarikat').replaceChildren(...[...belum, ...dapat].map(([k, x]) => { const w = viewsBagi([[k, x]], simpan); return buat('li', {}, buat('button', { type: 'button', className: 'py-baris', onclick: () => { dialogS.close(); bukaPaid(k); } }, buat('span', { className: 'py-teks' }, buat('b', {}, tajuk(x)), buat('small', {}, [x.bayar ? tarikhTeks(x.tarikh) : tr('Belum dibayar'), w !== null && tr('{0} views', ringkas(w))].filter(Boolean).join(', '))), buat('strong', {}, rm(x.rm)))); }));
 }
+$('py-tambahsyarikat').onclick = () => bukaSyarikat('');
+$('py-ubahsyarikat').onclick = () => { dialogS.close(); bukaSyarikat(syarikatKini); };
+$('py-buangsyarikat').onclick = () => { const k = syarikatKini, x = objek(SYARIKAT)[k]; dialogS.close(); if (!x || x.padam) return; tulis((d) => { d[k] = { padam: 1, m: cap(x) }; }, SYARIKAT); undur(tr('{0} dibuang.', x.nama), () => tulis((d) => { d[k] = { ...x, m: cap(d[k]) }; }, SYARIKAT)); };
 $('py-tutupsyarikat').onclick = () => dialogS.close(); dialogS.onclick = (e) => { if (e.target === dialogS) dialogS.close(); };
 
 /* ---------- Borang ---------- */
@@ -72,15 +80,21 @@ const statusLogo = (t) => { $('py-statuslogo').textContent = t; $('py-statuslogo
 function segarBorang() { $('py-kotaktarikh').hidden = !sudahBayar(); $('py-logo').replaceChildren(jubin($('py-syarikat').value.trim() || '?', ikon)); $('py-buanglogo').hidden = !IKONSAH.test(ikon); for (const b of $('py-hasillogo').children) b.setAttribute('aria-pressed', b.ikon === ikon); }
 /** Syarikat yang pernah dimasukkan, kemudian app dalam Referral. */
 function cip() {
-  const v = $('py-syarikat').value.trim().toLowerCase(), ada = new Set(), s = [...aktif().map(([, x]) => x.syarikat), ...Object.values(objek(REWARD)).filter((x) => !x.padam && x.app).map((x) => x.app)].filter((x) => !ada.has(x.toLowerCase()) && ada.add(x.toLowerCase())).slice(0, 10); $('py-cip').hidden = !s.length;
+  const v = $('py-syarikat').value.trim().toLowerCase(), ada = new Set(), s = [...[...senaraiSyarikat().values()].map((x) => x.nama), ...Object.values(objek(REWARD)).filter((x) => !x.padam && x.app).map((x) => x.app)].filter((x) => !ada.has(x.toLowerCase()) && ada.add(x.toLowerCase())).slice(0, 10); $('py-cip').hidden = !s.length || modSyarikat !== null;
   $('py-cip').replaceChildren(...s.map((x) => { const b = buat('button', { type: 'button', onclick: () => { $('py-syarikat').value = x; tukarNama(); } }, x); b.setAttribute('aria-pressed', x.toLowerCase() === v); return b; }));
 }
-let ikonAuto = ''; function tukarNama() { const s = ikonSyarikat($('py-syarikat').value.trim()); if (!ikon || ikon === ikonAuto) ikon = ikonAuto = IKONSAH.test(s) ? s : ''; ralat(''); cip(); segarBorang(); }
-export function bukaPaid(id) {
+let ikonAuto = '', modSyarikat = null; // null: paid video. '' atau kunci: tambah atau ubah syarikat sahaja
+function tukarNama() { const s = ikonSyarikat($('py-syarikat').value.trim()); if (!ikon || ikon === ikonAuto) ikon = ikonAuto = IKONSAH.test(s) ? s : ''; ralat(''); cip(); segarBorang(); }
+/** Borang yang sama, dengan nama dan logo sahaja. */
+function bukaSyarikat(k) {
+  const y = k && senaraiSyarikat().get(k); if (k && !y) return; bukaPaid(null, k, y?.nama || '');
+}
+export function bukaPaid(id, syarikat = null, namaAsal = '') {
+  modSyarikat = syarikat; const hanya = syarikat !== null;
   const x = id ? objek(KUNCI)[id] : null; if (id && (!x || x.padam)) return; kini = id || null; noCari++; noTajuk++; linkTajuk = ''; ralat(''); statusLogo('');
-  $('py-kepala').textContent = id ? tr('Ubah paid video') : tr('Tambah paid video'); $('py-kotaklink').hidden = !!id; $('py-ubah').hidden = !id; $('py-buka').href = x?.url || '#'; $('py-link').value = ''; $('py-tajuk').value = x?.tajuk || ''; $('py-kotaktajuk').hidden = !id; $('py-baca').hidden = true;
-  $('py-syarikat').value = x?.syarikat || ''; $('py-rm').value = x ? String(x.rm) : ''; $('py-tarikh').value = x?.tarikh || hariLepas(0); $('py-tarikh').max = hariLepas(0); for (const r of document.querySelectorAll('[name=pybayar]')) r.checked = r.value === (x && !x.bayar ? '0' : '1');
-  const s = x ? ikonSyarikat(x.syarikat) : ''; ikon = ikonAuto = IKONSAH.test(s) ? s : ''; $('py-hasillogo').replaceChildren(); clearTimeout(tundaLogo); $('py-linklogo').value = linkLogo = ''; tamatCari(); cip(); segarBorang(); bukaBorang(dialog);
+  $('py-kepala').textContent = hanya ? (syarikat ? tr('Ubah syarikat') : tr('Tambah syarikat')) : id ? tr('Ubah paid video') : tr('Tambah paid video'); $('py-status').hidden = $('py-dua').hidden = hanya; $('py-kotaklink').hidden = !!id || hanya; $('py-ubah').hidden = !id; $('py-buka').href = x?.url || '#'; $('py-link').value = ''; $('py-tajuk').value = x?.tajuk || ''; $('py-kotaktajuk').hidden = !id; $('py-baca').hidden = true;
+  $('py-syarikat').value = x?.syarikat || namaAsal; $('py-rm').value = x ? String(x.rm) : ''; $('py-tarikh').value = x?.tarikh || hariLepas(0); $('py-tarikh').max = hariLepas(0); for (const r of document.querySelectorAll('[name=pybayar]')) r.checked = r.value === (x && !x.bayar ? '0' : '1');
+  const s = x || namaAsal ? ikonSyarikat(x?.syarikat || namaAsal) : ''; ikon = ikonAuto = IKONSAH.test(s) ? s : ''; $('py-hasillogo').replaceChildren(); clearTimeout(tundaLogo); $('py-linklogo').value = linkLogo = ''; tamatCari(); cip(); segarBorang(); bukaBorang(dialog);
 }
 /** Tajuk dibaca daripada YouTube, atau melalui Cloudflare. Kalau dua-dua tak boleh, pengguna menulisnya. */
 async function bacaTajuk() {
@@ -118,12 +132,19 @@ let tundaLogo = 0, linkLogo = ''; $('py-linklogo').oninput = () => { clearTimeou
 $('py-muatlogo').onclick = () => $('py-faillogo').click(); $('py-buanglogo').onclick = () => { ikon = 'tiada'; noCari++; tamatCari(); segarBorang(); $('py-carilogo').focus(); };
 $('py-faillogo').onchange = async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const no = ++noCari, u = URL.createObjectURL(f); tamatCari(); try { const i = await kecilLogo(u); if (no === noCari) { ikon = i; statusLogo(''); segarBorang(); } } catch (x) { console.warn(x); statusLogo(tr('Gambar ini tak dapat dibuka. Cuba JPG, PNG atau WebP.')); } URL.revokeObjectURL(u); };
 
+/** Simpan syarikat tanpa video. Menukar nama turut menukar nama pada semua videonya. */
+function simpanSyarikat() {
+  const nama = $('py-syarikat').value.trim().replace(/\s+/g, ' '), k = nama.toLowerCase(), lama = modSyarikat, semua = senaraiSyarikat(), henti = (t) => { ralat(t); $('py-syarikat').focus(); }; if (!nama) { henti(tr('Tulis nama syarikat dahulu.')); return; } if (k !== lama && semua.has(k)) { henti(tr('Syarikat ini sudah ada.')); return; }
+  const d0 = objek(SYARIKAT)[lama], asal = lama && d0 && !d0.padam ? d0 : {}, sendiri = !lama || !semua.get(lama)?.s.length || asal.nama;
+  if (!tulis((d) => { if (lama && lama !== k && d[lama]) d[lama] = { padam: 1, m: cap(d[lama]) }; d[k] = { ikon: ikon || '', ...(sendiri && { nama, dibuat: asal.dibuat || Date.now() }), m: cap(d[k]) }; }, SYARIKAT)) return;
+  if (lama) tulis((d) => { for (const [i, x] of Object.entries(d)) if (!x.padam && x.syarikat?.toLowerCase() === lama && x.syarikat !== nama) d[i] = { ...x, syarikat: nama, m: cap(x) }; }); dialog.close();
+}
 $('py-borang').onsubmit = (e) => {
-  e.preventDefault(); const l = kini ? { kunci: kini, url: objek(KUNCI)[kini]?.url } : bacaLink($('py-link').value.trim()), d0 = objek(KUNCI), n = bacaRM($('py-rm').value), bayar = sudahBayar() ? 1 : 0, tarikh = bayar ? $('py-tarikh').value : '', tulisan = $('py-syarikat').value.trim().replace(/\s+/g, ' '), sedia = aktif().find(([k, x]) => k !== kini && x.syarikat.toLowerCase() === tulisan.toLowerCase())?.[1].syarikat, syarikat = sedia || tulisan;
+  e.preventDefault(); if (modSyarikat !== null) { simpanSyarikat(); return; } const l = kini ? { kunci: kini, url: objek(KUNCI)[kini]?.url } : bacaLink($('py-link').value.trim()), d0 = objek(KUNCI), n = bacaRM($('py-rm').value), bayar = sudahBayar() ? 1 : 0, tarikh = bayar ? $('py-tarikh').value : '', tulisan = $('py-syarikat').value.trim().replace(/\s+/g, ' '), sedia = aktif().find(([k, x]) => k !== kini && x.syarikat.toLowerCase() === tulisan.toLowerCase())?.[1].syarikat || objek(SYARIKAT)[tulisan.toLowerCase()]?.nama, syarikat = sedia || tulisan;
   const henti = (t, k) => { ralat(t); $(k).focus(); };
   if (!l) { henti($('py-link').value.trim() ? tr('Link ini tak dikenali. Guna link video YouTube.') : tr('Tampal link video dahulu.'), 'py-link'); return; } if (!kini && d0[l.kunci] && !d0[l.kunci].padam) { henti(tr('Video ini sudah ada dalam senarai.'), 'py-link'); return; }
   if (!syarikat) { henti(tr('Tulis nama syarikat dahulu.'), 'py-syarikat'); return; } if (!n) { henti(tr('Tulis jumlah dalam nombor, contohnya 1200 atau 1200.50.'), 'py-rm'); return; } if (bayar && (!/^\d{4}-\d\d-\d\d$/.test(tarikh) || tarikh > hariLepas(0))) { henti(tr('Pilih tarikh duit masuk, tak boleh selepas hari ini.'), 'py-tarikh'); return; }
-  const k = syarikat.toLowerCase(), asal = kini ? d0[kini] : null; if (ikon !== ikonSyarikat(syarikat) && (ikon || objek(SYARIKAT)[k]) && !tulis((d) => { d[k] = { ikon: ikon || 'tiada', m: cap(d[k]) }; }, SYARIKAT)) return;
+  const k = syarikat.toLowerCase(), asal = kini ? d0[kini] : null; if (ikon !== ikonSyarikat(syarikat) && (ikon || objek(SYARIKAT)[k]) && !tulis((d) => { d[k] = { ...(d[k]?.padam ? {} : d[k]), ikon: ikon || 'tiada', m: cap(d[k]) }; }, SYARIKAT)) return;
   if (bayar) { tahun = Number(tarikh.slice(0, 4)); bulan = 0; } if (!tulis((d) => { d[l.kunci] = { url: l.url, tajuk: $('py-tajuk').value.trim(), syarikat, rm: n, bayar, tarikh, dibuat: asal?.dibuat || Date.now(), m: cap(d[l.kunci]) }; })) return; dialog.close(); if (!asal) segarTrend();
 };
 $('py-padam').onclick = () => { const id = kini, x = objek(KUNCI)[id]; dialog.close(); if (!x || x.padam) return; tulis((d) => { d[id] = { padam: 1, m: cap(x) }; }); undur(tr('{0} dipadam.', tajuk(x)), () => tulis((d) => { d[id] = { ...x, m: cap(d[id]) }; })); };

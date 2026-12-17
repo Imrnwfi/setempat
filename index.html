@@ -360,7 +360,7 @@
       <div id="py-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Tekan + untuk masukkan video yang dibayar syarikat. App kira pendapatan ikut bulan dan tahun, sekali dengan jumlah video dan views.</p></div>
       <div id="py-ada">
         <section class="kad" id="py-wira"><div class="py-tahun"><p id="py-tempoh" role="status"></p><button type="button" id="py-dulu" aria-label="Tahun sebelum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" id="py-depan" aria-label="Tahun selepas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div><strong id="py-jumlah"></strong><p id="py-butir"></p><p id="py-belum" hidden></p><div id="py-bar" role="group" aria-label="Pendapatan setiap bulan"></div></section>
-        <h2>Pernah bekerjasama</h2><ul id="py-rakan"></ul>
+        <div id="py-kepalarakan"><h2 id="py-labelrakan">Pernah bekerjasama</h2><button type="button" class="pautan" id="py-tambahsyarikat" aria-label="Tambah syarikat">Tambah</button></div><p class="malap" id="py-tiadarakan">Simpan logo semua syarikat yang pernah bekerjasama dengan awak, walaupun tanpa video.</p><ul id="py-rakan" aria-labelledby="py-labelrakan"></ul>
         <div id="py-papar"></div>
         <div id="py-youtube" hidden><p class="malap">Sambungkan YouTube untuk lihat views.</p><button type="button" class="pautan" id="py-sambung">Sambungkan YouTube</button></div>
       </div>
@@ -576,14 +576,15 @@
   <label class="medan" id="py-kotaktajuk" hidden>Tajuk video<span><input id="py-tajuk" type="text" maxlength="150" autocomplete="off"></span></label>
   <div><label class="medan">Nama syarikat atau app<span><input id="py-syarikat" type="text" maxlength="40" autocomplete="off"></span></label><div class="r-cip" id="py-cip" role="group" aria-label="Syarikat yang pernah dimasukkan"></div></div>
   <div><div class="w-barisikon" id="py-barislogo"><span id="py-logo"></span><button type="button" class="pautan" id="py-carilogo">Cari logo</button><button type="button" class="pautan" id="py-muatlogo">Muat naik</button><button type="button" class="pautan" id="py-buanglogo" hidden>Buang</button><input type="file" id="py-faillogo" accept="image/*" hidden></div><label class="medan" id="py-kotaklinklogo">Link logo (jika ada)<span><input id="py-linklogo" type="text" inputmode="url" maxlength="1000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gambar, Play Store atau website"></span></label><p class="malap" id="py-statuslogo" role="status" hidden></p><div id="py-hasillogo"></div></div>
-  <fieldset><legend>Status bayaran</legend><div class="pilih"><label><input type="radio" name="pybayar" value="0"><span>Belum dibayar</span></label><label><input type="radio" name="pybayar" value="1" checked><span>Sudah dibayar</span></label></div></fieldset>
+  <fieldset id="py-status"><legend>Status bayaran</legend><div class="pilih"><label><input type="radio" name="pybayar" value="0"><span>Belum dibayar</span></label><label><input type="radio" name="pybayar" value="1" checked><span>Sudah dibayar</span></label></div></fieldset>
   <div id="py-dua"><label class="medan">Bayaran (RM)<span><input id="py-rm" type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="Contoh: 1200"></span></label><label class="medan" id="py-kotaktarikh">Tarikh duit masuk<span><input id="py-tarikh" type="date"></span></label></div>
   <p class="salah" id="py-salah" role="alert" hidden></p>
   <div class="berdua"><button type="button" class="btn dua" id="py-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
   <div class="s-pautan" id="py-ubah"><a class="pautan" id="py-buka" target="_blank" rel="noopener noreferrer">Buka video</a><button type="button" class="pautan buang" id="py-padam">Padam</button></div>
 </form></dialog>
 <dialog id="py-dialogsyarikat" class="lembar" aria-labelledby="py-namasyarikat">
-  <div id="py-atassyarikat"><span id="py-logosyarikat"></span><h2 id="py-namasyarikat"></h2></div><div id="py-angka"></div><p id="py-belumsyarikat" hidden></p><ul class="py-senarai" id="py-videosyarikat"></ul>
+  <div id="py-atassyarikat"><span id="py-logosyarikat"></span><h2 id="py-namasyarikat"></h2></div><div id="py-angka"></div><p id="py-belumsyarikat" hidden></p><p class="malap" id="py-tiadavideo" hidden>Belum ada paid video direkod dengan syarikat ini.</p><ul class="py-senarai" id="py-videosyarikat"></ul>
+  <div class="s-pautan" id="py-pilihansyarikat"><button type="button" class="pautan" id="py-ubahsyarikat">Ubah nama atau logo</button><button type="button" class="pautan buang" id="py-buangsyarikat">Buang syarikat</button></div>
   <button type="button" class="btn dua" id="py-tutupsyarikat">Tutup</button>
 </dialog>
 <dialog id="w-dialog" class="lembar" aria-labelledby="w-kepala"><form id="w-borang" novalidate>
