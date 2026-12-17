@@ -167,17 +167,26 @@ function padamPilihan(nama) {
 }
 $('r-sahpadam').onclick = () => padamPilihan(''); $('r-keluarkan').onclick = () => padamPilihan(satuNama); $('r-batalpadam').onclick = () => sahkan.close(); sahkan.onclick = (e) => { if (e.target === sahkan) sahkan.close(); };
 /** Pecahan app dan senarai video bagi satu kumpulan. */
+const tapis = new Map(); // "kategori:pelaburan" -> app yang ditapis dalam kumpulan itu
+const kunciTapis = (k) => `${ikut}:${k.nama.toLowerCase()}`, lain = () => (ikut === 'kategori' ? 'app' : 'kategori');
+/** Video kumpulan yang sedang ditunjuk: semuanya, atau hanya satu app jika cipnya ditekan. */
+const videoNampak = (k) => { const n = tapis.get(kunciTapis(k)), s = n ? k.video.filter(([, x]) => adaNama(x[lain()], n)) : k.video; return s.length ? s : k.video; };
 function isiKumpulan(k) {
-  const bahagi = kira(k.video, ikut === 'kategori' ? 'app' : 'kategori', 0).senarai.sort((a, b) => b.jumlah - a.jumlah), urut = [...k.video].sort((a, b) => (ukur === 'video' ? 0 : (b[2] ?? -1) - (a[2] ?? -1)) || b[1].tarikh.localeCompare(a[1].tarikh) || b[1].dibuat - a[1].dibuat);
-  return buat('div', { className: 'r-isi' }, bahagi.length > 0 && buat('p', { className: 'r-app' }, ...bahagi.map((a) => buat('span', {}, `${a.nama} `, buat('b', {}, String(a.jumlah))))),
-    butangSemua(k), buat('ul', {}, ...urut.map(([id, x, v]) => buat('li', {}, barisVideo(id, buat('i', { className: 'r-tanda', ariaHidden: 'true', innerHTML: TANDA }), buat('span', {}, buat('b', {}, tajukVideo(x)), buat('small', {}, [tarikhTeks(x.tarikh), x.saluran].filter(Boolean).join(', '))), v !== null && buat('em', {}, ringkas(v), buat('small', {}, ' views')))))));
+  const kotak = buat('div', { className: 'r-isi' }), bahagi = kira(k.video, lain(), 0, bacaObjek(VIEWS)).senarai.sort((a, b) => b.jumlah - a.jumlah), urut = [...k.video].sort((a, b) => (ukur === 'video' ? 0 : (b[2] ?? -1) - (a[2] ?? -1)) || b[1].tarikh.localeCompare(a[1].tarikh) || b[1].dibuat - a[1].dibuat);
+  const lukis = () => {
+    const ini = bahagi.find((a) => a.nama.toLowerCase() === tapis.get(kunciTapis(k))), ada = new Set(videoNampak(k).map(([id]) => id)), nampak = urut.filter(([id]) => ada.has(id));
+    const cip = bahagi.map((a) => { const b = buat('button', { type: 'button', onclick: () => { if (a === ini) tapis.delete(kunciTapis(k)); else tapis.set(kunciTapis(k), a.nama.toLowerCase()); const n = bahagi.indexOf(a); lukis(); kotak.querySelectorAll('.r-app button')[n]?.focus({ preventScroll: true }); } }, `${a.nama} `, buat('b', {}, String(a.jumlah))); b.setAttribute('aria-pressed', a === ini); return b; });
+    kotak.replaceChildren(...[cip.length > 0 && buat('div', { className: 'r-app', role: 'group', ariaLabel: lain() === 'app' ? tr('Tapis ikut app') : tr('Tapis ikut kategori') }, ...cip), ini && buat('p', { className: 'malap r-tapis', role: 'status' }, [`${ini.nama}: ${video(ini.jumlah)}`, ini.tahu > 0 && tr('{0} views', ringkas(ini.views))].filter(Boolean).join(', ')), butangSemua({ video: nampak }),
+      buat('ul', {}, ...nampak.map(([id, x, v]) => buat('li', {}, barisVideo(id, buat('i', { className: 'r-tanda', ariaHidden: 'true', innerHTML: TANDA }), buat('span', {}, buat('b', {}, tajukVideo(x)), buat('small', {}, [tarikhTeks(x.tarikh), x.saluran].filter(Boolean).join(', '))), v !== null && buat('em', {}, ringkas(v), buat('small', {}, ' views'))))))].filter(Boolean)); if (pilihan) segarPilih();
+  };
+  lukis(); return kotak;
 }
 function baris(k, besar, adaKunci, adaDulu, warna) { // anak panah mengira video, jadi ia hanya keluar di sebelah bilangan video
   const kunci = `${ikut}:${k.nama.toLowerCase()}`, palang = buat('i', { className: 'r-palang', ariaHidden: 'true' }, buat('u')); palang.firstChild.style.cssText = `width:${besar ? nilai(k) / besar * 100 : 0}%;background:${warna}`;
   const butir = [ukur !== 'video' && video(k.jumlah), k.tahu > 0 && ukur !== 'views' && tr('{0} views', ringkas(k.views)), k.tahu > 0 && ukur !== 'purata' && tr('purata {0}', ringkas(k.purata)), adaKunci && !k.tahu && tr('views belum ada')].filter(Boolean).join(', ') || video(k.jumlah);
   const d = buat('details', { className: 'r-baris kad', open: terbuka.has(kunci) }, buat('summary', {}, avatar(k.nama, warna), buat('span', { className: 'r-nama' }, buat('b', {}, k.nama), buat('span', { className: 'r-pecah' }, butir), palang), buat('span', { className: 'r-nilai' }, buat('strong', {}, ukur === 'video' ? String(k.jumlah) : k.tahu ? ringkas(nilai(k)) : '–'), adaDulu && ukur === 'video' && k.beza !== 0 && anakPanah(k))));
   const isi = () => { if (d.children.length < 2) { d.append(isiKumpulan(k)); if (pilihan) segarPilih(); } };
-  d.nama = k.nama; tekanLama(d.firstChild, () => { d.open = true; terbuka.add(kunci); isi(); mulaPilih(d.firstChild, k.video.map(([id]) => id)); }); // tekan lama pada kategori: pilih semua videonya
+  d.nama = k.nama; tekanLama(d.firstChild, () => { d.open = true; terbuka.add(kunci); isi(); mulaPilih(d.firstChild, videoNampak(k).map(([id]) => id)); }); // tekan lama pada kategori: pilih semua videonya
   if (d.open) isi(); d.ontoggle = () => { if (d.open) { terbuka.add(kunci); isi(); } else terbuka.delete(kunci); }; return d;
 }
 

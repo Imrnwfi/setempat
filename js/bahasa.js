@@ -85,6 +85,8 @@ const KAMUS = {
   'Tekan lama pada video untuk pilih dan padam.': 'Press and hold a video to select and delete.',
   'Batal pilih': 'Cancel selection',
   'Video dipilih': 'Selected videos',
+  'Tapis ikut app': 'Filter by app',
+  'Tapis ikut kategori': 'Filter by category',
   'Salin link': 'Copy link',
   'Ikon app': 'App icon',
   'Cari ikon': 'Find icon',
