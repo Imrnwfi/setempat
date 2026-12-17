@@ -2,6 +2,7 @@
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang } from './util.js';
 import { skripUntuk } from './rakam.js';
+import { sediaBayaran, tambahPendapatan, tutupBayaran } from './bayaran.js';
 import { skripVideo } from './skrip.js';
 import { bukaReward, bukaTrend, bukaTrendPapan, dalamTrend, segarPaparan, sediaTrend, segarTrend, tutupTrend } from './trend.js';
 
@@ -42,7 +43,7 @@ const aktif = () => Object.entries(baca()).filter(([, x]) => !x.padam && x.tajuk
 const ikutTarikh = (a, b) => (a[1].tarikh || '9').localeCompare(b[1].tarikh || '9') || a[1].dibuat - b[1].dibuat;
 
 /* ---------- Paparan Minggu ---------- */
-const PAPARAN = { minggu: tr('Minggu'), papan: tr('Papan'), trend: tr('Trend'), referral: tr('Referral') };
+const PAPARAN = { minggu: tr('Minggu'), papan: tr('Papan'), trend: tr('Trend'), referral: tr('Pendapatan') };
 let minggu = 0, peringkat = -1, paparan = 'minggu'; try { const p = localStorage.getItem(PAPAR); if (Object.hasOwn(PAPARAN, p)) paparan = p; } catch { /* simpanan disekat */ }
 const kadMinggu = ([id, x]) => buat('button', { type: 'button', className: `j-m s${x.status}`, onclick: () => sunting(id) }, buat('b', {}, x.tajuk), buat('span', {}, platform(x), buat('em', {}, tr(STATUS[x.status]))));
 function satuHari(tarikh, senarai, lewat) {
@@ -178,8 +179,8 @@ function pantas() {
   $('j-pantas').replaceChildren(...senarai.filter(([, t]) => !ada.has(t) && ada.add(t)).map(([n, t]) => { const b = buat('button', { type: 'button', onclick: () => { $('j-tarikh').value = t; pantas(); } }, n); b.setAttribute('aria-pressed', v === t); return b; }));
 }
 $('j-tarikh').oninput = pantas;
-$('j-tambah').onclick = () => { if (paparan === 'trend') bukaTrend(); else if (paparan === 'referral') bukaReward(); else sunting(null, { status: paparan === 'papan' ? Math.max(0, peringkat) : 0 }); };
-sediaTrend({ undur, rancang: (app) => sunting(null, { tajuk: `${app}: ` }), rancangTajuk: (tajuk) => sunting(null, { tajuk }) });
+$('j-tambah').onclick = () => { if (paparan === 'trend') bukaTrend(); else if (paparan === 'referral') tambahPendapatan(bukaReward); else sunting(null, { status: paparan === 'papan' ? Math.max(0, peringkat) : 0 }); };
+sediaBayaran({ undur }); sediaTrend({ undur, rancang: (app) => sunting(null, { tajuk: `${app}: ` }), rancangTajuk: (tajuk) => sunting(null, { tajuk }) });
 /** Simpan borang dan pulangkan id video, atau null jika tajuk kosong. */
 function simpanBorang() {
   const t = $('j-tajuk').value.trim(); if (!t) { $('j-tajuk').focus(); return null; }
@@ -209,4 +210,4 @@ let hari = tempatan(new Date());
 document.addEventListener('visibilitychange', () => { const t = tempatan(new Date()); if (document.hidden || t === hari) return; hari = t; minggu = 0; papar(); });
 addEventListener('setempat-jadual', papar); // data baharu daripada device lain
 addEventListener('storage', (e) => { if (e.key === KUNCI) papar(); });
-export function modJadual(buka) { if (buka) { minggu = 0; papar(); } else { $('j-undur').hidden = true; if (dialog.open) dialog.close(); if (soal.open) soal.close(); tutupTrend(); } }
+export function modJadual(buka) { if (buka) { minggu = 0; papar(); } else { $('j-undur').hidden = true; if (dialog.open) dialog.close(); if (soal.open) soal.close(); tutupTrend(); tutupBayaran(); } }

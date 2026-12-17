@@ -66,7 +66,7 @@ const MULA = 'setempat-salinan-mula', NANTI = 'setempat-salinan-nanti', SEBULAN 
 export function ingatSalinan() {
   let n = 0; try {
     const kini = Date.now(), ambil = (k) => Number(localStorage.getItem(k)) || 0; if (!ambil(MULA)) localStorage.setItem(MULA, kini);
-    const asas = Math.max(ambil(AKHIR), ambil(MULA)), ada = ['trend', 'jadual', 'reward', 'skrip-senarai'].some((k) => (localStorage.getItem(`setempat-${k}`) || '').length > 2); if (ada && kini - asas >= SEBULAN && kini >= ambil(NANTI)) n = Math.floor((kini - asas) / 864e5);
+    const asas = Math.max(ambil(AKHIR), ambil(MULA)), ada = ['trend', 'jadual', 'reward', 'skrip-senarai', 'paid'].some((k) => (localStorage.getItem(`setempat-${k}`) || '').length > 2); if (ada && kini - asas >= SEBULAN && kini >= ambil(NANTI)) n = Math.floor((kini - asas) / 864e5);
   } catch { /* simpanan disekat */ }
   $('u-salinan').hidden = !n; if (n) $('u-tekssalinan').textContent = tr('Dah {0} hari tak simpan salinan data.', n);
 }

@@ -17,7 +17,8 @@ const baca = () => bacaObjek(KUNCI);
 let undur = () => {}, tempoh = 7, ikut = 'kategori', susun = 'views', lihat = 'senarai', dipilih = '', terbuka = new Set();
 try { if (localStorage.getItem(LIHAT) === 'gelembung') lihat = 'gelembung'; } catch { /* simpanan disekat */ }
 /** Lukis semula paparan yang sedang dibuka sahaja. */
-export function segarPaparan() { if (!$('j-trend').hidden) paparTrend(); if (!$('j-referral').hidden) paparReward(); if (dialogG.open) paparGaris(); if (dialogP.open) paparSenaraiMain(); }
+let luar = { papar: () => {}, id: () => [], siap: () => {} }; export const sambungLuar = (x) => { luar = x; }; // Paid video (bayaran.js) menumpang views dan paparan di sini
+export function segarPaparan() { luar.papar(); if (!$('j-trend').hidden) paparTrend(); if (!$('j-referral').hidden) paparReward(); if (dialogG.open) paparGaris(); if (dialogP.open) paparSenaraiMain(); }
 const tempatan = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 function tulis(fn, kunci = KUNCI) {
   const d = bacaObjek(kunci); fn(d); for (const [k, x] of Object.entries(d)) if (x.padam && Date.now() - x.m > LUPUT) delete d[k];
@@ -58,13 +59,13 @@ function rekodHari(v, masa) {
 if (!Object.keys(bacaObjek(SEJARAH)).length && masaViews()) rekodHari(bacaObjek(VIEWS), masaViews()); // mula daripada views yang sudah ada
 setTimeout(() => ambilViews(), 4000); // rekod hari ini walaupun Trend tak dibuka
 async function ambilViews(paksa) {
-  if (sedang || !kunciYouTube()) return; const lama = bacaObjek(VIEWS), id = aktif().map(([k]) => k.slice(3)).filter((k) => paksa || !lama[k] || Date.now() - lama[k].t > SEGAR); if (!id.length) return;
+  if (sedang || !kunciYouTube()) return; const lama = bacaObjek(VIEWS), id = [...new Set([...aktif().map(([k]) => k.slice(3)), ...luar.id()])].filter((k) => paksa || !lama[k] || Date.now() - lama[k].t > SEGAR); if (!id.length) return;
   if (!navigator.onLine) { if (paksa) { ralatViews = tr('Tiada internet. Views terakhir masih ditunjuk.'); segarPaparan(); } return; }
   sedang = true; ralatViews = ''; segarPaparan();
   try {
-    const m = await dataVideo(id), kini = Date.now(), v = bacaObjek(VIEWS), ada = new Set(aktif().map(([k]) => k.slice(3)));
+    const m = await dataVideo(id), kini = Date.now(), v = bacaObjek(VIEWS), trend = new Set(aktif().map(([k]) => k.slice(3))), ada = new Set([...trend, ...luar.id()]);
     for (const k of id) v[k] = m.has(k) ? { v: m.get(k).views, t: kini, ...(+m.get(k).tarikh && { w: +m.get(k).tarikh }) } : { v: null, tiada: 1, t: kini }; for (const k of Object.keys(v)) if (!ada.has(k)) delete v[k];
-    localStorage.setItem(VIEWS, JSON.stringify(v)); rekodHari(v, kini);
+    localStorage.setItem(VIEWS, JSON.stringify(v)); rekodHari(Object.fromEntries(Object.entries(v).filter(([k]) => trend.has(k))), kini); luar.siap(m);
     const d0 = baca(), perlu = [...m].filter(([k]) => d0[`yt:${k}`] && !d0[`yt:${k}`].padam && !d0[`yt:${k}`].rasmi); // tajuk dan tarikh sebenar hanya ditulis sekali
     if (perlu.length) tulis((d) => { for (const [k, h] of perlu) { const x = d[`yt:${k}`]; if (x && !x.padam) d[`yt:${k}`] = { ...x, tajuk: x.tajuk || h.tajuk.slice(0, 150), saluran: h.saluran.slice(0, 80), tarikh: Number.isNaN(+h.tarikh) ? x.tarikh : tempatan(h.tarikh), rasmi: 1, m: cap(x) }; } });
   } catch (e) { if (!(e instanceof RalatPengguna)) console.warn('views', e); ralatViews = e instanceof RalatPengguna ? `${e.message} ${e.cara || ''}`.trim() : tr('Tak menjadi. Cuba lagi.'); }
@@ -444,7 +445,7 @@ $('r-padam').onclick = () => {
 };
 /* ---------- Referral reward ---------- */
 const dialogW = $('w-dialog'), dialogG = $('g-dialog'), aktifReward = () => Object.entries(bacaObjek(REWARD)).filter(([, x]) => !x.padam && x.app);
-const rm = (n) => `RM${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
+export const rm = (n) => `RM${n.toLocaleString('en-US', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 })}`;
 /** "RM1,000.50", "10" atau "10,50" kepada nombor. null jika bukan jumlah yang sah. */
 export function bacaRM(t) { let s = t.replace(/rm|\s/gi, ''); s = /^\d+,\d{1,2}$/.test(s) ? s.replace(',', '.') : s.replace(/,(?=\d{3}(\D|$))/g, ''); return /^\d+(\.\d{1,2})?$/.test(s) && Number(s) <= 1e6 ? Number(s) : null; }
 const IKONSALIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.5"/><path d="M15.5 8.5V6A2 2 0 0 0 13.5 4H6A2 2 0 0 0 4 6V13.5A2 2 0 0 0 6 15.5H8.5"/><path class="tanda" d="M5 12.5L10 17.5L19.5 7"/></svg>';
@@ -461,7 +462,7 @@ export function cadangan(senarai, kumpulan, rancangan = Object.values(bacaObjek(
   }).sort((a, b) => b.skor - a.skor).slice(0, 3);
 }
 /** Ikon app, atau huruf pertama namanya jika belum ada ikon. */
-const jubin = (nama, ikon) => (IKONSAH.test(ikon) ? buat('img', { className: 'w-ikon', src: ikon, alt: '' }) : buat('span', { className: 'w-ikon', ariaHidden: 'true' }, (nama.match(/[\p{L}\p{N}]/u)?.[0] || '?').toUpperCase()));
+export const jubin = (nama, ikon) => (IKONSAH.test(ikon) ? buat('img', { className: 'w-ikon', src: ikon, alt: '' }) : buat('span', { className: 'w-ikon', ariaHidden: 'true' }, (nama.match(/[\p{L}\p{N}]/u)?.[0] || '?').toUpperCase()));
 /** Link dengan https. null jika bukan link, '' jika kosong. */
 export function bacaLinkReferral(t) { const s = t.trim(); if (!s) return ''; if (/\s/.test(s)) return null; try { const u = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(s) ? s : `https://${s}`); return /^https?:$/.test(u.protocol) && u.hostname.includes('.') ? u.href : null; } catch { return null; } }
 function paparReward() {
@@ -491,12 +492,12 @@ let ikonW = '', noCari = 0; const statusIkon = (t) => { $('w-statusikon').textCo
 const tamatCari = () => { $('w-cariikon').disabled = false; $('w-cariikon').textContent = tr('Cari ikon'); };
 function paparIkon() { $('w-ikonkini').replaceChildren(jubin($('w-app').value, ikonW)); $('w-buangikon').hidden = !IKONSAH.test(ikonW); for (const b of $('w-hasilikon').children) b.setAttribute('aria-pressed', b.ikon === ikonW); }
 /** Kecilkan kepada 128 piksel segi empat sama supaya ringan untuk disimpan dan diselaraskan. */
-async function kecilIkon(src) {
+export async function kecilIkon(src) {
   const i = new Image(); i.src = src; await i.decode(); const n = 128, w = i.naturalWidth || n, h = i.naturalHeight || n, s = Math.min(w, h), k = buat('canvas', { width: n, height: n }), c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, (w - s) / 2, (h - s) / 2, s, s, 0, 0, n, n); return k.toDataURL('image/webp', 0.9);
 }
-const linkDalam = (t) => bacaLinkReferral(t.match(/https?:\/\/\S+/i)?.[0] || t) || ''; // teks kongsi dari Play Store kadang-kadang ada ayat sebelum linknya
+export const linkDalam = (t) => bacaLinkReferral(t.match(/https?:\/\/\S+/i)?.[0] || t) || ''; // teks kongsi dari Play Store kadang-kadang ada ayat sebelum linknya
 const linkKedai = (t) => { try { return /^(play\.google\.com|(apps|itunes)\.apple\.com)$/.test(new URL(linkDalam(t)).hostname); } catch { return false; } };
-const ikonDaripada = async (url) => { const u = URL.createObjectURL(await gambarIkon(url)); try { return await kecilIkon(u); } finally { URL.revokeObjectURL(u); } };
+export const ikonDaripada = async (url) => { const u = URL.createObjectURL(await gambarIkon(url)); try { return await kecilIkon(u); } finally { URL.revokeObjectURL(u); } };
 /** auto: link kedai baru ditampal, jadi ikon yang pasti terus dipakai. */
 async function cariIkon(auto) {
   const nama = $('w-app').value.trim(), link = linkDalam($('w-linkikon').value) || linkDalam($('w-link').value); if (!nama && !link) { statusIkon(tr('Tulis nama app atau link dahulu.')); $('w-app').focus(); return; }

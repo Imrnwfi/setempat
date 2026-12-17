@@ -255,7 +255,7 @@
 <section id="tetapan" class="alat satu-lajur" hidden>
   <p class="besar">Sambungan</p><p class="malap">Alat lain berjalan dalam telefon awak sahaja dan tak perlukan akaun.</p>
   <div id="e-senarai"></div>
-  <section class="e-kad"><h2>Salinan data</h2><p class="malap">Simpan semua data Setempat dalam satu fail: jadual, Trend, Referral, rekod views, invoice, templat dan tetapan. API key dan token tak disertakan.</p><p class="e-butir" id="e-salinanakhir" hidden></p><p class="malap" id="e-notasalinan" role="status" hidden></p><div class="s-pautan"><button type="button" class="pautan" id="e-salin">Simpan salinan</button><button type="button" class="pautan" id="e-pulih">Pulihkan</button><input type="file" id="e-failsalinan" accept=".json,application/json" hidden></div></section>
+  <section class="e-kad"><h2>Salinan data</h2><p class="malap">Simpan semua data Setempat dalam satu fail: jadual, Trend, paid video, Referral, rekod views, invoice, templat dan tetapan. API key dan token tak disertakan.</p><p class="e-butir" id="e-salinanakhir" hidden></p><p class="malap" id="e-notasalinan" role="status" hidden></p><div class="s-pautan"><button type="button" class="pautan" id="e-salin">Simpan salinan</button><button type="button" class="pautan" id="e-pulih">Pulihkan</button><input type="file" id="e-failsalinan" accept=".json,application/json" hidden></div></section>
   <section class="e-kad"><h2>Bahasa</h2><div id="bahasa" role="group" aria-label="Bahasa / Language"><button type="button" data-b="ms" lang="ms">Bahasa Melayu</button><button type="button" data-b="en" lang="en">English</button></div></section>
   <section class="e-kad"><div class="e-atas"><h2>Versi app</h2><span id="e-versi" class="e-status"></span></div><p class="malap" id="e-notaversi" role="status"></p><div class="s-pautan"><button type="button" class="pautan" id="e-semak">Semak kemas kini</button></div></section>
 </section>
@@ -355,12 +355,23 @@
     </div>
   </div>
   <div id="j-referral" hidden>
+    <div id="py-segmen" role="group" aria-label="Pendapatan"><label><input type="radio" name="pysegmen" value="paid" checked><span>Paid video</span></label><label><input type="radio" name="pysegmen" value="referral"><span>Referral</span></label></div>
+    <div id="py-paid">
+      <div id="py-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Tekan + untuk masukkan video yang dibayar syarikat. App kira pendapatan ikut bulan dan tahun, sekali dengan jumlah video dan views.</p></div>
+      <div id="py-ada">
+        <section class="kad" id="py-wira"><div class="py-tahun"><p id="py-tempoh" role="status"></p><button type="button" id="py-dulu" aria-label="Tahun sebelum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" id="py-depan" aria-label="Tahun selepas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div><strong id="py-jumlah"></strong><p id="py-butir"></p><p id="py-belum" hidden></p><div id="py-bar" role="group" aria-label="Pendapatan setiap bulan"></div></section>
+        <h2>Pernah bekerjasama</h2><ul id="py-rakan"></ul>
+        <div id="py-papar"></div>
+        <div id="py-youtube" hidden><p class="malap">Sambungkan YouTube untuk lihat views.</p><button type="button" class="pautan" id="py-sambung">Sambungkan YouTube</button></div>
+      </div>
+    </div>
+    <div id="w-semua" hidden>
     <div id="w-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Masukkan nama app, jumlah RM dan link atau kod awak. App susun dari yang paling tinggi, sekali dengan bilangan video dan views.</p></div>
-    <div id="w-ada"><section id="w-peluang" hidden></section><ul id="w-senarai"></ul><p class="sr" id="w-status" role="status"></p><p class="malap r-nota">Tekan kad untuk lihat videonya. Tekan lama untuk ubah atau padam.</p><p class="malap r-nota">Video dan views dikira daripada semua link dalam Trend yang guna nama app sama.</p></div>
+    <div id="w-ada"><section id="w-peluang" hidden></section><ul id="w-senarai"></ul><p class="sr" id="w-status" role="status"></p><p class="malap r-nota">Tekan kad untuk lihat videonya. Tekan lama untuk ubah atau padam.</p><p class="malap r-nota">Video dan views dikira daripada semua link dalam Trend yang guna nama app sama.</p></div></div>
   </div>
   <div id="j-undur" role="status" hidden></div>
   <div id="r-pilihbar" role="group" aria-label="Video dipilih" hidden><div><button type="button" id="r-tutuppilih" aria-label="Batal pilih"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button><b id="r-bilpilih" role="status"></b><button type="button" class="btn merah" id="r-padampilih">Padam video</button></div></div>
-  <div id="j-nav"><div role="group" aria-label="Paparan"><label><input type="radio" name="jpapar" value="minggu" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5H20M8.5 3V7M15.5 3V7"/></svg>Minggu</span></label><label><input type="radio" name="jpapar" value="papan"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="4.6" height="16" rx="1.6"/><rect x="9.8" y="4" width="4.6" height="11" rx="1.6"/><rect x="15.6" y="4" width="4.6" height="7" rx="1.6"/></svg>Papan</span></label><button type="button" id="j-tambah" aria-label="Tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button><label><input type="radio" name="jpapar" value="trend"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L9.5 11.5L13 15L20 7.5M15 7H20.5V12.5"/></svg>Trend</span></label><label><input type="radio" name="jpapar" value="referral"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12V18.5A1.5 1.5 0 0 0 6 20H18A1.5 1.5 0 0 0 19.5 18.5V12M3.5 8.5H20.5V12H3.5ZM12 8.5V20M12 8.5C8 8.5 7 4 9.5 4C11.3 4 12 8.5 12 8.5C12 8.5 12.7 4 14.5 4C17 4 16 8.5 12 8.5Z"/></svg>Referral</span></label></div></div>
+  <div id="j-nav"><div role="group" aria-label="Paparan"><label><input type="radio" name="jpapar" value="minggu" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="3"/><path d="M4 10.5H20M8.5 3V7M15.5 3V7"/></svg>Minggu</span></label><label><input type="radio" name="jpapar" value="papan"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="4.6" height="16" rx="1.6"/><rect x="9.8" y="4" width="4.6" height="11" rx="1.6"/><rect x="15.6" y="4" width="4.6" height="7" rx="1.6"/></svg>Papan</span></label><button type="button" id="j-tambah" aria-label="Tambah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></button><label><input type="radio" name="jpapar" value="trend"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17L9.5 11.5L13 15L20 7.5M15 7H20.5V12.5"/></svg>Trend</span></label><label><input type="radio" name="jpapar" value="referral"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="17" height="12" rx="2.5"/><circle cx="12" cy="12" r="2.6"/><path d="M6.8 12H6.9M17.1 12H17.2"/></svg>Pendapatan</span></label></div></div>
 </section>
 
 <!-- Jana Gambar -->
@@ -558,6 +569,22 @@
   <button type="button" class="g-pilih" id="g-ubah"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20L5 15.5L16 4.5A2.1 2.1 0 0 1 19.5 8L8.5 19L4 20Z"/><path d="M14 6.5L17.5 10"/></svg>Ubah maklumat</button>
   <button type="button" class="g-pilih buang" id="g-padam"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5"/><path d="M9 7V4.5H15V7"/><path d="M6.5 7L7.5 20H16.5L17.5 7"/><path d="M10.3 11V16M13.7 11V16"/></svg>Padam app ini</button>
   <button type="button" class="btn dua" id="g-batal">Batal</button>
+</dialog>
+<dialog id="py-dialog" class="lembar" aria-labelledby="py-kepala"><form id="py-borang" novalidate>
+  <h2 id="py-kepala"></h2>
+  <div id="py-kotaklink"><label class="medan">Link video YouTube<span><input id="py-link" type="url" inputmode="url" maxlength="500" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://"></span></label><p class="malap" id="py-baca" role="status" hidden></p></div>
+  <label class="medan" id="py-kotaktajuk" hidden>Tajuk video<span><input id="py-tajuk" type="text" maxlength="150" autocomplete="off"></span></label>
+  <div><label class="medan">Nama syarikat atau app<span><input id="py-syarikat" type="text" maxlength="40" autocomplete="off"></span></label><div class="r-cip" id="py-cip" role="group" aria-label="Syarikat yang pernah dimasukkan"></div></div>
+  <div><div class="w-barisikon" id="py-barislogo"><span id="py-logo"></span><button type="button" class="pautan" id="py-carilogo">Cari logo</button><button type="button" class="pautan" id="py-muatlogo">Muat naik</button><button type="button" class="pautan" id="py-buanglogo" hidden>Buang</button><input type="file" id="py-faillogo" accept="image/*" hidden></div><label class="medan" id="py-kotaklinklogo">Link logo (jika ada)<span><input id="py-linklogo" type="text" inputmode="url" maxlength="1000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gambar, Play Store atau website"></span></label><p class="malap" id="py-statuslogo" role="status" hidden></p><div id="py-hasillogo"></div></div>
+  <fieldset><legend>Status bayaran</legend><div class="pilih"><label><input type="radio" name="pybayar" value="0"><span>Belum dibayar</span></label><label><input type="radio" name="pybayar" value="1" checked><span>Sudah dibayar</span></label></div></fieldset>
+  <div id="py-dua"><label class="medan">Bayaran (RM)<span><input id="py-rm" type="text" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="Contoh: 1200"></span></label><label class="medan" id="py-kotaktarikh">Tarikh duit masuk<span><input id="py-tarikh" type="date"></span></label></div>
+  <p class="salah" id="py-salah" role="alert" hidden></p>
+  <div class="berdua"><button type="button" class="btn dua" id="py-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
+  <div class="s-pautan" id="py-ubah"><a class="pautan" id="py-buka" target="_blank" rel="noopener noreferrer">Buka video</a><button type="button" class="pautan buang" id="py-padam">Padam</button></div>
+</form></dialog>
+<dialog id="py-dialogsyarikat" class="lembar" aria-labelledby="py-namasyarikat">
+  <div id="py-atassyarikat"><span id="py-logosyarikat"></span><h2 id="py-namasyarikat"></h2></div><div id="py-angka"></div><p id="py-belumsyarikat" hidden></p><ul class="py-senarai" id="py-videosyarikat"></ul>
+  <button type="button" class="btn dua" id="py-tutupsyarikat">Tutup</button>
 </dialog>
 <dialog id="w-dialog" class="lembar" aria-labelledby="w-kepala"><form id="w-borang" novalidate>
   <h2 id="w-kepala"></h2>
