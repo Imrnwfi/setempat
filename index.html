@@ -299,6 +299,7 @@
     <div class="j-kalendar"><div class="j-bulan"><h2 id="j-bulan" role="status"></h2><button type="button" class="pautan" id="j-kini" hidden>Minggu ini</button><button type="button" id="j-dulu" aria-label="Minggu sebelum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" id="j-depan" aria-label="Minggu selepas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div>
     <div id="j-strip"></div></div>
     <div id="j-senarai"></div>
+    <div id="j-upload"><p id="j-teksupload"></p><button type="button" class="pautan" id="j-aturupload"></button></div>
   </div>
   <div id="j-papan" hidden><div id="j-tab" role="group" aria-label="Peringkat"></div><div id="j-kad"></div></div>
   <div id="j-trend" hidden>
@@ -553,6 +554,10 @@
   <div class="berdua"><button type="button" class="btn dua" id="r-batal">Batal</button><button type="submit" class="btn" id="r-simpan">Simpan</button></div>
   <div class="s-pautan" id="r-ubah"><a class="pautan" id="r-buka" target="_blank" rel="noopener noreferrer">Buka video</a><button type="button" class="pautan buang" id="r-padam">Padam video ini</button></div>
 </form></dialog>
+<dialog id="j-dialogupload" class="soal" aria-labelledby="j-kepalaupload">
+  <h2 id="j-kepalaupload">Hari upload tetap</h2><p class="malap">Pilih hari awak biasa upload. Hari yang belum ada video akan nampak sebagai petak kosong dalam Minggu.</p>
+  <div id="j-harihari" role="group" aria-labelledby="j-kepalaupload"></div><button type="button" class="btn" id="j-siapupload">Siap</button>
+</dialog>
 <dialog id="j-dialogpadam" class="soal" aria-labelledby="j-tanyapadam">
   <h2 id="j-tanyapadam"></h2>
   <div class="berdua"><button type="button" class="btn dua" id="j-batalpadam">Batal</button><button type="button" class="btn merah" id="j-sahpadam">Padam video</button></div>

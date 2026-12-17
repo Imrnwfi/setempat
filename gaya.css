@@ -249,10 +249,10 @@ body[data-alat=poster]:has(.pilih-warna){--tinggi:42svh}
 #n-senaraitemplat img{pointer-events:none}
 #n-senaraitemplat .ditekan{transform:scale(.94)}
 @media (prefers-reduced-motion:reduce){#n-senaraitemplat button{transition:none}}
-:is(#n-dialogbuang,#n-menu,#n-dialogsalin,#j-dialogpadam,#g-menu,#r-sahkan,#e-sahpulih){box-sizing:border-box;width:100%;max-width:520px;margin:auto auto 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));border:0;border-radius:16px 16px 0 0;background:var(--kertas);color:var(--dakwat)}
-:is(#n-dialogbuang,#n-menu,#n-dialogsalin,#j-dialogpadam,#g-menu,#r-sahkan,#e-sahpulih)::backdrop{background:rgb(0 0 0/.6)}
+:is(#n-dialogbuang,#j-dialogupload,#n-menu,#n-dialogsalin,#j-dialogpadam,#g-menu,#r-sahkan,#e-sahpulih){box-sizing:border-box;width:100%;max-width:520px;margin:auto auto 0;padding:20px 16px calc(16px + env(safe-area-inset-bottom));border:0;border-radius:16px 16px 0 0;background:var(--kertas);color:var(--dakwat)}
+:is(#n-dialogbuang,#j-dialogupload,#n-menu,#n-dialogsalin,#j-dialogpadam,#g-menu,#r-sahkan,#e-sahpulih)::backdrop{background:rgb(0 0 0/.6)}
 .n-tanya{display:flex;align-items:center;gap:16px;margin-bottom:20px}.n-tanya img{flex:none;width:auto;height:auto;max-width:128px;max-height:132px}.n-tanya div{display:flex;flex-direction:column;gap:6px;min-width:0}
-@media (min-width:860px){:is(#n-dialogbuang,#n-menu,#n-dialogsalin,#j-dialogpadam,#g-menu,#r-sahkan,#e-sahpulih){margin:auto;border-radius:16px;padding:24px}}
+@media (min-width:860px){:is(#n-dialogbuang,#j-dialogupload,#n-menu,#n-dialogsalin,#j-dialogpadam,#g-menu,#r-sahkan,#e-sahpulih){margin:auto;border-radius:16px;padding:24px}}
 #n-senaraitemplat button{display:flex;flex-direction:column;justify-content:flex-start;min-width:0;padding:0;border:0;background:none;color:var(--dakwat);font:inherit;font-size:15px;line-height:1.25;font-weight:600;text-align:left;overflow-wrap:anywhere;cursor:pointer}
 #n-senaraitemplat img{display:block;width:100%;aspect-ratio:9/16;margin-bottom:6px;object-fit:cover}
 #n-templatkosong{margin-top:12px;padding:22px 18px;background:var(--lantai);text-align:center}
@@ -704,3 +704,7 @@ legend{padding:0 0 8px;font-weight:600}
 .j-ketrend{display:flex;align-items:center;min-height:44px;margin:2px 10px 10px;padding:0 14px;border:0;border-radius:11px;background:var(--kad2);color:var(--dakwat);font:inherit;font-size:15.5px;font-weight:700;text-align:left;text-decoration:none;cursor:pointer}button.j-ketrend{width:calc(100% - 20px);justify-content:center}.j-ketrend.ada{margin:0 16px 8px;padding:0;background:none;color:var(--naik);font-weight:600}
 #r-untuk{margin:-6px 0 0;font-weight:600}#r-agak:not([hidden]){display:flex;flex-direction:column;gap:6px}#r-agak p{margin:0}#r-agak .r-rancang{flex:none;background:var(--kad2)}
 .j-kb:has(.j-ketrend){display:flow-root}
+#j-strip .perlu span::before{content:"";display:block;width:8px;height:8px;border:1.5px dashed currentColor;border-radius:50%;opacity:.75}
+.j-petak{display:flex;flex-direction:column;justify-content:center;gap:2px;width:100%;min-height:64px;padding:11px 14px;border:2px dashed color-mix(in srgb,var(--malap) 55%,transparent);border-radius:16px;background:none;color:var(--dakwat);font:inherit;text-align:left;cursor:pointer}.j-petak b{font-size:16px;line-height:1.3}.j-petak span{color:var(--biru-teks);font-size:15px;font-weight:700}.j-petak:active{background:var(--kad)}
+#j-upload{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:22px;padding-top:14px;border-top:1px solid var(--garis)}#j-upload p{margin:0;color:var(--malap);font-size:15.5px;line-height:1.35}#j-upload .pautan{flex:none}
+#j-dialogupload h2{margin:0 0 6px;outline:none}#j-dialogupload p{margin:0 0 16px}#j-dialogupload .btn{width:100%}#j-harihari{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}#j-harihari button{min-height:46px;padding:0 16px;border:0;border-radius:12px;background:var(--kad2);color:var(--dakwat);font:inherit;font-weight:600;cursor:pointer}#j-harihari [aria-pressed=true]{background:#1747D1;color:#fff}
