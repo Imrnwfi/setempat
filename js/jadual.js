@@ -1,4 +1,4 @@
-// Jadual Kandungan: idea video dan peringkatnya. Disimpan dalam telefon dan diselaraskan bersama data lain.
+// Urus Konten: idea video dan peringkatnya. Disimpan dalam telefon dan diselaraskan bersama data lain.
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang } from './util.js';
 import { bukaReward, bukaTrend, segarPaparan, sediaTrend, segarTrend, tutupTrend } from './trend.js';

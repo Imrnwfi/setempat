@@ -32,7 +32,7 @@ const ALAT = {
   invois: { tajuk: tr('Invoice'), seksyen: 'invois', warna: '#C5D86D' },
   noise: { tajuk: tr('Buang Noise'), seksyen: 'noise', warna: '#0F6E7C' },
   rakam: { tajuk: tr('Rakam Suara'), seksyen: 'rakam', warna: '#5A3E9E' },
-  jadual: { tajuk: tr('Jadual Kandungan'), seksyen: 'jadual', warna: '#FFFFFF' },
+  jadual: { tajuk: tr('Urus Konten'), seksyen: 'jadual', warna: '#FFFFFF' },
   tetapan: { tajuk: tr('Tetapan'), seksyen: 'tetapan', warna: '#D5D9E0' },
   tag: { tajuk: tr('Tag YouTube'), seksyen: 'tag', warna: '#C9352A' },
 };
