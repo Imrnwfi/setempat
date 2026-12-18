@@ -2,6 +2,7 @@
 // Dokumen API: https://auphonic.com/help/api/
 import { t as tr } from './bahasa.js';
 import { $, RalatPengguna, keadaan, tunjukRalat, namaAsas, bersihNama, muatTurun, nombor } from './util.js';
+import { adaPenghubung, audioAuphonic } from './carian.js';
 import { bolehKongsi, pasangKongsi } from './kongsi.js';
 
 const API = 'https://auphonic.com/api/', KUNCI = 'setempat-auphonic-key', TUNGGU = 'setempat-auphonic-kerja', TETAPAN = 'setempat-auphonic-tetapan';
@@ -119,10 +120,10 @@ async function tungguHasil(uuid, nama, isyarat) {
   const alamat = new URL(o.download_url); alamat.searchParams.set('bearer_token', kunci);
   const ambil = async (url, headers) => { const r = await fetch(url, { headers, signal: isyarat, credentials: 'omit', referrerPolicy: 'no-referrer' }); if (!r.ok) throw new Error(r.status); return r.blob(); };
   let blob = null;
-  for (const cuba of [() => ambil(o.download_url, { Authorization: `Bearer ${kunci}` }), () => ambil(alamat.href)]) { try { blob = await cuba(); break; } catch (e) { isyarat.throwIfAborted(); console.warn('Muat turun', e); } }
+  for (const cuba of [() => ambil(o.download_url, { Authorization: `Bearer ${kunci}` }), () => ambil(alamat.href), ...(adaPenghubung() ? [() => audioAuphonic(o.download_url, kunci, isyarat)] : [])]) { try { blob = await cuba(); break; } catch (e) { isyarat.throwIfAborted(); console.warn('Muat turun', e); } }
   tulis(TUNGGU, ''); const jenis = /\.wav$/i.test(o.filename || '') || o.format === 'wav' ? 'wav' : 'mp3';
   if (blob) { blob = new Blob([blob], { type: jenis === 'wav' ? 'audio/wav' : 'audio/mpeg' }); hasil = { f: blob, url: URL.createObjectURL(blob), nama: `${nama}-bersih.${jenis}` }; } else hasil = { f: null, url: alamat.href, nama: `${nama}-bersih.${jenis}` }; // dimainkan dan dimuat turun terus dari Auphonic
-  kongsi.semula(); if (!blob) $('a-kongsi').hidden = true; else $('a-kongsi').hidden = !bolehKongsi; $('a-terus').hidden = !!blob; $('a-banding').hidden = !fail; $('a-siap').textContent = hasil.nama; keadaan(seksyen, 'hasil'); scrollTo(0, 0);
+  kongsi.semula(); if (!blob) $('a-kongsi').hidden = true; else $('a-kongsi').hidden = !bolehKongsi; $('a-terus').hidden = !!blob; $('a-tiadakongsi').hidden = !!blob || !bolehKongsi; $('a-tiadakongsi').textContent = adaPenghubung() ? tr('Kongsi tak dapat disediakan sebab audio gagal diambil. Muat turun dahulu, kemudian kongsi dari telefon.') : tr('Untuk guna butang Kongsi, sambung penghubung Cloudflare dalam Tetapan.'); $('a-banding').hidden = !fail; $('a-siap').textContent = hasil.nama; keadaan(seksyen, 'hasil'); scrollTo(0, 0);
   mainan.buka(fail?.url, hasil.url, !blob); muatAkaun();
 }
 $('a-batal').onclick = () => { henti?.abort(); henti = null; keadaan(seksyen, fail ? 'kemas' : 'mula'); segarSambung(); };

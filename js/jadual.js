@@ -3,7 +3,7 @@ import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang, tekanLama } from './util.js';
 import { skripUntuk } from './rakam.js';
 import { getar } from './sentuhan.js';
-import { kiraNaik, leretTab, masukSisi, susunLembut, tumbuh } from './gerakan.js';
+import { kiraNaik, leretTab, masukSisi, susunLembut, tenang, tumbuh } from './gerakan.js';
 import { mulaPendapatan, sediaBayaran, tambahPendapatan, tutupBayaran } from './bayaran.js';
 import { sediaBetul, segarBetul, tutupBetul } from './betul.js';
 import { sediaKomen, segarKomen, tutupKomen } from './komen.js';
@@ -211,13 +211,33 @@ function sunting(id, awal = {}, siap = null) {
   const x = id ? baca()[id] : { tajuk: '', status: 0, platform: 0, ...awal }; // awal boleh membawa tajuk dan nota
   if (!x || x.padam) return; kini = id;
   $('j-kepala').textContent = id ? tr('Ubah video') : tr('Video baharu'); $('j-padam').hidden = !id; $('j-skrip').textContent = id && skripVideo(id) ? tr('Buka skrip') : tr('Tulis skrip');
-  $('j-tajuk').value = x.tajuk; $('j-tarikh').value = x.tarikh || ''; $('j-nota').value = x.nota || ''; const ke = tempat(x); for (const r of untuk) r.checked = ke.includes(r.value); pilih('jstatus', x.status); pantas(); $('j-tukarikon').hidden = true; $('j-salahikon').hidden = true; bukaBorang(dialog);
+  $('j-tajuk').value = x.tajuk; $('j-tarikh').value = x.tarikh || ''; $('j-nota').value = x.nota || ''; const ke = tempat(x); for (const r of untuk) r.checked = ke.includes(r.value); pilih('jstatus', x.status); pantas(); bukaTarikh(false); $('j-tukarikon').hidden = true; $('j-salahikon').hidden = true; bukaBorang(dialog);
 }
 function pantas() {
-  const v = $('j-tarikh').value, h = new Date().getDay(), upload = hariUpload(), penuh = new Set(aktif().filter(([id]) => id !== kini).map(([, x]) => x.tarikh)), d = upload.length ? Array.from({ length: 28 }, (_, i) => hariLain(i)).find((y) => upload.includes(y.getDay()) && !penuh.has(tempatan(y))) : null, senarai = [...(d ? [[`${namaHari(d)}, ${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`, tempatan(d)]] : []), [tr('Esok'), tempatan(hariLain(1))], [tr('Sabtu ini'), tempatan(hariLain((6 - h + 7) % 7 || 7))], [tr('Minggu depan'), tempatan(isnin(1))], [tr('Tiada'), '']], ada = new Set();
-  $('j-pantas').replaceChildren(...senarai.filter(([, t]) => !ada.has(t) && ada.add(t)).map(([n, t]) => { const b = buat('button', { type: 'button', onclick: () => { $('j-tarikh').value = t; pantas(); } }, n); b.setAttribute('aria-pressed', v === t); return b; }));
+  const tk = $('j-tarikh').value, pt = tk && new Date(`${tk}T12:00`); $('j-tekstarikh').textContent = pt && !Number.isNaN(+pt) ? tarikhPenuh(pt) : tr('Pilih tarikh');
+  const v = $('j-tarikh').value, h = new Date().getDay(), upload = hariUpload(), penuh = new Set(aktif().filter(([id]) => id !== kini).map(([, x]) => x.tarikh)), d = upload.length ? Array.from({ length: 28 }, (_, i) => hariLain(i)).find((y) => upload.includes(y.getDay()) && !penuh.has(tempatan(y))) : null, senarai = [...(d ? [[`${PENDEK[d.getDay()]}, ${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`, tempatan(d)]] : []), [tr('Esok'), tempatan(hariLain(1))], ...(d ? [] : [[tr('Sabtu ini'), tempatan(hariLain((6 - h + 7) % 7 || 7))]]), [tr('Minggu depan'), tempatan(isnin(1))], [tr('Tiada'), '']], ada = new Set();
+  $('j-pantas').replaceChildren(...senarai.filter(([, t]) => !ada.has(t) && ada.add(t)).map(([n, t]) => { const b = buat('button', { type: 'button', onclick: () => { $('j-tarikh').value = t; pantas(); bukaTarikh(false, true); } }, n); b.setAttribute('aria-pressed', v === t); return b; }));
 }
-$('j-tarikh').oninput = pantas;
+/* Kalendar tarikh siar: titik ialah video yang sudah dirancang, hari upload berlatar. */
+const tarikhPenuh = (d) => `${PENDEK[d.getDay()]}, ${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}${d.getFullYear() === new Date().getFullYear() ? '' : ` ${d.getFullYear()}`}`; let bulanKal = null;
+$('j-namahari').append(...ISNIN.map((n) => buat('small', {}, PENDEK[n])));
+function paparKal() {
+  const kini_ = tempatan(new Date()), v = $('j-tarikh').value, upload = hariUpload(), [th, bl] = bulanKal, satu = new Date(th, bl, 1, 12), n = new Date(th, bl + 1, 0, 12).getDate(), ada = new Map();
+  for (const [id, x] of aktif()) if (x.tarikh && id !== kini) ada.set(x.tarikh, [...(ada.get(x.tarikh) || []), x]); $('j-namabulan').textContent = `${PENUH[bl]} ${th}`;
+  $('j-harian').replaceChildren(...Array.from({ length: n }, (_, i) => {
+    const d = new Date(th, bl, i + 1, 12), t = tempatan(d), s = ada.get(t) || [], b = buat('button', { type: 'button', className: [t === kini_ && 'kini', t < kini_ && 'lepas', upload.includes(d.getDay()) && 'up'].filter(Boolean).join(' '), onclick: () => { $('j-tarikh').value = t; pantas(); paparKal(); bukaTarikh(false, true); $('j-bukatarikh').focus({ preventScroll: true }); } }, buat('b', {}, String(i + 1)), buat('span', {}, ...s.slice(0, 3).map((x) => buat('i', { className: `s${x.status}` }))));
+    b.dataset.t = t; b.ariaPressed = String(t === v); b.ariaLabel = [`${namaHari(d)}, ${i + 1} ${PENUH[bl]}`, s.length && (s.length === 1 ? tr('1 video') : tr('{0} video', s.length))].filter(Boolean).join(', '); if (!i) b.style.gridColumnStart = (satu.getDay() + 6) % 7 + 1; return b;
+  }));
+}
+function bukaTarikh(buka, lembut) {
+  const p = $('j-pilihtarikh'); if (p.hidden === !buka) return; $('j-bukatarikh').ariaExpanded = String(buka); for (const a of p.getAnimations()) a.cancel();
+  if (buka) { const v = $('j-tarikh').value, d = v ? new Date(`${v}T12:00`) : new Date(); bulanKal = [d.getFullYear(), d.getMonth()]; paparKal(); p.hidden = false; }
+  const h = p.offsetHeight, gaya = [{ height: 0, marginTop: '-14px', opacity: 0 }, { height: `${h}px`, marginTop: 0, opacity: 1 }]; if (!buka && (!lembut || tenang())) { p.hidden = true; return; } if (tenang()) { p.scrollIntoView({ block: 'nearest' }); return; }
+  p.style.overflow = 'hidden'; const a = p.animate(buka ? gaya : gaya.reverse(), { duration: 220, easing: 'cubic-bezier(.2,.7,.2,1)' }); a.onfinish = () => { p.style.overflow = ''; if (buka) p.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); else p.hidden = true; };
+}
+const tukarBulan = (n) => { const d = new Date(bulanKal[0], bulanKal[1] + n, 1); bulanKal = [d.getFullYear(), d.getMonth()]; paparKal(); masukSisi($('j-harian'), n); };
+$('j-bukatarikh').onclick = () => bukaTarikh($('j-pilihtarikh').hidden, true); $('j-bulandulu').onclick = () => tukarBulan(-1); $('j-bulandepan').onclick = () => tukarBulan(1);
+$('j-harian').onkeydown = (e) => { const n = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], t = e.target.closest('[data-t]')?.dataset.t; if (!n || !t) return; e.preventDefault(); const d = hariLain(n, new Date(`${t}T12:00`)), b = (d.getFullYear() - bulanKal[0]) * 12 + d.getMonth() - bulanKal[1]; if (b) tukarBulan(b); $('j-harian').querySelector(`[data-t="${tempatan(d)}"]`)?.focus(); };
 $('j-tambah').onclick = () => { if (paparan === 'trend') bukaTrend(); else if (paparan === 'referral') tambahPendapatan(bukaReward); else sunting(null, { status: paparan === 'papan' ? Math.max(0, peringkat) : 0 }); };
 sediaBetul({ undur }); sediaKomen((awal, siap) => { if (paparan !== 'papan') return; sunting(null, awal, siap); }); sediaBayaran({ undur }); sediaTrend({ undur, rancang: (app) => sunting(null, { tajuk: `${app}: ` }), rancangTajuk: (tajuk) => sunting(null, { tajuk }) });
 const ikutPilihan = () => { const k = untuk.filter((r) => r.checked).map((r) => r.value), akaun = k.filter((y) => y !== 'y').join(''); return { platform: !akaun ? 0 : k.includes('y') ? 2 : 1, akaun }; };

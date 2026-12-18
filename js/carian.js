@@ -33,4 +33,9 @@ const tanyaIkon = (b) => { const s = JSON.parse(localStorage.getItem(SIMPAN)); r
 export async function ikonApp(ikon) {
   const r = await tanyaIkon({ ikon }), d = await r.json().catch(() => ({})); if (!r.ok || !Array.isArray(d.ikon)) throw new Error(`worker ${r.status}`); return { ikon: d.ikon.filter((x) => typeof x?.url === 'string'), sebab: Array.isArray(d.sebab) ? d.sebab : [] };
 }
+/** Ambil fail hasil Auphonic melalui penghubung, apabila pelayar tak dibenarkan membacanya terus. */
+export async function audioAuphonic(url, kunci, isyarat) {
+  const s = JSON.parse(localStorage.getItem(SIMPAN)), r = await fetch(s.url, { method: 'POST', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ audio: { url, kunci } }), signal: isyarat, credentials: 'omit' });
+  if (!r.ok) throw new Error(`audio ${r.status}`); const b = await r.blob(); if (b.size < 1000) throw new Error('audio kosong'); return b;
+}
 export async function gambarIkon(url) { const r = await tanyaIkon({ gambarIkon: url }); if (!r.ok) throw new Error(`gambar ${r.status}`); return r.blob(); }
