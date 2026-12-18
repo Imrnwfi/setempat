@@ -5,7 +5,7 @@ import { $, muatTurun, RalatPengguna } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { semua, letakRekod, buangRekod } from './simpanan.js';
 import { mulaSelaras, putus, sambung, sambungan, selaras, tukarKata } from './selaras.js';
-import { adaTertangguh, catat, gabungLain, muatAset, muatJikaPerlu, selarasAset, tandaLain } from './kongsi-data.js';
+import { adaTertangguh, catat, gabungLain, muatAset, muatJikaPerlu, selarasAset, tandaLain, kunciSiap, statusKunci } from './kongsi-data.js';
 import { bezaHari, kePdf, keSvg, kira, tarikh, wang } from './invois-pdf.js';
 
 const seksyen = $('invois'), isi = $('i-isi'), TETAPAN = 'setempat-invois-tetapan', MASA = 'setempat-invois-tetapan-masa';
@@ -258,7 +258,7 @@ export async function selarasSekarang() {
   if (!sambungan()) return;
   if (sedang) { lagi = true; return; }
   sedang = true; tunjukSelaras();
-  try { do { lagi = false; await selaras(gabung); if (await selarasAset()) await selaras(gabung); } while (lagi); ralatSelaras = ''; } catch (e) { ralatSelaras = navigator.onLine ? mesejRalat(e) : tr('Tiada internet. Rekod disimpan di sini dan akan diselaraskan nanti.'); }
+  try { do { lagi = false; await selaras(gabung); if (await selarasAset()) await selaras(gabung); kunciSiap(); } while (lagi); ralatSelaras = ''; } catch (e) { ralatSelaras = navigator.onLine ? mesejRalat(e) : tr('Tiada internet. Rekod disimpan di sini dan akan diselaraskan nanti.'); }
   sedang = false; lagi = false; segarkan(); muatJikaPerlu();
 }
 function segarkan() {
@@ -285,7 +285,7 @@ function paparSelaras() {
   const cuba = (b, sibuk, fn) => async () => { const asal = b.textContent; salah.hidden = true; b.disabled = true; b.textContent = sibuk; try { await fn(); } catch (e) { salah.textContent = mesejRalat(e); salah.hidden = false; salah.scrollIntoView({ block: 'nearest' }); } b.disabled = false; b.textContent = asal; };
   if (!s) {
     const d = { token: '', repo: 'setempat-data', kata: '' }, b = butang(tr('Sambung'));
-    b.onclick = cuba(b, tr('Menyambung'), async () => { await sambung(d, gabung); ralatSelaras = ''; perluPapar = false; nota = tr('Siap. Device ini kini diselaraskan.'); pergi(); selarasSekarang(); });
+    b.onclick = cuba(b, tr('Menyambung'), async () => { await sambung(d, gabung); ralatSelaras = ''; perluPapar = false; nota = [tr('Siap. Device ini kini diselaraskan.'), statusKunci().adaJauh && !statusKunci().hidup && tr('Untuk guna AI, YouTube dan Auphonic di sini, hidupkan Selaraskan sambungan dalam Tetapan.')].filter(Boolean).join(' '); pergi(); selarasSekarang(); });
     return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Selaraskan semua device')), el('p', { kelas: 'malap' }, tr('Invoice, templat, ikon dan tetapan semua alat disimpan dalam repo GitHub private awak. Semuanya dikunci dengan kata laluan sebelum keluar dari telefon.')),
       el('ol', { kelas: 'i-langkah' },
         el('li', {}, el('b', {}, tr('Buat repo private')), el('p', {}, tr('Sekali sahaja. Namakan setempat-data dan pilih Private.')), luar(tr('Buka GitHub: repo baharu'), GH_REPO)),
@@ -295,7 +295,7 @@ function paparSelaras() {
   const k = { kata: '' }, tukar = butang(tr('Tukar kata laluan'), null, 'btn dua'), b = butang(tr('Selaraskan sekarang'), selarasSekarang);
   tukar.onclick = cuba(tukar, tr('Menukar'), async () => { await tukarKata(k.kata, gabung); ralatSelaras = ''; nota = tr('Kata laluan ditukar. Sambung semula device lain dengan kata laluan baharu.'); papar(); });
   return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Device ini disambungkan')), barisSelaras(), el('p', { kelas: 'malap' }, tr('Disimpan dalam {0}. Ia diselaraskan setiap kali Setempat dibuka atau sesuatu disimpan.', s.tempat)),
-    el('p', { kelas: 'malap' }, tr('Termasuk: invoice, templat dan ikon, default thumbnail dan poster, teks tetap description, nama saluran dan tetapan Buang Noise. API key Auphonic perlu diisi di setiap device.')),
+    el('p', { kelas: 'malap' }, tr('Termasuk: invoice, Urus Konten, skrip, draf, templat, ikon dan tetapan semua alat. Sambungan AI, YouTube dan Auphonic hanya disertakan jika awak hidupkannya dalam Tetapan.')),
     el('h2', {}, tr('Tambah device lain')), el('p', {}, tr('Buka Setempat di device itu, buka Tetapan dan tekan Sambung di bahagian GitHub. Buat token baharu untuknya dan guna kata laluan selaras yang sama.')),
     el('details', {}, el('summary', {}, tr('Terlupa atau nak tukar kata laluan')), el('div', { kelas: 'i-lipat' }, medan(tr('Kata laluan baharu'), k, 'kata', { autocapitalize: 'none', spellcheck: 'false' }), tukar, salah)),
     el('h2', {}, tr('Telefon hilang')), el('p', {}, tr('Padam token telefon itu di GitHub supaya ia tak boleh menyelaras lagi.')), luar(tr('Buka senarai token'), 'https://github.com/settings/personal-access-tokens'),

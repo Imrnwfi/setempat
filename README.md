@@ -20,7 +20,7 @@ Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana 
 - **Tetapan.** Status sambungan GitHub, Cloudflare dan Auphonic, serta versi app, di satu tempat.
 - **Ikon 3D.** Ikon atau logo rata ditukar kepada objek 3D dalam pelayar dengan WebGL2, tanpa AI dan tanpa dihantar ke mana-mana. Bentuk (petak atau bulat), bucu, tebal, kilau dan sudut boleh dilaras. Versi AI ialah pilihan.
 - **Invoice.** Buat, simpan dan muat turun invoice A4 dalam PDF. Maklumat perniagaan, pelanggan dan rekod disimpan dalam pelayar sahaja, dan boleh disandarkan ke fail. Invoice, templat, ikon dan tetapan juga boleh diselaraskan antara peranti melalui repo GitHub private anda sendiri.
-- **Buang Noise.** Bersihkan voice over melalui [Auphonic](https://auphonic.com) dengan API key anda sendiri. Key disimpan dalam pelayar sahaja.
+- **Buang Noise.** Bersihkan voice over melalui [Auphonic](https://auphonic.com) dengan API key anda sendiri. Key disimpan dalam pelayar. Jika anda hidupkan Selaraskan sambungan, ia turut disimpan dalam repo private anda, dikunci dengan kata laluan selaras.
 - **Description YouTube.** Susun tajuk, aplikasi, video berkaitan, link Shopee, link penutup dan hashtag menjadi description sedia tampal.
 - **Tag YouTube.** Jana tag tutorial dan kewangan daripada tajuk video, kemudian salin satu tag atau semuanya. Tag boleh dibuang atau ditambah, dan tag saluran disimpan untuk setiap video. Jika Cloudflare disambung, kata kunci daripada tajuk dihantar untuk mengambil cadangan carian YouTube Malaysia semasa; jika tidak, tag dibina daripada tajuk sahaja.
 

@@ -1,26 +1,30 @@
 // Data alat selain Invoice yang diselaraskan antara peranti: tetapan (localStorage), templat dan ikon sendiri (IndexedDB).
-// API key, bahasa dan draf sengaja tidak termasuk.
+// Bahasa sengaja tidak termasuk. API key hanya disertakan jika suis dalam Tetapan dihidupkan di device ini.
 import { $ } from './util.js';
 import { BULANAN, hariKekal, HARIAN, hariLepas } from './gerak.js';
 import { lapang } from './kemaskini.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { dari64, ke64, naikAset, turunAset } from './selaras.js';
 
-export const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon', 'telegram', 'hari-upload', 'suara-ai'].map((k) => `setempat-${k}`);
+export const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon', 'telegram', 'hari-upload', 'suara-ai', 'huraian-draf', 'skrip'].map((k) => `setempat-${k}`);
 export const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist', 'setempat-ikon-kategori', 'setempat-skrip-senarai', 'setempat-suara-skrip', 'setempat-paid', 'setempat-syarikat']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
-const REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon', 'sejarah'], SEJARAH = 'setempat-views-sejarah';
+const SAMBUNGAN = ['setempat-ai', 'setempat-youtube-key', 'setempat-auphonic-key'], SUIS = 'setempat-selaras-kunci', DRAFTEKS = ['setempat-huraian-draf', 'setempat-skrip'];
+const REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon', 'sejarah', 'draf'], SEJARAH = 'setempat-views-sejarah';
 const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
-let perluMuat = false, tertangguh = false;
+let perluMuat = false, tertangguh = false, adaJauh = false, terus = false; // terus: suis baru dihidupkan, jadi key boleh masuk tanpa kembali ke skrin utama
+// Suis: 'baharu' (dihidupkan, belum selaras), '1' (hidup), 'buang' (ditutup, key belum dibuang dari GitHub) atau tiada.
+const suis = () => baca(SUIS), hidupKunci = () => ['1', 'baharu'].includes(suis()), senaraiKunci = () => (hidupKunci() ? [...TETAPAN, ...SAMBUNGAN] : TETAPAN);
 let aset = { senarai: {}, padam: {} }; // senarai: uid -> { jenis, masa, f, k }. f ialah fail dalam repo, k kuncinya. padam: uid -> masa
 
 const iaUtama = () => ['', '#', '#utama'].includes(location.hash);
-const bolehGuna = () => iaUtama() && lapang();
+const bolehGuna = () => (iaUtama() || (terus && location.hash === '#tetapan')) && lapang();
+const sedangSunting = () => ['#thumbnail', '#poster'].includes(location.hash); // draf yang sedang dibuka tak dihantar atau diganti
 export async function muatAset() { const a = (await semua('selaras')).find((x) => x.id === 'aset'); if (a) aset = { senarai: a.senarai, padam: a.padam }; }
 const simpanAset = () => letakRekod('selaras', { id: 'aset', ...aset });
 
 // Rekod views harian berada dalam localStorage. Di sini setiap hari yang sudah lepas dilayan sebagai satu rekod; hari ini belum muktamad, jadi ia tak dihantar.
 const bacaHari = () => { try { const d = JSON.parse(baca(SEJARAH)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } }, tulisHari = (d) => localStorage.setItem(SEJARAH, JSON.stringify(d));
-const semuaK = async (kedai) => (kedai !== 'sejarah' ? semua(kedai) : Object.entries(bacaHari()).filter(([k, x]) => k < hariLepas(0) && x?.t && x.v).map(([id, x]) => ({ id, uid: `sejarah-${id}`, masa: x.t, v: x.v })));
+const semuaK = async (kedai) => (kedai === 'draf' ? (sedangSunting() ? [] : (await semua('draf')).filter((x) => ['thumbnail', 'poster'].includes(x.id) && x.masa).map((x) => ({ ...x, uid: `draf-${x.id}` }))) : kedai !== 'sejarah' ? semua(kedai) : Object.entries(bacaHari()).filter(([k, x]) => k < hariLepas(0) && x?.t && x.v).map(([id, x]) => ({ id, uid: `sejarah-${id}`, masa: x.t, v: x.v })));
 async function buangK(kedai, id) { if (kedai !== 'sejarah') { await buangRekod(kedai, id); perluMuat = true; return; } const d = bacaHari(); delete d[id]; tulisHari(d); }
 /** Hari lama yang tak lagi disimpan dibuang di semua device. */
 function kemasHari() {
@@ -33,7 +37,7 @@ function kemasHari() {
 export function catat() {
   let r; try { r = JSON.parse(baca(REKOD)) || {}; } catch { r = {}; }
   let ubah = false;
-  for (const k of TETAPAN) { const v = baca(k); if ((r[k]?.v ?? null) !== v) { r[k] = { v, m: r[k] ? Math.max(Date.now(), r[k].m + 1) : 1 }; ubah = true; } }
+  for (const k of senaraiKunci()) { const v = baca(k); if ((r[k]?.v ?? null) !== v) { r[k] = { v, m: r[k] ? Math.max(Date.now(), r[k].m + 1) : 1 }; ubah = true; } }
   if (ubah) tulisRekod(r);
   return { r, ubah };
 }
@@ -48,6 +52,19 @@ function satukan(sini, sana) {
   return sana || sini;
 }
 
+/** Draf yang sudah ada di dua device sebelum bertemu: kedua-dua teks dikekalkan, satu di bawah yang lain. */
+function satukanDraf(sini, sana) {
+  try { const a = JSON.parse(sini) || {}, b = JSON.parse(sana) || {}, h = { ...a, ...b }; for (const k of Object.keys(a)) if (typeof a[k] === 'string' && a[k].trim()) { if (!b[k]?.trim()) h[k] = a[k]; else if (['isi', 'app', 'video'].includes(k) && !b[k].includes(a[k])) h[k] = a[k].includes(b[k]) ? a[k] : `${b[k]}\n\n${a[k]}`; } return JSON.stringify(h); } catch { return sana || sini; }
+}
+/** Suis "Selaraskan sambungan". Bila ditutup, key dibuang daripada fail di GitHub pada selarasan seterusnya; key dalam device ini kekal. */
+export const statusKunci = () => ({ hidup: hidupKunci(), adaJauh });
+export function aturKunci(hidup) {
+  let r; try { r = JSON.parse(baca(REKOD)) || {}; } catch { r = {}; } for (const k of SAMBUNGAN) delete r[k]; tulisRekod(r);
+  terus = hidup; localStorage.setItem(SUIS, hidup ? 'baharu' : 'buang');
+}
+/** Dipanggil selepas selaras berjaya. */
+export const kunciSiap = () => { if (suis() === 'baharu') localStorage.setItem(SUIS, '1'); else if (suis() === 'buang') { localStorage.removeItem(SUIS); adaJauh = false; } };
+
 /** Jadual digabung satu demi satu video, jadi dua device boleh menambah serentak. Yang terkini menang. */
 export function gabungJadual(a, b) {
   const senarai = (t) => { try { const d = JSON.parse(t); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } }, x = senarai(a), y = senarai(b), h = {};
@@ -57,7 +74,9 @@ export function gabungJadual(a, b) {
 /** Gabung bahagian ini dalam fail utama. Tiada sambungan internet di sini. */
 export async function gabungLain(jauh) {
   const { r } = catat(), lain = {}, boleh = bolehGuna(); tertangguh = false;
-  for (const k of TETAPAN) {
+  adaJauh = SAMBUNGAN.some((k) => jauh?.lain?.[k]?.v);
+  if (!suis()) for (const k of SAMBUNGAN) if (jauh?.lain?.[k]) lain[k] = jauh.lain[k]; // device ini tak guna, tapi device lain mungkin guna
+  for (const k of senaraiKunci()) {
     const a = r[k], b = jauh?.lain?.[k], sah = b && (b.v === null || typeof b.v === 'string') && Number(b.m) > 0; lain[k] = a;
     if (JADUAL.includes(k) && sah && b.v && a?.v && a.v !== b.v) {
       const v = gabungJadual(a.v, b.v), jadi = { v, m: v === b.v ? b.m : Math.max(a.m, b.m + 1) };
@@ -65,8 +84,9 @@ export async function gabungLain(jauh) {
     }
     if (JADUAL.includes(k) && sah && b.v && !a?.v) { localStorage.setItem(k, b.v); dispatchEvent(new Event('setempat-jadual')); r[k] = lain[k] = { v: b.v, m: b.m }; continue; }
     if (JADUAL.includes(k) && sah && !b.v) { if (a?.v) r[k] = lain[k] = { v: a.v, m: Math.max(a.m, b.m + 1) }; continue; } // video dipadam satu demi satu, jadi data kosong tak pernah memadam seluruh jadual
+    if (SAMBUNGAN.includes(k) && sah && !b.v && a?.v && suis() === 'baharu') { r[k] = lain[k] = { v: a.v, m: b.m + 1 }; continue; } // baru dihidupkan: key di sini mengisi yang kosong
     if (!sah || (a && a.m > b.m) || (a && a.m === b.m && a.v === b.v)) continue;
-    const baharu = a && a.m === b.m ? { v: satukan(a.v, b.v), m: b.m + 1 } : { v: b.v, m: b.m };
+    const baharu = DRAFTEKS.includes(k) && a?.m === 1 && a.v && b.v ? { v: satukanDraf(a.v, b.v), m: b.m + 1 } : a && a.m === b.m ? { v: satukan(a.v, b.v), m: b.m + 1 } : { v: b.v, m: b.m };
     // Alat yang terbuka memegang nilai lama, jadi tetapan hanya ditukar di skrin utama. Sementara itu nilai jauh dikekalkan.
     if (a?.v === baharu.v) { r[k] = lain[k] = baharu; continue; }
     if (!boleh) { tertangguh = true; lain[k] = { v: b.v, m: b.m }; continue; }
@@ -108,9 +128,10 @@ async function terimaRekod(uid, e, lama) {
   const b = await turunAset(e.f); if (!b) { console.warn('aset tiada', e.f); return; }
   const r = dariTeks(JSON.parse(new TextDecoder().decode(await alir(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.subarray(0, 12) }, await kunciAset(e.k, 'decrypt'), b.subarray(12)), new DecompressionStream('gzip')))));
   if (e.jenis === 'sejarah') { const h = uid.slice(8), d = bacaHari(); if (!/^\d{4}-\d\d-\d\d$/.test(h) || typeof r.v !== 'string' || d[h]?.t >= e.masa) return; d[h] = { t: e.masa, v: r.v }; tulisHari(d); dispatchEvent(new Event('setempat-jadual')); return; }
+  if (e.jenis === 'draf' && !['draf-thumbnail', 'draf-poster'].includes(uid)) return;
   // Id ikon hanya bermakna dalam peranti asal. Gambarnya sudah ada dalam templat.
   for (const i of r.reka?.ikon || []) if (typeof i.ikon === 'number') i.ikon = `j${i.ikon}`;
-  await letakRekod(e.jenis, { ...r, uid, masa: e.masa, ...(lama && { id: lama.id }) }); perluMuat = true;
+  await letakRekod(e.jenis, { ...r, uid, masa: e.masa, ...(e.jenis === 'draf' ? { id: uid.slice(5) } : lama && { id: lama.id }) }); perluMuat = true;
 }
 /** Hantar yang baharu di sini, ambil yang baharu di sana. Memulangkan true jika fail utama perlu dikemas kini. */
 export async function selarasAset() {
@@ -123,7 +144,7 @@ export async function selarasAset() {
       if (!(aset.senarai[x.uid]?.masa >= x.masa)) { await hantarRekod(kedai, x); naik = true; }
     }
   }
-  for (const [uid, e] of Object.entries(aset.senarai)) if (!(ada.get(uid)?.masa >= e.masa)) await terimaRekod(uid, e, ada.get(uid));
+  for (const [uid, e] of Object.entries(aset.senarai)) if (!(ada.get(uid)?.masa >= e.masa) && !(e.jenis === 'draf' && sedangSunting())) await terimaRekod(uid, e, ada.get(uid));
   return naik;
 }
 
@@ -141,6 +162,14 @@ export async function buangBersama(kedai, id) {
   await buangRekod(kedai, id); beritahu();
 }
 
+/** Draf thumbnail atau poster yang dibuang di sini turut dibuang di device lain. */
+export async function buangDrafBersama(id, masa) {
+  await muatAset(); const u = `draf-${id}`; aset.padam[u] = Math.max(Date.now(), (masa || 0) + 1, (aset.senarai[u]?.masa || 0) + 1); delete aset.senarai[u]; await simpanAset();
+}
+let tundaHantar = 0;
+/** Selaraskan selepas berhenti menaip. */
+export const hantarNanti = (lambat = 4000) => { clearTimeout(tundaHantar); tundaHantar = setTimeout(beritahu, lambat); };
+
 /** Muat semula app supaya alat membaca data baharu, hanya di skrin utama dan bila tiada kerja terbuka. */
-export function muatJikaPerlu() { if (perluMuat && bolehGuna() && !$('i-isi').contains(document.activeElement)) { perluMuat = false; location.reload(); } }
+export function muatJikaPerlu() { if (perluMuat && bolehGuna() && !$('i-isi').contains(document.activeElement)) { perluMuat = terus = false; location.reload(); } }
 export const adaTertangguh = () => tertangguh;

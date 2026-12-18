@@ -7,7 +7,7 @@ import { TEMPLAT, TEMPLAT_POSTER } from './templat.js';
 import { bukaWarna, warnaKini, catatWarna, warnaTerkini, petakWarna, keHex } from './warna.js';
 import { potong } from './crop.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
-import { buangBersama, simpanBersama } from './kongsi-data.js';
+import { buangBersama, buangDrafBersama, simpanBersama } from './kongsi-data.js';
 import { sambungan } from './selaras.js';
 
 const MAKS_APP = 3, MAKS_TEKS = 8, MAKS_IKON = 6;
@@ -617,7 +617,7 @@ async function simpanDraf() {
 }
 async function buangDraf(id = M.benda) {
   giliranDraf[id]++; clearTimeout(tundaDraf); tundaDraf = 0; delete draf[id]; tandaDraf[id] = ''; segarDraf();
-  try { await buangRekod('draf', id); } catch { /* simpanan disekat */ }
+  try { const lama = (await semua('draf')).find((x) => x.id === id); await buangRekod('draf', id); if (lama) await buangDrafBersama(id, lama.masa); } catch { /* simpanan disekat */ }
 }
 function segarDraf() {
   const r = draf[M.benda]; $('n-draf').hidden = !r; if (!r) return;
@@ -640,7 +640,10 @@ async function sambungDraf() {
 $('n-sambungdraf').onclick = sambungDraf;
 $('n-buangdraf').onclick = () => buangDraf();
 document.addEventListener('visibilitychange', () => { if (document.hidden && tundaDraf) simpanDraf(); });
-semua('draf').then((x) => { for (const r of x) draf[r.id] ||= r; segarDraf(); }, () => {});
+// Draf dihantar ke device lain selepas keluar dari alat, bukan pada setiap perubahan, supaya repo tak cepat membesar
+let drafDihantar = ''; const masaDraf = () => Object.values(draf).map((r) => r.masa).join();
+addEventListener('hashchange', async () => { if (['#thumbnail', '#poster'].includes(location.hash)) return; if (tundaDraf) await simpanDraf(); const m = masaDraf(); if (m !== drafDihantar) { drafDihantar = m; dispatchEvent(new Event('setempat-ubah')); } });
+semua('draf').then((x) => { for (const r of x) draf[r.id] ||= r; drafDihantar = masaDraf(); segarDraf(); }, () => {});
 
 /* ---------- 4. Simpan ---------- */
 async function eksport() {

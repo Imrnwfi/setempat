@@ -1,6 +1,7 @@
 import { t as tr } from './bahasa.js';
 import { $, bersihNama, muatTurun } from './util.js';
 import { aktifSkrip, bukaSenarai, satuSkrip, tempohBaca } from './skrip.js';
+import { hantarNanti } from './kongsi-data.js';
 import { pasangKongsi } from './kongsi.js';
 
 const isi = $('t-isi'), namaEl = $('t-nama'), mesej = $('t-mesej');
@@ -16,7 +17,7 @@ function segar() {
   $('t-simpan').disabled = $('t-kongsi').disabled = !isi.value;
   kongsi?.semula();
 }
-isi.oninput = () => { if (!mesej.querySelector('button') || isi.value.length > 20) beritahu(''); segar(); };
+isi.oninput = () => { hantarNanti(); if (!mesej.querySelector('button') || isi.value.length > 20) beritahu(''); segar(); };
 $('t-tampal').onclick = async () => {
   try {
     const t = await navigator.clipboard.readText();
@@ -37,7 +38,7 @@ function masuk(id) {
 $('t-kosong').onclick = () => {
   const lama = isi.value, b = document.createElement('button'); b.type = 'button'; b.className = 'pautan'; b.textContent = tr('Undur');
   b.onclick = () => { isi.value = lama + isi.value; beritahu(''); segar(); };
-  isi.value = ''; segar(); beritahu(tr('Teks dikosongkan.'), ' ', b);
+  isi.value = ''; segar(); hantarNanti(8000); beritahu(tr('Teks dikosongkan.'), ' ', b);
 };
 const fail = () => ({ blob: new Blob([isi.value], { type: 'text/plain' }), nama: (bersihNama(namaEl.value.replace(/\.txt$/i, '')) || 'script') + '.txt' });
 kongsi = pasangKongsi($('t-kongsi'), async () => [fail()]);

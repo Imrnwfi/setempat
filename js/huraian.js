@@ -2,6 +2,7 @@
 import { t as tr } from './bahasa.js';
 import { $ } from './util.js';
 import { salin } from './tag.js';
+import { hantarNanti } from './kongsi-data.js';
 
 const HAD = 5000, MAKS_HASHTAG = 60;
 const DRAF = 'setempat-huraian-draf', TETAP = 'setempat-huraian-tetap';
@@ -46,9 +47,9 @@ if (!/[,#]/.test(data.hashtag)) data.hashtag = data.hashtag.trim().split(/\s+/).
 data.hashtag = kemasHashtag(data.hashtag).join(' ');
 for (const k of KOTAK) data[k] = keTeks(k, (TETAP_KOTAK.includes(k) ? simpanan : draf)[k]);
 
-let masa;
+let masa, sedia = false; // sedia: pengguna sudah boleh menaip
 function segar() {
-  tulis(DRAF, { tajuk: data.tajuk, hashtag: data.hashtag, app: data.app, video: data.video });
+  const dulu = JSON.stringify(baca(DRAF)); tulis(DRAF, { tajuk: data.tajuk, hashtag: data.hashtag, app: data.app, video: data.video }); if (sedia && JSON.stringify(baca(DRAF)) !== dulu) hantarNanti();
   tulis(TETAP, { shopee: data.shopee, penutup: data.penutup });
   for (const k of TETAP_KOTAK) { const n = (kemasTeks(data[k]).match(/https?:\/\//gi) || []).length; $(`p-kira-${k}`).textContent = data[k].trim() ? tr('{0} link, default', n) : tr('Belum ditetapkan'); }
   const teks = susun(data), h = kemasHashtag(data.hashtag).length, lebih = teks.length > HAD;
@@ -100,4 +101,4 @@ $('p-baharu').onclick = () => {
   paparSemua(); scrollTo(0, 0);
 };
 for (const k of TETAP_KOTAK) $(`p-kotak-${k}`).open = !data[k].trim();
-paparSemua();
+paparSemua(); sedia = true;

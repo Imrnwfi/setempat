@@ -3,6 +3,7 @@ import { t as tr } from './bahasa.js';
 import { $, bukaBorang, muatTurun, RalatPengguna, nombor } from './util.js';
 import { cariYouTube } from './carian.js';
 import { bacaSalinan, buatSalinan, pulihSalinan } from './salinan.js';
+import { aturKunci, statusKunci } from './kongsi-data.js';
 import { lapang, semakVersi } from './kemaskini.js';
 import { selarasSekarang, statusSelaras } from './invois.js';
 import { alamatAi, bukaSambungAi, putusAi, semakAi } from './jana.js';
@@ -15,25 +16,30 @@ const keadaan = { awan: null, suara: null, video: null }; // null: belum disemak
 let buka = false, giliran = 0;
 const mesej = (e) => { if (e instanceof RalatPengguna) return `${e.message} ${e.cara || ''}`.trim(); console.warn(e); return tr('Tak menjadi. Cuba lagi.'); };
 
-function kad({ tajuk, guna, ada, s, butiran = [], aksi }) {
+function kad({ tajuk, guna, ada, s, butiran = [], aksi, tambah }) {
   const jenis = !ada ? 'tiada' : !s ? 'sedang' : s.baik ? 'baik' : 'salah', teks = !ada ? tr('Belum disambung') : !s ? tr('Menyemak') : s.baik ? tr('Disambungkan') : tr('Ada masalah');
   return buat('section', { className: 'e-kad' }, buat('div', { className: 'e-atas' }, buat('h2', {}, tajuk), buat('span', { className: `e-status ${jenis}` }, teks)), buat('p', { className: 'malap' }, guna),
-    ...butiran.filter(Boolean).map((b) => buat('p', { className: 'e-butir' }, b)), ada && s && !s.baik && buat('p', { className: 'salah', role: 'alert' }, s.teks), buat('div', { className: 's-pautan' }, ...aksi));
+    ...butiran.filter(Boolean).map((b) => buat('p', { className: 'e-butir' }, b)), ada && s && !s.baik && buat('p', { className: 'salah', role: 'alert' }, s.teks), buat('div', { className: 's-pautan' }, ...aksi), tambah);
 }
 const pautan = (teks, href, onclick) => buat('a', { className: 'pautan', href, onclick: onclick || null }, teks), butang = (teks, onclick) => buat('button', { type: 'button', className: 'pautan', onclick }, teks);
 function putus(fn) { // dua tekanan supaya tak terputus secara tak sengaja
   let masa = 0; const b = butang(tr('Putuskan'), () => { if (masa) { clearTimeout(masa); fn(); papar(); return; } b.textContent = tr('Tekan lagi untuk putuskan'); masa = setTimeout(() => { masa = 0; b.textContent = tr('Putuskan'); }, 4000); }); b.classList.add('e-putus'); return b;
 }
+/** Suis: key sambungan dikongsi dengan device lain melalui repo private. */
+function suisKunci() {
+  const k = statusKunci(), i = buat('input', { type: 'checkbox', checked: k.hidup, id: 'e-suiskunci', onchange: () => { try { aturKunci(i.checked); } catch { i.checked = !i.checked; return; } papar(); selarasSekarang(); } }); i.setAttribute('role', 'switch');
+  return buat('label', { className: 'e-suis' }, buat('span', {}, buat('b', {}, tr('Selaraskan sambungan')), buat('small', {}, k.hidup ? tr('Cloudflare, YouTube dan Auphonic sama di semua device yang suisnya hidup. Putuskan di sini, semua turut terputus.') : k.adaJauh ? tr('Sambungan dari device lain sudah ada. Hidupkan untuk guna di sini.') : tr('Guna Cloudflare, YouTube dan Auphonic di device lain tanpa isi semula. Key dikunci dengan kata laluan selaras.'))), i);
+}
 function papar() {
   if (!buka) return; const g = statusSelaras(), ai = alamatAi(), au = akaunAuphonic(), tg = channel();
   $('e-senarai').replaceChildren(
     kad({ tajuk: 'GitHub', guna: tr('Selaraskan invoice, jadual, templat dan tetapan antara device.'), ada: g.ada, s: g.sedang ? null : { baik: !g.ralat, teks: g.ralat }, butiran: g.ada ? [g.tempat, !g.ralat && g.teks] : [],
-      aksi: g.ada ? [butang(tr('Selaraskan sekarang'), selarasSekarang), pautan(tr('Urus'), '#invois/selaras')] : [pautan(tr('Sambung'), '#invois/selaras')] }),
+      aksi: g.ada ? [butang(tr('Selaraskan sekarang'), selarasSekarang), pautan(tr('Urus'), '#invois/selaras')] : [pautan(tr('Sambung'), '#invois/selaras')], tambah: g.ada && suisKunci() }),
     kad({ tajuk: 'Cloudflare', guna: tr('Untuk Jana Gambar, Tag YouTube, Telegram dan Suara AI.'), ada: !!ai, s: keadaan.awan, butiran: ai ? [ai, keadaan.awan?.baik && keadaan.awan.teks] : [],
       aksi: ai ? [butang(tr('Semak'), semakAwan), putus(() => { putusAi(); keadaan.awan = null; })] : [pautan(tr('Sambung'), '#jana', bukaSambungAi)] }),
     kad({ tajuk: 'YouTube', guna: tr('Untuk views, tajuk dan tarikh video dalam Trend.'), ada: !!kunciYouTube(), s: keadaan.video, butiran: [],
       aksi: kunciYouTube() ? [butang(tr('Semak'), semakVideo), putus(() => { putusYouTube(); keadaan.video = null; })] : [butang(tr('Sambung'), bukaYouTube)] }),
-    kad({ tajuk: 'Auphonic', guna: tr('Untuk Buang Noise. Perlu diisi di setiap device.'), ada: !!au, s: keadaan.suara, butiran: [keadaan.suara?.baik && keadaan.suara.teks],
+    kad({ tajuk: 'Auphonic', guna: tr('Untuk Buang Noise.'), ada: !!au, s: keadaan.suara, butiran: [keadaan.suara?.baik && keadaan.suara.teks],
       aksi: au ? [butang(tr('Semak'), semakSuara), putus(() => { putusAuphonic(); keadaan.suara = null; })] : [pautan(tr('Sambung'), '#noise')] }),
     kad({ tajuk: 'Telegram', guna: tr('Untuk simpan skrip Rakam Suara dalam channel awak.'), ada: !!tg, s: { baik: true }, butiran: tg ? [tg.nama] : [],
       aksi: tg ? [butang(tr('Tukar channel'), () => bukaTelegram(papar)), putus(putusTelegram)] : [butang(tr('Sambung'), () => bukaTelegram(papar))] }));
