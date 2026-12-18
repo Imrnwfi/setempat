@@ -193,7 +193,7 @@ async function bukaVid(fail, isyarat) {
   return g;
 }
 
-function pilihMime(lutsinar) {
+export function pilihMime(lutsinar) {
   const webm = ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
   const mp4 = ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4'];
   const senarai = lutsinar ? (safari ? [] : webm) : [...mp4, ...webm];

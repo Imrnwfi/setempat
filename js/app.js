@@ -68,6 +68,7 @@ async function bukaTerima() {
   $('r-pilih').hidden = false;
   $('r-latar').onclick = () => { pergi('latar-video'); bukaLatar(f); };
   $('r-gambar').onclick = () => { pergi('video'); bukaKeGambar(f); };
+  $('r-sensor').onclick = () => { pergi('sensor'); bukaSensor(f); };
 }
 function tukar() { laluan(); if (location.hash === '#terima') bukaTerima(); }
 addEventListener('hashchange', tukar);

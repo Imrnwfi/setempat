@@ -92,7 +92,7 @@ export async function keMasa(video, t, isyarat) {
 }
 
 /** Buka video dan tolak yang melebihi had. Memulangkan tempoh dalam saat. */
-export async function bukaVideo(video, fail, isyarat) {
+export async function bukaVideo(video, fail, isyarat, had = HAD_SAAT) {
   if (video.src) URL.revokeObjectURL(video.src);
   const sedia = tunggu(video, 'loadedmetadata', 30000, isyarat);
   video.src = URL.createObjectURL(fail);
@@ -114,8 +114,8 @@ export async function bukaVideo(video, fail, isyarat) {
     await keMasa(video, 0, isyarat);
   }
   const tempoh = video.duration;
-  if (tempoh > HAD_SAAT + 0.1) {
-    throw new RalatPengguna(tr('Video ini {0} saat. Hadnya {1} saat.', nombor(tempoh, tempoh < 21 ? 1 : 0), HAD_SAAT), tr('Pendekkan video dalam galeri telefon dahulu, atau pilih video lain.'));
+  if (tempoh > had + 0.1) {
+    throw new RalatPengguna(tr('Video ini {0} saat. Hadnya {1} saat.', nombor(tempoh, tempoh < 21 ? 1 : 0), had), tr('Pendekkan video dalam galeri telefon dahulu, atau pilih video lain.'));
   }
   return tempoh;
 }

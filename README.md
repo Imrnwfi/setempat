@@ -11,6 +11,7 @@ Alat fail yang berjalan dalam pelayar. Fail anda tidak dimuat naik ke mana-mana 
 - **Teks ke .txt.** Tampal teks, beri nama dan simpan.
 - **Thumbnail YouTube.** Latar kabur, teks Luckiest Guy dengan outline, shadow dan glow, dan screenshot app dalam tangan kiri, tangan kanan atau bingkai telefon. Kedudukan siap ada dalam `js/templat.js`. Setiap langkah boleh disimpan sebagai default.
 - **Auto Sensor.** Crop screenshot, kemudian app membaca teksnya dalam pelayar dan mengaburkan atau membuang nama, no. IC, telefon, emel, alamat, no. akaun dan jumlah RM. Sentiasa semak hasilnya.
+  Untuk video sehingga 3 minit, maklumat yang dijumpai dijejak pada setiap bingkai, jadi ia terus ditutup walaupun skrin diskrol.
 - **Draf.** Thumbnail dan poster yang belum siap disimpan sendiri dalam pelayar, dan boleh disambung kemudian.
 - **Jana Gambar.** Teks kepada gambar melalui Cloudflare Workers AI dalam akaun anda sendiri. Hanya arahan dan gambar rujukan (jika dipilih) dihantar. Kod penghubung ada dalam `pekerja-ai/`.
 - **Rakam Suara.** Rakam voice over sambil membaca skrip yang bergerak, simpan sebagai WAV atau hantar ke Buang Noise. Skrip boleh disimpan dalam channel Telegram anda melalui penghubung Cloudflare (token bot sebagai rahsia `TELEGRAM_BOT`) dan diimport dalam Teks ke .txt.

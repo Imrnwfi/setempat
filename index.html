@@ -58,6 +58,7 @@
     <p class="besar">Nak buat apa dengan video ini?</p><p class="malap" id="r-nama"></p>
     <div class="terima-petak"><button type="button" id="r-latar" class="petak-video"><b>Buang latar video</b><img src="ikon/petak-video.svg" alt="" width="160" height="90"></button>
     <button type="button" id="r-gambar" class="petak-gambar"><b>Video ke gambar</b><img src="ikon/petak-gambar.svg" alt="" width="160" height="90"></button></div>
+    <button type="button" id="r-sensor" class="btn dua">Sensor maklumat peribadi</button>
   </div>
 </section>
 
@@ -179,16 +180,30 @@
 <!-- Auto Sensor -->
 <section id="sensor" class="alat" data-keadaan="mula" hidden>
   <div class="s-pentas bila-hasil" id="s-pentas"><div id="s-isi"><canvas id="s-kanvas" role="img" aria-label="Screenshot dengan maklumat ditutup"></canvas><div id="s-lapis" aria-hidden="true"></div></div></div>
+  <div class="s-pentas bila-filem" id="sv-pentas"><div id="sv-isi"><canvas id="sv-kanvas" role="img" aria-label="Video dengan maklumat ditutup"></canvas><div id="sv-lapis" aria-hidden="true"></div></div></div>
   <div class="panel">
     <div class="bila-mula timbun">
       <img class="s-contoh" src="ikon/petak-sensor.svg" alt="" width="160" height="90">
-      <p class="besar">Pilih screenshot untuk disensor.</p>
+      <p class="besar">Pilih screenshot atau video untuk disensor.</p>
       <p class="malap">App cari nama, no. IC, telefon, emel, alamat, no. akaun dan jumlah RM. Fail diproses dalam pelayar ini dan tidak dimuat naik.</p>
       <label class="btn">Pilih screenshot<input id="s-fail" type="file" accept="image/*"></label>
+      <label class="btn dua">Pilih video<input id="sv-fail" type="file" accept="video/*"></label>
+      <p class="malap">Video sehingga 3 minit. Maklumat dijejak walaupun skrin diskrol.</p>
     </div>
     <div class="bila-kerja timbun">
       <p class="besar" id="s-status" role="status"></p><progress id="s-maju" max="1" value="0" aria-label="Kemajuan"></progress><p class="malap" id="s-nota"></p>
       <button type="button" class="btn dua" id="s-batal">Batalkan</button>
+    </div>
+    <div class="bila-filem s-susun">
+      <div class="sv-kawal"><button type="button" id="sv-main" aria-label="Mainkan"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mula" d="M8 5.5V18.5L19 12Z"/><path class="henti" d="M8 6V18M16 6V18"/></svg></button><input type="range" id="sv-luncur" min="0" max="1" step="0.01" value="0" aria-label="Kedudukan video"><output id="sv-masa"></output></div>
+      <p class="salah" id="sv-gagal" hidden>Pengesanan automatik tak dapat dijalankan. Semak internet dan cuba lagi, atau seret pada video untuk tutup sendiri.</p>
+      <p class="besar" id="sv-tajuk" role="status"></p>
+      <div class="pilih" role="group" aria-label="Cara tutup"><label><input type="radio" name="svcara" value="blur" checked><span>Blur</span></label><label><input type="radio" name="svcara" value="buang"><span>Buang</span></label></div>
+      <p class="malap">Hentikan video, kemudian tekan kotak untuk batalkan atau seret untuk tambah. Kotak baharu turut mengikut gerakan.</p>
+      <div id="sv-jenis"></div>
+      <p class="tebal">Tonton sekali sehingga habis sebelum terbitkan. App mungkin terlepas sesuatu.</p>
+      <div class="s-pautan"><button type="button" class="pautan" data-semula>Pilih video lain</button></div>
+      <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="sv-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="sv-turun">Simpan video</button></div>
     </div>
     <div class="bila-hasil s-susun">
       <p class="salah" id="s-gagal" hidden>Pengesanan automatik tak dapat dijalankan. Semak internet dan cuba lagi, atau seret pada gambar untuk tutup sendiri.</p>

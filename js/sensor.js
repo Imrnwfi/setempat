@@ -4,6 +4,8 @@ import { $, RalatPengguna, keadaan, tunjukRalat, namaAsas, muatTurun, keBlob } f
 import { bacaTsv, gabung, cariPeribadi } from './kesan.js';
 import { pasangKongsi } from './kongsi.js';
 import { potong } from './crop.js';
+import { iaVideo } from './terima.js';
+import { batalVideo, bukaSensorVideo } from './sensor-video.js';
 
 const seksyen = $('sensor'), pentas = $('s-pentas'), isi = $('s-isi'), kanvas = $('s-kanvas'), lapis = $('s-lapis');
 const ASAS = new URL('../', import.meta.url).href;
@@ -49,7 +51,8 @@ async function buka(f) {
 function status(t, nota, maju) { $('s-status').textContent = t; $('s-nota').textContent = nota; if (maju === null) $('s-maju').removeAttribute('value'); else $('s-maju').value = maju; }
 
 export async function bukaSensor(f) {
-  henti?.abort(); const kerja = henti = new AbortController(), { signal } = kerja;
+  if (iaVideo(f)) { henti?.abort(); bukaSensorVideo(f); return; }
+  batalVideo(); seksyen.dataset.fail = 'gambar'; henti?.abort(); const kerja = henti = new AbortController(), { signal } = kerja;
   const dulu = seksyen.dataset.keadaan === 'hasil' ? 'hasil' : 'mula'; // dipulangkan jika crop dibatalkan
   status(tr('Membuka fail'), '', null); keadaan(seksyen, 'kerja');
   try {
@@ -184,6 +187,6 @@ const namaFail = (j) => `${namaAsas(fail.name)}-sensor.${j === 'image/jpeg' ? 'j
 async function hasil() { lukis(); const j = fail.type === 'image/jpeg' ? 'image/jpeg' : 'image/png'; return { blob: await keBlob(kanvas, j, 0.93), nama: namaFail(j) }; }
 const kongsi = pasangKongsi($('s-kongsi'), async () => [await hasil()]);
 $('s-turun').onclick = async () => { const h = await hasil(); muatTurun(h.blob, h.nama); };
-$('s-batal').onclick = () => { henti?.abort(); henti = null; keadaan(seksyen, 'mula'); };
+$('s-batal').onclick = () => { if (batalVideo()) return; henti?.abort(); henti = null; keadaan(seksyen, 'mula'); };
 $('s-fail').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) bukaSensor(f); };
-for (const b of seksyen.querySelectorAll('[data-semula]')) b.onclick = () => $('s-fail').click();
+for (const b of seksyen.querySelectorAll('[data-semula]')) b.onclick = () => $(seksyen.dataset.fail === 'video' ? 'sv-fail' : 's-fail').click();
