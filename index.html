@@ -19,7 +19,7 @@
 <header class="atas">
   <a class="balik" href="#utama" aria-label="Kembali ke semua alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
   <img class="logo" src="ikon/ikon.svg" alt="" width="34" height="34">
-  <h1 id="tajuk">Setempat</h1><div id="sa-baki" role="img" hidden><small><span>Baki kredit</span><span id="sa-tolak"></span></small><b>0</b></div>
+  <h1 id="tajuk">Setempat</h1><div id="sa-baki" role="img" hidden><small><span>Baki kredit</span><span id="sa-tolak"></span></small><b>0</b></div><button type="button" id="r-segar" hidden><span id="r-masaviews"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button>
   <a id="u-selaras" href="#invois/selaras" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5H17A4.3 4.3 0 0 0 17.6 9.9A6 6 0 0 0 6.1 10.2A4.2 4.2 0 0 0 7 18.5Z"/><path class="u-siap" d="M9 13.6L11.3 15.8L15.2 11.6"/><path class="u-gagal" d="M12 10.4V13.2M12 15.8V15.9"/><path class="u-sedang" d="M8.6 14.2V14.3M12 14.2V14.3M15.4 14.2V14.3"/></svg></a>
   <a id="u-tetapan" href="#tetapan" aria-label="Tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H11M17 7H21M3 17H7M13 17H21"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg></a>
   <span id="langkah-kini" aria-hidden="true"></span>
@@ -352,6 +352,7 @@
     <div id="r-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Tampal link video YouTube dan pilih kategori. App kira kategori mana yang paling banyak video, paling tinggi views dan tengah naik.</p></div>
     <div id="r-ada">
       <div class="r-alat"><span class="pl"><select id="r-tempoh" aria-label="Tempoh"><option value="7" selected>7 hari</option><option value="30">30 hari</option><option value="0">Semua masa</option></select></span><div id="r-lihat" role="group" aria-label="Paparan Trend"><label><input type="radio" name="rlihat" value="senarai" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6H20M8.5 12H20M8.5 18H20M4 6H4.1M4 12H4.1M4 18H4.1"/></svg>Senarai</span></label><label><input type="radio" name="rlihat" value="gelembung"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="10" r="5.5"/><circle cx="17.5" cy="16" r="3.5"/><circle cx="17.5" cy="6" r="1.8"/></svg>Gelembung</span></label></div></div>
+      <p class="salah" id="r-ralatviews" role="alert" hidden></p>
       <div id="r-atas"><section id="r-wira" class="kad"><div id="r-jumlah"></div><div id="r-graf"><div id="r-bar" aria-hidden="true"></div><small id="r-labelbar"></small></div><p id="r-gerak" hidden></p><div id="r-garis" hidden></div></section>
       <div id="r-kad"><section id="r-juara" class="kad"></section><section id="r-tinggi" class="kad"></section></div><section id="r-naik" class="kad" hidden></section></div>
       <div id="r-sambung" class="kad"><p>Nak lihat views? Sambungkan YouTube sekali sahaja, percuma.</p><button type="button" class="pautan" id="r-sambungkan">Sambung YouTube</button></div>
@@ -363,8 +364,6 @@
       <section id="r-panel" class="kad" aria-live="polite" hidden></section>
       <div id="r-senarai"></div>
       <section id="r-versi" class="kad" hidden></section><section id="r-waktu" class="kad" hidden></section>
-      <div id="r-bawahviews"><p class="malap" id="r-masaviews" role="status"></p><button type="button" class="pautan" id="r-segar">Kemas kini views</button></div>
-      <p class="salah" id="r-ralatviews" role="alert" hidden></p>
       <button type="button" id="r-main" hidden><span>Playlist yang diikuti</span><b id="r-bilmain"></b></button>
       <p class="malap r-nota" id="r-nota"></p>
     </div>

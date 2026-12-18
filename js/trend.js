@@ -86,10 +86,12 @@ async function ambilTajuk(kunci) {
 const dialogP = $('p-dialog'), aktifMain = () => Object.entries(bacaObjek(IKUT)).filter(([, x]) => !x.padam && x.kategori).sort((a, b) => a[1].tajuk.localeCompare(b[1].tajuk));
 const rekodVideo = (x, kategori, app, tarikh) => { const sah = !Number.isNaN(+x.tarikh); return { p: 0, url: `https://www.youtube.com/watch?v=${x.id}`, app, kategori, tarikh: sah ? tempatan(x.tarikh) : tarikh, tajuk: x.tajuk.slice(0, 150), saluran: x.saluran.slice(0, 80), ...(sah && { rasmi: 1 }), dibuat: Date.now() }; };
 let sedangMain = false;
+/** Icon di kepala berpusing sehingga views dan playlist kedua-duanya siap. */
+function tandaSegar() { const b = $('r-segar'); b.disabled = !!(sedang || sedangMain); b.classList.toggle('pusing', b.disabled); }
 /** Baca semula playlist yang diikuti, paling kerap sejam sekali. Hanya video yang belum pernah dilihat diproses, jadi video yang dipadam pengguna tak kembali. */
 async function semakMain(paksa) {
   if (sedangMain || !kunciYouTube() || !navigator.onLine) return; const s0 = bacaObjek(SEMAKAN), senarai = aktifMain().filter(([id]) => paksa || !(Date.now() - (s0[id]?.t || 0) < JAM)); if (!senarai.length) return;
-  sedangMain = true; if (dialogP.open) paparSenaraiMain(); const tambah = [], ubah = new Map(), daripada = new Set();
+  sedangMain = true; tandaSegar(); if (dialogP.open) paparSenaraiMain(); const tambah = [], ubah = new Map(), daripada = new Set();
   for (const [id] of senarai) {
     let h = null, salah = ''; try { h = await dataPlaylist(id); } catch (e) { if (!(e instanceof RalatPengguna)) console.warn('playlist', e); salah = e instanceof RalatPengguna ? `${e.message} ${e.cara || ''}`.trim() : tr('Tak menjadi. Cuba lagi.'); }
     const s = bacaObjek(SEMAKAN); s[id] = { t: Date.now(), ralat: salah }; try { localStorage.setItem(SEMAKAN, JSON.stringify(s)); } catch { /* simpanan disekat */ }
@@ -99,7 +101,7 @@ async function semakMain(paksa) {
     if (perlu.length && !tulis((d) => { for (const x of perlu) { const k = `yt:${x.id}`, y = d[k]; if (y) { if (!ubah.has(k) && !tambah.includes(k)) ubah.set(k, y); d[k] = { ...y, kategori: cantum(y.kategori, p.kategori), app: cantum(y.app, p.app), m: cap(y) }; } else { tambah.push(k); d[k] = { ...rekodVideo(x, p.kategori, p.app, hariLepas(0)), m: cap() }; } daripada.add(h.tajuk || p.tajuk); } })) break; // simpanan penuh: cuba lagi nanti
     tulis((d) => { if (d[id] && !d[id].padam) d[id] = { ...d[id], tajuk: h.tajuk || d[id].tajuk, lihat: [...new Set([...(d[id].lihat || []), ...baharu.map((x) => x.id)])], m: cap(d[id]) }; }, IKUT);
   }
-  sedangMain = false; if (dialogP.open) paparSenaraiMain(); const n = tambah.length + ubah.size; if (!n) return;
+  sedangMain = false; tandaSegar(); if (dialogP.open) paparSenaraiMain(); const n = tambah.length + ubah.size; if (!n) return;
   undur(daripada.size > 1 ? tr('{0} baharu daripada {1} playlist.', video(n), daripada.size) : tr('{0} baharu daripada playlist {1}.', video(n), [...daripada][0]), () => tulis((d) => { for (const k of tambah) if (d[k]) d[k] = { padam: 1, m: cap(d[k]) }; for (const [k, y] of ubah) if (d[k] && !d[k].padam) d[k] = { ...d[k], kategori: y.kategori, app: y.app, m: cap(d[k]) }; })); ambilViews();
 }
 function paparSenaraiMain() {
@@ -343,8 +345,9 @@ export function paparTrend() {
   else if (gerak) $('r-gerak').replaceChildren(buat('b', {}, tandaViews(semuaGerak.baru)), buat('span', {}, sejak), ...[peratus(semuaGerak.peratus)].filter(Boolean));
   paparNaik(gerak, ada, n, sejak); paparVersi(gerak, ada, n); paparWaktu(ada);
   const g = baldi(ada), puncak = Math.max(1, ...g.n); $('r-labelbar').textContent = g.label; $('r-bar').replaceChildren(...g.n.map((n, i) => { const b = buat('i', { className: i === g.n.length - 1 ? 'kini' : '' }, buat('b', {}, n ? String(n) : '')); b.style.height = `${Math.max(4, n / puncak * 100)}%`; return b; }));
-  $('r-susun').parentElement.hidden = !tahu && !gerak; $('r-sambung').hidden = adaKunci; $('r-bawahviews').hidden = !adaKunci; const t = masaViews(), w = new Date(t), b = $('r-segar'); b.disabled = sedang; b.textContent = sedang ? tr('Mengambil views') : tr('Kemas kini views');
-  $('r-masaviews').textContent = t ? tr('Views dikemas kini {0}', `${tempatan(w) === hariLepas(0) ? '' : `${tarikhTeks(tempatan(w))}, `}${String(w.getHours()).padStart(2, '0')}:${String(w.getMinutes()).padStart(2, '0')}`) : ''; $('r-ralatviews').textContent = ralatViews; $('r-ralatviews').hidden = !ralatViews;
+  $('r-susun').parentElement.hidden = !tahu && !gerak; $('r-sambung').hidden = adaKunci; const t = masaViews(), w = new Date(t), b = $('r-segar'), jam = `${String(w.getHours()).padStart(2, '0')}:${String(w.getMinutes()).padStart(2, '0')}`, hariIni = tempatan(w) === hariLepas(0); b.hidden = !adaKunci; tandaSegar();
+  // Di kepala: jam jika hari ini, tarikh jika lebih lama. Pembaca skrin dapat ayat penuh.
+  $('r-masaviews').textContent = !t ? '' : hariIni ? jam : tarikhTeks(tempatan(w)); b.ariaLabel = sedang ? tr('Mengambil views') : [tr('Kemas kini views'), t && tr('Views dikemas kini {0}', `${hariIni ? '' : `${tarikhTeks(tempatan(w))}, `}${jam}`)].filter(Boolean).join('. '); $('r-ralatviews').textContent = ralatViews; $('r-ralatviews').hidden = !ralatViews;
   const urut = [...senarai].sort((a, c) => nilai(c) - nilai(a) || c.jumlah - a.jumlah || a.nama.localeCompare(c.nama)), besar = Math.max(0, ...urut.map(nilai)), warna = petaWarna(ikut), bulat = lihat === 'gelembung' && urut.length > 0, tanpa = ikut === 'app' ? dalam.filter(([, x]) => !pecah(x.app).length).length : 0, berbilang = dalam.filter(([, x]) => pecah(x[ikut]).length > 1).length, hilang = adaKunci && !sedang ? jumlah - tahu : 0;
   for (const r of document.querySelectorAll('[name=rlihat]')) r.checked = r.value === lihat;
   $('r-atas').hidden = bulat; $('r-senarai').hidden = bulat; $('r-gelembung').hidden = $('r-panel').hidden = $('r-soal').hidden = !bulat; let lebih = 0;
@@ -357,7 +360,7 @@ $('r-tempoh').onchange = (e) => { tamatPilih(); tempoh = Number(e.target.value);
 for (const k of ['r-tempoh', 'r-ikut', 'r-susun']) hiasMenu($(k));
 for (const r of document.querySelectorAll('[name=rlihat]')) r.onchange = () => { tamatPilih(); lihat = r.value; try { localStorage.setItem(LIHAT, lihat); } catch { /* simpanan disekat */ } paparTrend(); };
 let lebarLama = innerWidth; addEventListener('resize', () => { if (innerWidth !== lebarLama) { lebarLama = innerWidth; if (lihat === 'gelembung' && !$('j-trend').hidden) paparTrend(); } });
-$('r-segar').onclick = () => ambilViews(true); $('r-sambungkan').onclick = bukaYouTube;
+$('r-segar').onclick = async () => { await ambilViews(true); if (!ralatViews) semakMain(true); }; $('r-sambungkan').onclick = bukaYouTube; // views dahulu; video baharu daripada playlist diambil viewsnya selepas itu
 
 /* ---------- Borang ---------- */
 let kini = null, kategoriAuto = '';
