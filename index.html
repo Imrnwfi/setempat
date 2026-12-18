@@ -87,7 +87,7 @@
       <p class="besar" id="l-status" role="status"></p>
       <progress id="l-maju" max="1" value="0" aria-label="Kemajuan"></progress>
       <p class="malap" id="l-nota"></p>
-      <button type="button" class="btn dua" id="l-batal">Batalkan</button>
+      <button type="button" class="btn dua" id="l-batal">Batal</button>
     </div>
     <div class="bila-kemas timbun">
       <p class="malap">Sapu dengan satu jari. Cubit dengan dua jari untuk zum.</p>
@@ -108,7 +108,7 @@
         <label><input type="color" id="l-warnalain" value="#f2be3a">Pilih warna</label>
       </div></fieldset>
       <p class="malap" id="l-amaran" hidden></p>
-      <div class="sebaris"><button type="button" class="btn dua" id="l-kemas">Kemas dengan jari</button><button type="button" class="btn dua" data-semula>Pilih fail lain</button></div>
+      <div class="s-pautan"><button type="button" class="pautan" id="l-kemas">Kemas dengan jari</button><button type="button" class="pautan" data-semula>Pilih fail lain</button></div>
       <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="l-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="l-turun">Muat turun</button></div>
     </div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih fail lain</button></div>
@@ -128,7 +128,7 @@
       <p class="malap">Fail diproses dalam pelayar ini dan tidak dimuat naik.</p>
       <label class="btn">Pilih video<input id="v-fail" type="file" accept="video/*"></label>
     </div>
-    <div class="bila-kerja timbun"><p class="besar" id="v-status" role="status"></p><progress id="v-maju" max="1" value="0" aria-label="Kemajuan"></progress><button type="button" class="btn dua" id="v-batal">Batalkan</button></div>
+    <div class="bila-kerja timbun"><p class="besar" id="v-status" role="status"></p><progress id="v-maju" max="1" value="0" aria-label="Kemajuan"></progress><button type="button" class="btn dua" id="v-batal">Batal</button></div>
     <div class="bila-hasil timbun">
       <div class="baris"><p id="v-kira" role="status"></p><button type="button" class="pautan kanan" id="v-semua">Pilih semua</button></div>
       <p class="malap" id="v-info"></p>
@@ -136,7 +136,7 @@
         <label><input type="radio" name="jarak" value="0.5"><span>0,5 saat</span></label><label><input type="radio" name="jarak" value="1" checked><span>1 saat</span></label><label><input type="radio" name="jarak" value="2"><span>2 saat</span></label></div></fieldset>
       <fieldset><legend>Simpan sebagai</legend><div class="pilih">
         <label><input type="radio" name="format" value="jpeg" checked><span>JPG</span></label><label><input type="radio" name="format" value="png"><span>PNG</span></label><label id="v-webp"><input type="radio" name="format" value="webp"><span>WebP</span></label></div></fieldset>
-      <button type="button" class="btn dua" data-semula>Pilih video lain</button>
+      <div class="s-pautan"><button type="button" class="pautan" data-semula>Pilih video lain</button></div>
       <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="v-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="v-turun">Muat turun</button></div>
     </div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih video lain</button></div>
@@ -147,7 +147,7 @@
 <section id="teks" class="alat" hidden>
   <textarea id="t-isi" aria-label="Teks anda" placeholder="Tampal atau taip teks di sini"></textarea>
   <div class="panel biru">
-    <div class="baris"><button type="button" class="pautan" id="t-import">Import skrip</button><button type="button" class="pautan" id="t-tampal">Tampal</button><button type="button" class="pautan" id="t-kosong">Kosongkan</button><span class="malap" id="t-kira">0 perkataan</span></div>
+    <div class="baris"><button type="button" class="pautan" id="t-import">Import skrip</button><button type="button" class="pautan" id="t-tampal">Tampal</button><span class="malap" id="t-kira">0 perkataan</span><button type="button" class="kosongkan" id="t-kosong" aria-label="Kosongkan teks"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4.5H15V7M6.5 7L7.5 20H16.5L17.5 7M10.3 11V16M13.7 11V16"/></svg></button></div>
     <label class="medan">Nama fail<span><input id="t-nama" type="text" value="script" autocomplete="off" spellcheck="false"><b>.txt</b></span></label>
     <p id="t-mesej" role="status" class="malap" hidden></p>
     <div class="berdua"><button type="button" class="btn dua kongsi" id="t-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="t-simpan" disabled>Simpan fail .txt</button></div>
@@ -193,7 +193,7 @@
     </div>
     <div class="bila-kerja timbun">
       <p class="besar" id="s-status" role="status"></p><progress id="s-maju" max="1" value="0" aria-label="Kemajuan"></progress><p class="malap" id="s-nota"></p>
-      <button type="button" class="btn dua" id="s-batal">Batalkan</button>
+      <button type="button" class="btn dua" id="s-batal">Batal</button>
     </div>
     <div class="bila-filem s-susun">
       <div class="sv-kawal"><button type="button" id="sv-main" aria-label="Mainkan"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="mula" d="M8 5.5V18.5L19 12Z"/><path class="henti" d="M8 6V18M16 6V18"/></svg></button><input type="range" id="sv-luncur" min="0" max="1" step="0.01" value="0" aria-label="Kedudukan video"><output id="sv-masa"></output></div>
@@ -255,7 +255,7 @@
       <button type="button" class="pautan kiri" data-semula>Pilih audio lain</button>
       <div class="bawah"><button type="button" class="btn" id="a-mula">Hantar dan buang noise</button></div>
     </div>
-    <div class="bila-kerja timbun"><p class="besar" id="a-status" role="status"></p><progress id="a-maju" max="1" value="0" aria-label="Kemajuan"></progress><p class="malap" id="a-nota"></p><button type="button" class="btn dua" id="a-batal">Batalkan</button></div>
+    <div class="bila-kerja timbun"><p class="besar" id="a-status" role="status"></p><progress id="a-maju" max="1" value="0" aria-label="Kemajuan"></progress><p class="malap" id="a-nota"></p><button type="button" class="btn dua" id="a-batal">Batal</button></div>
     <div class="bila-hasil timbun">
       <div id="a-banding"><p class="tebal">Dengar</p><div class="pilih"><label><input type="radio" name="adengar" value="asal"><span>Asal</span></label><label><input type="radio" name="adengar" value="hasil" checked><span>Hasil</span></label></div></div>
       <p class="malap" id="a-siap"></p><p class="malap" id="a-terus" hidden>Muat turun terus dari pelayan Auphonic. Kalau audio terbuka dalam tab baharu, tekan menu tiga titik dan pilih muat turun.</p><p class="malap" data-jingle hidden>Akaun percuma: Auphonic menambah jingle pada hasil.</p>
@@ -284,7 +284,7 @@
       <li><b>Simpan key di Cloudflare</b><p>Buka worker setempat-ai, kemudian Settings, Variables and Secrets. Tambah Secret bernama ELEVENLABS dan tampal key di situ.</p></li></ol><button type="button" class="btn" id="sa-semak">Semak sambungan</button></div>
     <div id="sa-isi" class="timbun" hidden>
       <div class="sa-baris"><button type="button" class="pautan" id="sa-import">Import skrip</button><button type="button" class="pautan" id="sa-audio" hidden>Audio saya</button></div>
-      <div id="sa-kotakskrip"><label class="medan">Skrip<textarea id="sa-skrip" placeholder="Tulis atau tampal skrip di sini"></textarea></label><button type="button" id="sa-kosongkan" aria-label="Kosongkan skrip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4.5H15V7M6.5 7L7.5 20H16.5L17.5 7M10.3 11V16M13.7 11V16"/></svg></button></div>
+      <div id="sa-kotakskrip"><label class="medan">Skrip<textarea id="sa-skrip" placeholder="Tulis atau tampal skrip di sini"></textarea></label><button type="button" class="kosongkan" id="sa-kosongkan" aria-label="Kosongkan skrip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4.5H15V7M6.5 7L7.5 20H16.5L17.5 7M10.3 11V16M13.7 11V16"/></svg></button></div>
       <div id="sa-intonasi" class="sa-baris"><button type="button" class="pautan" id="sa-tambahtag">Tambah intonasi</button><button type="button" class="pautan" id="sa-buangtag" hidden>Buang intonasi</button></div>
       <p class="malap" id="sa-petuatag" hidden>Tag dalam kurungan jadi arahan nada dan tak dibaca. Awak boleh ubah atau padam.</p>
       <p class="malap" id="sa-mesej" role="status" hidden></p>
@@ -356,7 +356,7 @@
       <p class="salah" id="r-ralatviews" role="alert" hidden></p>
       <div id="r-atas"><section id="r-wira" class="kad"><div id="r-jumlah"></div><div id="r-graf"><div id="r-bar" aria-hidden="true"></div><small id="r-labelbar"></small></div><p id="r-gerak" hidden></p><div id="r-garis" hidden></div></section>
       <div id="r-kad"><section id="r-juara" class="kad"></section><section id="r-tinggi" class="kad"></section></div><section id="r-naik" class="kad" hidden></section></div>
-      <div id="r-sambung" class="kad"><p>Nak lihat views? Sambungkan YouTube sekali sahaja, percuma.</p><button type="button" class="pautan" id="r-sambungkan">Sambung YouTube</button></div>
+      <div id="r-sambung" class="kad"><p>Nak lihat views? Sambung YouTube sekali sahaja, percuma.</p><button type="button" class="pautan" id="r-sambungkan">Sambung YouTube</button></div>
       <div id="r-kotakcari" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input id="r-cari" type="search" aria-label="Cari video" placeholder="Cari tajuk, app atau kategori" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button type="button" id="r-padamcari" aria-label="Padam carian" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
       <div id="r-jumpa" hidden></div>
       <div class="r-alat r-tajuk"><span class="pl"><select id="r-ikut" aria-label="Kira ikut"><option value="kategori" selected>Kategori</option><option value="app">App</option></select></span><span class="pl"><select id="r-susun" aria-label="Susun ikut"><option value="video">Bilangan video</option><option value="views" selected>Jumlah views</option><option value="purata">Purata views</option></select></span></div>
@@ -377,7 +377,7 @@
         <section class="kad" id="py-wira"><div class="py-tahun"><p id="py-tempoh" role="status"></p><button type="button" id="py-dulu" aria-label="Tahun sebelum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><button type="button" id="py-depan" aria-label="Tahun selepas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L17 12L9 20"/></svg></button></div><div id="py-baris1"><strong id="py-jumlah"></strong><p id="py-butir"></p></div><p id="py-belum" hidden></p><div id="py-bar" role="group" aria-label="Pendapatan setiap bulan"></div></section>
         <div id="py-kepalarakan"><h2 id="py-labelrakan">Pernah bekerjasama</h2><button type="button" class="pautan" id="py-tambahsyarikat" aria-label="Tambah syarikat">Tambah</button></div><p class="malap" id="py-tiadarakan">Simpan logo semua syarikat yang pernah bekerjasama dengan awak, walaupun tanpa video.</p><ul id="py-rakan" aria-labelledby="py-labelrakan"></ul>
         <div id="py-papar"></div>
-        <div id="py-youtube" hidden><p class="malap">Sambungkan YouTube untuk lihat views.</p><button type="button" class="pautan" id="py-sambung">Sambungkan YouTube</button></div>
+        <div id="py-youtube" hidden><p class="malap">Sambung YouTube untuk lihat views.</p><button type="button" class="pautan" id="py-sambung">Sambung YouTube</button></div>
       </div>
     </div>
     <div id="w-semua" hidden>
@@ -408,11 +408,11 @@
     <ol class="i-langkah"><li><b>Pasang di Cloudflare</b><p>Daftar atau log masuk, sambungkan GitHub, kemudian reka kata laluan di ruang KUNCI dan tekan Deploy.</p><a class="pautan" id="ai-pasang" href="#" target="_blank" rel="noopener">Buka Cloudflare</a></li>
     <li><b>Isi di sini</b><form id="ai-borangsambung"><label class="medan">Alamat workers.dev<span><input id="ai-url" type="text" inputmode="url" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="setempat-ai.nama.workers.dev"></span></label><label class="medan">Kata laluan KUNCI<span><input id="ai-kunci" type="password" autocomplete="off"></span></label><p class="salah" role="alert" hidden></p><button class="btn" id="ai-sambungbtn">Sambung</button></form></li></ol></div>
   <div id="ai-jana" hidden>
-    <form id="ai-borang">      <label class="medan" data-untuk="ikon">Ubah apa-apa? (jika perlu)<span><input id="ai-ubah" type="text" maxlength="200" autocomplete="off" placeholder="Contoh: warna emas, permukaan kaca"></span></label>
+    <form id="ai-borang"><button type="button" class="kosongkan" id="ai-kosong" aria-label="Kosongkan" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4.5H15V7M6.5 7L7.5 20H16.5L17.5 7M10.3 11V16M13.7 11V16"/></svg></button>      <label class="medan" data-untuk="ikon">Ubah apa-apa? (jika perlu)<span><input id="ai-ubah" type="text" maxlength="200" autocomplete="off" placeholder="Contoh: warna emas, permukaan kaca"></span></label>
       <label class="medan" data-untuk="gambar">Nak gambar apa?<textarea class="kotak" id="ai-arahan" rows="4" maxlength="1500" placeholder="Lelaki muda gaya anime pegang kad di lapangan terbang, muka gembira"></textarea></label>
       <div class="ai-rujukan" data-untuk="gambar"><label class="btn dua">Tambah gambar rujukan<input id="ai-rujukan" type="file" accept="image/*"></label><div id="ai-adarujukan" hidden><img id="ai-gambarrujukan" src="ikon/petak-thumbnail.svg" alt=""><p>AI ikut gaya dan watak gambar ini.</p><button type="button" class="pautan" id="ai-buangrujukan">Buang</button></div></div>
       <fieldset data-untuk="gambar"><legend>Saiz</legend><div class="pilih"><label><input type="radio" name="aisaiz" value="1:1" checked><span>1:1</span></label><label><input type="radio" name="aisaiz" value="16:9"><span>16:9</span></label><label><input type="radio" name="aisaiz" value="9:16"><span>9:16</span></label><label><input type="radio" name="aisaiz" value="4:5"><span>4:5</span></label></div></fieldset>
-      <p class="salah" role="alert" hidden></p><p id="ai-undur" role="status" hidden></p><div class="berdua"><button type="button" class="btn dua kongsi" id="ai-kosong" hidden>Kosongkan</button><button class="btn" id="ai-buat">Jana gambar</button></div></form>
+      <p class="salah" role="alert" hidden></p><p id="ai-undur" role="status" hidden></p><button class="btn" id="ai-buat">Jana gambar</button></form>
     <div id="ai-hasil" hidden><img id="ai-gambar" src="ikon/petak-thumbnail.svg" alt=""><p class="malap" id="ai-nota" hidden></p><fieldset id="ai-latar" hidden><legend>Latar</legend><div class="pilih"><label><input type="radio" name="ailatar" value="lutsinar"><span>Lutsinar</span></label><label><input type="radio" name="ailatar" value="putih"><span>Putih</span></label></div></fieldset><div id="ai-lama"></div><div class="berdua" id="ai-simpan"><button type="button" class="btn dua kongsi" id="ai-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="ai-turun">Muat turun</button></div></div>
     <p class="malap">Arahan, gambar rujukan dan ikon dihantar ke akaun Cloudflare awak. Gambar yang dijana tak disimpan di mana-mana, jadi muat turun yang awak suka.</p><button type="button" class="pautan" id="ai-putus">Putuskan AI</button></div>
 </section>
@@ -568,7 +568,7 @@
   <h2 id="p-kepala">Playlist yang diikuti</h2>
   <p class="malap">Bila awak buka Trend atau Referral, app semak playlist ini sekali sejam dan masukkan video baharu.</p>
   <ul id="p-senarai"></ul>
-  <div id="p-bawah"><p class="malap" id="p-masa" role="status"></p><button type="button" class="pautan" id="p-semak">Semak sekarang</button></div>
+  <div id="p-bawah"><p class="malap" id="p-masa" role="status"></p><button type="button" id="p-semak" aria-label="Semak sekarang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button></div>
   <button type="button" class="btn dua" id="p-tutup">Tutup</button>
 </dialog>
 <dialog id="g-dialog" class="lembar" aria-labelledby="g-kepala">
