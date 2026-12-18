@@ -8,7 +8,7 @@ import { bilaIkon, buangIkon, ikonKini, pulihIkon } from './ikon-studio.js';
 
 const SIMPAN = 'setempat-ai', seksyen = $('jana'), PASANG = 'https://deploy.workers.cloudflare.com/?url=https://github.com/Imrnwfi/setempat/tree/main/pekerja-ai';
 let sambungan = null, hasil = [], kini = null, rujukan = null, bukaAi = false; // rujukan: { b64, url }. Dalam mod ikon, bahagian AI hanya dibuka jika diminta
-try { sambungan = JSON.parse(localStorage.getItem(SIMPAN)); } catch { /* simpanan disekat */ }
+try { const x = JSON.parse(localStorage.getItem(SIMPAN)); if (x) { new URL(x.url); sambungan = x; } } catch { /* simpanan disekat, atau rekod rosak: anggap belum disambung */ }
 $('ai-pasang').href = PASANG;
 
 const MESEJ = { kunci: () => tr('Kata laluan tak sama dengan yang diisi di Cloudflare.'), 'kunci-belum-diset': () => tr('KUNCI belum diisi di Cloudflare, atau kurang daripada 8 aksara.'), kuota: () => tr('Kuota percuma hari ini sudah habis. Ia diset semula pada 8 pagi.'), model: () => tr('AI tak dapat buat gambar ini. Ubah arahan dan cuba lagi.') };

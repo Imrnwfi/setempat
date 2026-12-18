@@ -4,7 +4,7 @@ import { t as tr } from './bahasa.js';
 import { $, muatTurun, RalatPengguna } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { semua, letakRekod, buangRekod } from './simpanan.js';
-import { mulaSelaras, putus, sambung, sambungan, selaras, tukarKata } from './selaras.js';
+import { adaBaharu, mulaSelaras, putus, sambung, sambungan, selaras, tukarKata } from './selaras.js';
 import { adaTertangguh, catat, gabungLain, muatAset, muatJikaPerlu, selarasAset, tandaLain, kunciSiap, statusKunci } from './kongsi-data.js';
 import { bezaHari, kePdf, keSvg, kira, tarikh, wang } from './invois-pdf.js';
 
@@ -317,6 +317,8 @@ addEventListener('hashchange', () => { const { ubah } = catat(), utama = ['', '#
 let hariDilihat = hariIni(); // status Lewat dikira semula jika app dibiarkan terbuka semalaman
 document.addEventListener('visibilitychange', () => { if (document.hidden || hariDilihat === hariIni()) return; hariDilihat = hariIni(); if (/^#invois(\/|$)/.test(location.hash) && seksyen.dataset.keadaan === 'mula') papar(); });
 selarasSemua();
+// Bila app dibiarkan terbuka, perubahan dari device lain disemak setiap 45 saat.
+setInterval(async () => { if (document.hidden || !navigator.onLine || sedang || !sambungan()) return; if (await adaBaharu() && !sedang) selarasSemua(); }, 45e3);
 
 /* ---------- Paparan ---------- */
 const PAPARAN = { '': paparSenarai, edit: paparEdit, lihat: paparLihat, pelanggan: paparPelanggan, tetapan: paparTetapan, selaras: paparSelaras };

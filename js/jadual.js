@@ -60,7 +60,7 @@ const bezaHari = (t) => Math.round((new Date(`${t}T12:00`) - hariLain(0)) / 864e
 const belumPost = (x) => tempat(x).filter((k) => !dahPost(x, k));
 /** Sudah lepas tarikh dan jam peringatannya, dan masih ada akaun yang belum dipost. Yang lebih dua minggu dibiarkan. */
 function lewatPost(x) { const n = x.tarikh ? -bezaHari(x.tarikh) : -1; return n >= 0 && n <= 14 && (n > 0 || new Date().getHours() >= jamPost()) && belumPost(x).length > 0; }
-const untukPeringatan = () => { const had = tempatan(hariLain(-7)); return aktif().filter(([, x]) => x.tarikh >= had && belumPost(x).length).map(([, x]) => ({ tajuk: x.tajuk, tarikh: x.tarikh, ke: belumPost(x).map((k) => TEMPAT[k][0]) })); };
+const untukPeringatan = () => { const had = tempatan(hariLain(-7)); return aktif().filter(([, x]) => x.tarikh >= had && belumPost(x).length).map(([id, x]) => ({ id, m: x.m || 0, tajuk: x.tajuk, tarikh: x.tarikh, ke: belumPost(x).map((k) => TEMPAT[k][0]) })); };
 
 /* ---------- Paparan Minggu ---------- */
 const PAPARAN = { minggu: tr('Minggu'), papan: tr('Papan'), trend: tr('Trend'), referral: tr('Pendapatan') };

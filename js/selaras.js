@@ -5,6 +5,7 @@ import { RalatPengguna } from './util.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 
 const API = 'https://api.github.com', FAIL = 'setempat.json', PUTARAN = 600000, enk = new TextEncoder();
+let shaAkhir = '', etag = ''; // fail terakhir yang dilihat, untuk semakan ringan adaBaharu()
 let s = null; // { id, token, pemilik, repo, garam, kunci, masa }. Kunci disimpan sebagai CryptoKey yang tak boleh dieksport; kata laluan tak disimpan.
 
 export async function mulaSelaras() { s = (await semua('selaras')).find((x) => x.id === 'sambungan') || null; return s; }
@@ -61,7 +62,7 @@ async function ambil(x) {
 /** Memulangkan false jika peranti lain sempat menulis dahulu. */
 async function hantar(x, teks, sha) {
   const r = await minta(x.token, `${alamat(x)}/contents/${FAIL}`, { kaedah: 'PUT', badan: { message: 'Selaras', content: ke64(enk.encode(teks)), ...(sha && { sha }) }, boleh: [409, 422] });
-  return r.status < 300;
+  if (r.status < 300) shaAkhir = r.isi.content?.sha || ''; return r.status < 300;
 }
 
 /* Fail gambar berkunci, satu bagi setiap templat atau ikon. Namanya rawak dan tak pernah ditulis semula. */
@@ -80,7 +81,7 @@ export async function turunAset(f) {
 /** gabung(data jauh atau null) mesti memulangkan { data, beza }. beza = true bila salinan di GitHub perlu dikemas kini. */
 async function jalan(x, gabung, kata) {
   for (let i = 0; i < 4; i++) {
-    const { fail, sha } = await ambil(x);
+    const { fail, sha } = await ambil(x); shaAkhir = sha || '';
     if (kata) { x.garam = fail?.garam || garamBaharu(); x.kunci = await buatKunci(kata, x.garam); } else if (fail && fail.garam !== x.garam) throw new RalatPengguna(tr('Kata laluan selaras sudah ditukar di device lain. Putuskan, kemudian sambung semula.'));
     const { data, beza } = await gabung(fail ? await bukaKunci(fail, x.kunci) : null);
     if ((!beza && fail) || await hantar(x, await kunci(data, x.kunci, x.garam), sha)) { x.masa = Date.now(); return x; }
@@ -97,6 +98,11 @@ export async function sambung({ token, repo, kata }, gabung) {
   // Data pelanggan tak boleh masuk ke repo awam walaupun berkunci
   if ((await minta(token, alamat(x))).isi.private !== true) throw new RalatPengguna(tr('Repo ini awam. Tukar kepada Private dahulu.'));
   await jalan(x, gabung, kata); await letakRekod('selaras', x); s = x;
+}
+/** Semakan ringan: adakah device lain sudah menulis? Jawapan 304 daripada GitHub tak dikira dalam had permintaan. */
+export async function adaBaharu() {
+  if (!s || !shaAkhir) return false; let r; try { r = await fetch(`${API}${alamat(s)}/contents/${FAIL}`, { cache: 'no-store', headers: { Authorization: `Bearer ${s.token}`, Accept: 'application/vnd.github+json', ...(etag && { 'If-None-Match': etag }) }, signal: AbortSignal.timeout(15000) }); } catch { return false; }
+  if (r.status !== 200) return false; etag = r.headers.get('etag') || ''; const sha = (await r.json().catch(() => ({}))).sha; return !!sha && sha !== shaAkhir;
 }
 export async function selaras(gabung) { const x = s; await jalan(x, gabung); if (s === x) await letakRekod('selaras', x); }
 export async function tukarKata(kata, gabung) {

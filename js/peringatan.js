@@ -2,6 +2,7 @@
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang } from './util.js';
 import { adaPenghubung } from './carian.js';
+import { sambungan } from './selaras.js';
 import { hariLain, tempatan } from './tarikh.js';
 
 // SIMPAN (device ini): { hidup, jam, tanda }. tanda: jadual terakhir yang diterima penghubung. STOR: cache yang dibaca oleh sw.js.
@@ -14,7 +15,7 @@ async function minta(badan, kekal) {
   const s = JSON.parse(localStorage.getItem('setempat-ai')), r = await fetch(s.url, { method: 'POST', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ peringatan: badan }), keepalive: !!kekal, ...(!kekal && { signal: AbortSignal.timeout(15000) }) });
   const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.ralat || String(r.status)); return d;
 }
-const simpanData = async (lain = {}) => { const c = await caches.open(STOR); await c.put('data', new Response(JSON.stringify({ senarai: senarai(), en: bahasa === 'en', ...lain }), { headers: { 'Content-Type': 'application/json' } })); };
+const simpanData = async (lain = {}) => { const c = await caches.open(STOR); await c.put('data', new Response(JSON.stringify({ senarai: senarai(), en: bahasa === 'en', selaras: !!sambungan(), ...lain }), { headers: { 'Content-Type': 'application/json' } })); };
 /** Masa notifikasi: pada jam pilihan hari siar, kemudian hari-hari berikutnya sehingga tiga kali. */
 export function jadualMasa(s, jam, kini = Date.now()) {
   const m = new Set(); for (const x of s) for (let i = 0; i < ULANG; i++) { const d = hariLain(i, new Date(`${x.tarikh}T12:00`)); d.setHours(jam, 0, 0, 0); if (+d > kini) m.add(+d); } return [...m].sort((a, b) => a - b).slice(0, 60);

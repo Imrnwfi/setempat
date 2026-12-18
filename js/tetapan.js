@@ -5,6 +5,7 @@ import { cariYouTube } from './carian.js';
 import { bacaSalinan, buatSalinan, pulihSalinan } from './salinan.js';
 import { aturKunci, statusKunci } from './kongsi-data.js';
 import { lapang, semakVersi } from './kemaskini.js';
+import { paparJaga } from './jaga.js';
 import { selarasSekarang, statusSelaras } from './invois.js';
 import { alamatAi, bukaSambungAi, putusAi, semakAi } from './jana.js';
 import { bukaYouTube, kunciYouTube, putusYouTube, semakYouTube } from './youtube.js';
@@ -100,6 +101,6 @@ addEventListener('setempat-youtube', () => { if (buka) semakVideo(); });
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. */
 export function modTetapan(x) {
   const baru = x && !buka; buka = x; if (!baru) return;
-  $('e-notaversi').textContent = ''; semakVersi().then((v) => { $('e-versi').textContent = v.asal; }, () => {});
+  $('e-notaversi').textContent = ''; paparJaga(); semakVersi().then((v) => { $('e-versi').textContent = v.asal; }, () => {});
   papar(); if (alamatAi()) semakAwan(); if (kunciYouTube()) semakVideo(); if (akaunAuphonic()) semakSuara();
 }

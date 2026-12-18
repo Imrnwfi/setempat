@@ -19,6 +19,7 @@ import { ingatSalinan, modTetapan } from './tetapan.js';
 import { modJadual, ringkasHari } from './jadual.js';
 import { bukaSensor } from './sensor.js';
 import { modPenyunting } from './thumbnail.js';
+import './jaga.js';
 
 const ALAT = {
   utama: { tajuk: 'Setempat', seksyen: 'utama', warna: '#FFFFFF' },
@@ -89,3 +90,4 @@ for (const [id, buka] of [['latar', bukaLatar], ['sensor', bukaSensor], ['video'
 
 pasangBahasa(() => !lapang());
 jagaVersi();
+globalThis.setempatSedia?.(); // js/awal.js: app berjaya dibuka, skrin pemulihan tak diperlukan

@@ -6,15 +6,15 @@ export const tenang = () => KURANG.matches;
 /* ---------- Peralihan skrin ---------- */
 let dariPelayar = false; addEventListener('popstate', (e) => { dariPelayar = !!e.hasUAVisualTransition; }); // pelayar sudah menganimasikan gerak kembali
 /** Tukar skrin. Dari petak: petak itu mengembang jadi skrin, dan menguncup semula bila balik. Selain itu skrin menggelongsor. Pelayar lama terus bertukar tanpa animasi. */
+let jalan = null; // peralihan yang sedang berjalan
 export function tukarSkrin(arah, fn, alat) {
-  const sudah = dariPelayar; dariPelayar = false; if (sudah || tenang() || !document.startViewTransition || document.hidden) { fn(); return; }
+  const sudah = dariPelayar; dariPelayar = false; if (jalan || sudah || tenang() || !document.startViewTransition || document.hidden) { fn(); return; } // peralihan yang sedang berjalan dibiar tamat sendiri; memotongnya pernah meranapkan Chrome
   const h = document.documentElement, petak = alat && document.querySelector(`.petak-petak a[href="#${alat}"]`), kepala = document.querySelector('.atas'), maju = arah === 'maju', W = innerWidth, H = innerHeight;
   const kotak = () => { const r = petak.getBoundingClientRect(); return `inset(${Math.max(0, r.top)}px ${Math.max(0, W - r.right)}px ${Math.max(0, H - r.bottom)}px ${Math.max(0, r.left)}px)`; }, nama = (e, n) => { e.style.viewTransitionName = n; };
-  const atas = scrollY < kepala.offsetHeight; let k = maju && petak ? kotak() : ''; for (const e of document.querySelectorAll('.atas,.petak-petak a')) if (e.style.viewTransitionName) nama(e, ''); // sisa peralihan yang dipintas
-  h.dataset.arah = petak ? (maju ? 'kembang' : 'kuncup') : arah; if (petak) nama(maju ? petak : kepala, maju || atas ? 'petak' : '');
-  const t = document.startViewTransition(() => { fn(); if (!petak) return; if (maju) { nama(petak, ''); nama(kepala, 'petak'); } else { nama(kepala, ''); if (atas) nama(petak, 'petak'); k = kotak(); } });
+  const atas = scrollY < kepala.offsetHeight, k = maju && petak ? kotak() : ''; for (const e of document.querySelectorAll('.atas,.petak-petak a')) if (e.style.viewTransitionName) nama(e, ''); // sisa peralihan yang dipintas
+  if (k) h.style.setProperty('--petak', k); h.dataset.arah = petak ? (maju ? 'kembang' : 'kuncup') : arah; if (petak) nama(maju ? petak : kepala, maju || atas ? 'petak' : '');
+  const t = document.startViewTransition(() => { fn(); if (!petak) return; if (maju) { nama(petak, ''); nama(kepala, 'petak'); } else { nama(kepala, ''); if (atas) nama(petak, 'petak'); h.style.setProperty('--petak', kotak()); } }); jalan = t; t.finished.finally(() => { if (jalan === t) jalan = null; }).catch(() => {});
   if (petak) { // bingkai skrin alat membuka dari petak, atau menutup kepadanya
-    t.ready.then(() => h.animate(maju ? { clipPath: [k, 'inset(0px)'] } : { clipPath: ['inset(0px)', k] }, { duration: 300, easing: LEMBUT, fill: 'both', pseudoElement: `::view-transition-${maju ? 'new' : 'old'}(root)` }), () => {});
     t.finished.finally(() => { if (h.dataset.giliran === giliran) { nama(petak, ''); nama(kepala, ''); } }).catch(() => {}); const giliran = h.dataset.giliran = String(++bil);
   }
   for (const p of [t.ready, t.finished, t.updateCallbackDone]) p.catch((e) => { if (e?.name !== 'AbortError' && e?.name !== 'InvalidStateError') console.warn(e); });
