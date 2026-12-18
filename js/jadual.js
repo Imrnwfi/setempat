@@ -1,6 +1,6 @@
 // Urus Konten: idea video dan peringkatnya. Disimpan dalam telefon dan diselaraskan bersama data lain.
 import { bahasa, t as tr } from './bahasa.js';
-import { $, bukaBorang } from './util.js';
+import { $, bukaBorang, tekanLama } from './util.js';
 import { skripUntuk } from './rakam.js';
 import { getar } from './sentuhan.js';
 import { kiraNaik, leretTab, masukSisi, susunLembut, tumbuh } from './gerakan.js';
@@ -10,7 +10,7 @@ import { sediaKomen, segarKomen, tutupKomen } from './komen.js';
 import { skripVideo } from './skrip.js';
 import { bukaReward, bukaTrend, bukaTrendPapan, dalamTrend, segarPaparan, sediaTrend, segarTrend, tutupTrend } from './trend.js';
 
-const KUNCI = 'setempat-jadual', PAPAR = 'setempat-jadual-paparan', STATUS = ['Idea', 'Rakam', 'Edit', 'Siap'], PLATFORM = ['YouTube', 'TikTok', 'YouTube & TikTok'], LUPUT = 90 * 864e5;
+const KUNCI = 'setempat-jadual', PAPAR = 'setempat-jadual-paparan', STATUS = ['Idea', 'Rakam', 'Edit', 'Siap'], LUPUT = 90 * 864e5;
 const seksyen = $('jadual'), dialog = $('j-dialog');
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak); return e; };
 // Sentiasa baca semula sebelum menulis, sebab selaras boleh menukar data pada bila-bila masa.
@@ -20,7 +20,8 @@ function tulis(fn) {
   try { localStorage.setItem(KUNCI, JSON.stringify(d)); $('j-salah').hidden = true; } catch { $('j-salah').hidden = false; return false; }
   papar(); dispatchEvent(new Event('setempat-ubah')); return true;
 }
-const ubah = (id, isi) => tulis((d) => { d[id] = { ...d[id], ...isi, m: Math.max(Date.now(), (d[id]?.m || 0) + 1) }; });
+// Video yang baru dijadikan Siap mula dengan tiada tanda post; video yang Siap sebelum fungsi ini ada dikira sudah dipost semuanya.
+const ubah = (id, isi) => tulis((d) => { const x = d[id]; d[id] = { ...x, ...(isi.status === 3 && x?.status !== 3 && !x?.post && { post: {} }), ...isi, m: Math.max(Date.now(), (d[id]?.m || 0) + 1) }; });
 const tempatan = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'], BULAN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
 function masaTeks(t, siap) {
@@ -36,20 +37,32 @@ const isnin = (n = 0) => hariLain(n * 7 - (new Date().getDay() + 6) % 7);
 const PENUH = { ms: ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'], en: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] }[bahasa === 'en' ? 'en' : 'ms'];
 const PENDEK = bahasa === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] : ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 const namaHari = (d) => (bahasa === 'en' ? d.toLocaleDateString('en-GB', { weekday: 'long' }) : HARI[d.getDay()]);
-const IKON = [['thumbnail'], ['poster'], ['thumbnail', 'poster']];
+/* Tempat siar. platform: 0 YouTube, 1 TikTok, 2 dua-dua (dibaca juga oleh versi lama). akaun: '1', '2' atau '12' untuk TikTok; tiada bermaksud akaun 1. post: { y, 1, 2 } yang sudah dipost. */
+const TEMPAT = { y: ['YouTube', 'thumbnail'], 1: ['TikTok 1', 'poster'], 2: ['TikTok 2', 'poster'] };
+const tempat = (x) => { const a = x.platform >= 1 ? [...String(x.akaun || '')].filter((k) => k === '1' || k === '2') : []; return [...(x.platform === 1 ? [] : ['y']), ...(x.platform >= 1 && !a.length ? ['1'] : a.sort())]; };
+const dahPost = (x, k) => (x.post ? !!x.post[k] : x.status === 3) || (k === 'y' && !!dalamTrend(x.trend)), rekodPost = (x) => Object.fromEntries(tempat(x).filter((k) => dahPost(x, k)).map((k) => [k, 1]));
+/** Tekan ikon pada kad: tanda sudah dipost, atau buang tandanya. */
+function tukarPost(id, k) {
+  const x = baca()[id]; if (!x || x.padam) return; if (k === 'y' && dalamTrend(x.trend)) { undur(tr('Video ini dah ada link YouTube dalam Trend.')); return; } const asal = x.post, post = rekodPost(x), ada = !post[k]; if (ada) post[k] = 1; else delete post[k];
+  if (!ubah(id, { post })) return; document.querySelector(`#jadual [data-id="${CSS.escape(id)}"] [data-post="${k}"]`)?.focus({ preventScroll: true }); const habis = ada && x.status !== 3 && tempat(x).every((y) => post[y]);
+  undur(ada ? tr('Dah dipost ke {0}.', TEMPAT[k][0]) : tr('{0} belum dipost.', TEMPAT[k][0]), () => ubah(id, { post: asal }), habis && [tr('Pindah ke Siap'), () => ubah(id, { status: 3 })]);
+}
 // Ikon pilihan pengguna: { thumbnail, poster } sebagai data URL PNG kecil, diselaraskan bersama tetapan lain.
 const SIMPANIKON = 'setempat-jadual-ikon';
 const ikonSendiri = () => { try { const d = JSON.parse(localStorage.getItem(SIMPANIKON)) || {}; return Object.fromEntries(Object.entries(d).filter(([, v]) => /^data:image\/png;base64,/.test(v))); } catch { return {}; } };
 let sendiri = ikonSendiri();
 const punca = (k) => sendiri[k] || `ikon/alat-${k}.svg`;
-const platform = (x) => { const n = PLATFORM[x.platform] ? x.platform : 0; return buat('span', { className: 'j-pf' }, ...IKON[n].map((k) => buat('img', { src: punca(k), alt: '' })), PLATFORM[n]); };
+const platform = (id, x) => buat('span', { className: 'j-pf' }, ...tempat(x).map((k) => {
+  const ya = dahPost(x, k), b = buat('button', { type: 'button', className: ya ? 'dah' : '', onclick: () => tukarPost(id, k) }, buat('i', {}, buat('img', { src: punca(TEMPAT[k][1]), alt: '' }), ...(k === 'y' ? [] : [buat('u', {}, k)]), ...(ya ? [buat('s', { innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12.5L10.5 17L18.5 8"/></svg>' })] : [])));
+  b.dataset.post = k; b.ariaPressed = String(ya); b.ariaLabel = tr('{0}: dah dipost', TEMPAT[k][0]); return b;
+}));
 const aktif = () => Object.entries(baca()).filter(([, x]) => !x.padam && x.tajuk);
 const ikutTarikh = (a, b) => (a[1].tarikh || '9').localeCompare(b[1].tarikh || '9') || a[1].dibuat - b[1].dibuat;
 
 /* ---------- Paparan Minggu ---------- */
 const PAPARAN = { minggu: tr('Minggu'), papan: tr('Papan'), trend: tr('Trend'), referral: tr('Pendapatan') };
 let minggu = 0, peringkat = -1, paparan = 'minggu'; try { const p = localStorage.getItem(PAPAR); if (Object.hasOwn(PAPARAN, p)) paparan = p; } catch { /* simpanan disekat */ }
-const kadMinggu = ([id, x]) => { const k = buat('button', { type: 'button', className: `j-m s${x.status}`, onclick: () => sunting(id) }, buat('b', {}, x.tajuk), buat('span', {}, platform(x), buat('em', {}, tr(STATUS[x.status])))); k.dataset.id = id; return k; };
+const kadMinggu = ([id, x]) => { const k = buat('div', { className: `j-m s${x.status}` }, buat('button', { type: 'button', className: 'j-mb', onclick: () => sunting(id) }, buat('b', {}, x.tajuk)), buat('span', {}, platform(id, x), buat('em', {}, tr(STATUS[x.status])))); k.dataset.id = id; return k; };
 function satuHari(tarikh, senarai, lewat) {
   const d = new Date(`${tarikh}T12:00`), n = Math.round((d - hariLain(0)) / 864e5), h = buat('h3', {}, lewat ? tr('Lewat') : n === 0 ? tr('Hari ini') : n === 1 ? tr('Esok') : namaHari(d), buat('small', {}, `${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`));
   return buat('div', { className: `j-hari${lewat ? ' lewat' : ''}`, id: `j-h${tarikh}` }, h, buat('div', {}, ...senarai.map(kadMinggu)));
@@ -94,14 +107,14 @@ function barisTrend(id, x) {
   return d ? buat('a', { className: 'j-ketrend ada', href: d.url, target: '_blank', rel: 'noopener noreferrer' }, d.teks) : buat('button', { type: 'button', className: 'j-ketrend', onclick: () => keTrend(id) }, tr('Tampal link YouTube'));
 }
 function kadPapan([id, x]) {
-  const t = masaTeks(x.tarikh, x.status === 3), atas = buat('span', { className: 'j-atas' }, buat('b', {}, x.tajuk)), buka = buat('button', { type: 'button', className: 'j-buka', onclick: () => sunting(id) }, atas), lg = buat('div', { className: 'j-lg' });
-  if (t) atas.append(buat('em', { className: t.lewat ? 'lewat' : '' }, t.teks)); if (x.nota) buka.append(buat('span', { className: 'j-nota' }, x.nota)); buka.append(platform(x));
+  const t = masaTeks(x.tarikh, x.status === 3), atas = buat('span', { className: 'j-atas' }, buat('b', {}, x.tajuk)), buka = buat('button', { type: 'button', className: 'j-buka', onclick: () => sunting(id) }, atas), lg = buat('div', { className: 'j-lg' }), pf = platform(id, x); pf.onclick = (e) => { if (e.target === pf) sunting(id); };
+  if (t) atas.append(buat('em', { className: t.lewat ? 'lewat' : '' }, t.teks)); if (x.nota) buka.append(buat('span', { className: 'j-nota' }, x.nota));
   STATUS.forEach((s, n) => {
     const ini = n === x.status, b = buat('button', { type: 'button', className: n < x.status ? 'sd' : '' }, tr(s)); if (ini) b.setAttribute('aria-current', 'step'); else b.ariaLabel = tr('Pindahkan {0} ke {1}', x.tajuk, tr(s));
     b.onclick = () => { if (ini) return; pindah(id, n); document.querySelector(`.j-geser[data-id="${CSS.escape(id)}"] [aria-current]`)?.focus({ preventScroll: true }); }; lg.append(b);
   });
   lg.setAttribute('role', 'group'); lg.setAttribute('aria-label', tr('Peringkat'));
-  const kad = buat('div', { className: 'j-kb' }, buka, lg, barisTrend(id, x)), luar = buat('div', { className: 'j-geser' }, kad); luar.dataset.id = id; geser(luar, kad, id, x.status); return luar;
+  const kad = buat('div', { className: 'j-kb' }, buka, pf, lg, barisTrend(id, x)), luar = buat('div', { className: 'j-geser' }, kad); luar.dataset.id = id; geser(luar, kad, id, x.status); return luar;
 }
 /** Leret ke kanan untuk maju, ke kiri untuk undur satu peringkat. Tekan lama (atau klik kanan, kekunci Delete) untuk padam. */
 function geser(luar, kad, id, status) {
@@ -168,7 +181,7 @@ for (const n of ['setempat-jadual', 'setempat-ubah']) addEventListener(n, ringka
 let jamUndur = 0;
 function undur(teks, fn, lagi) {
   getar();
-  const b = $('j-undur'); clearTimeout(jamUndur); b.replaceChildren(buat('span', {}, teks), buat('button', { type: 'button', onclick: () => { b.hidden = true; fn(); } }, tr('Undur')), ...(lagi ? [buat('button', { type: 'button', className: 'lagi', onclick: () => { b.hidden = true; lagi[1](); } }, lagi[0])] : [])); b.hidden = false; jamUndur = setTimeout(() => { b.hidden = true; }, 8000);
+  const b = $('j-undur'); clearTimeout(jamUndur); b.replaceChildren(buat('span', {}, teks), ...(fn ? [buat('button', { type: 'button', onclick: () => { b.hidden = true; fn(); } }, tr('Undur'))] : []), ...(lagi ? [buat('button', { type: 'button', className: 'lagi', onclick: () => { b.hidden = true; lagi[1](); } }, lagi[0])] : [])); b.hidden = false; jamUndur = setTimeout(() => { b.hidden = true; }, 8000);
 }
 
 /* ---------- Ikon sendiri ---------- */
@@ -190,13 +203,15 @@ segarIkon();
 /* ---------- Tambah dan sunting ---------- */
 let kini = null, selepas = null; // selepas: dipanggil sekali bila borang baharu ini benar-benar disimpan
 const pilih = (n, v) => { for (const r of dialog.querySelectorAll(`[name=${n}]`)) r.checked = Number(r.value) === v; }, nilai = (n) => Number(dialog.querySelector(`[name=${n}]:checked`).value);
+const untuk = [...dialog.querySelectorAll('[name=juntuk]')];
+for (const r of untuk) { r.onchange = () => { if (!untuk.some((y) => y.checked)) { r.checked = true; getar(); } }; tekanLama(r.parentElement, () => { $('j-tukarikon').hidden = false; $('j-tukarikon').scrollIntoView({ block: 'nearest' }); }); } // sekurang-kurangnya satu tempat; tekan lama untuk tukar ikon
 /** id null bermaksud video baharu. */
 function sunting(id, awal = {}, siap = null) {
   selepas = siap;
   const x = id ? baca()[id] : { tajuk: '', status: 0, platform: 0, ...awal }; // awal boleh membawa tajuk dan nota
   if (!x || x.padam) return; kini = id;
   $('j-kepala').textContent = id ? tr('Ubah video') : tr('Video baharu'); $('j-padam').hidden = !id; $('j-skrip').textContent = id && skripVideo(id) ? tr('Buka skrip') : tr('Tulis skrip');
-  $('j-tajuk').value = x.tajuk; $('j-tarikh').value = x.tarikh || ''; $('j-nota').value = x.nota || ''; pilih('jplatform', x.platform || 0); pilih('jstatus', x.status); pantas(); $('j-tukarikon').open = false; $('j-salahikon').hidden = true; bukaBorang(dialog);
+  $('j-tajuk').value = x.tajuk; $('j-tarikh').value = x.tarikh || ''; $('j-nota').value = x.nota || ''; const ke = tempat(x); for (const r of untuk) r.checked = ke.includes(r.value); pilih('jstatus', x.status); pantas(); $('j-tukarikon').hidden = true; $('j-salahikon').hidden = true; bukaBorang(dialog);
 }
 function pantas() {
   const v = $('j-tarikh').value, h = new Date().getDay(), upload = hariUpload(), penuh = new Set(aktif().filter(([id]) => id !== kini).map(([, x]) => x.tarikh)), d = upload.length ? Array.from({ length: 28 }, (_, i) => hariLain(i)).find((y) => upload.includes(y.getDay()) && !penuh.has(tempatan(y))) : null, senarai = [...(d ? [[`${namaHari(d)}, ${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`, tempatan(d)]] : []), [tr('Esok'), tempatan(hariLain(1))], [tr('Sabtu ini'), tempatan(hariLain((6 - h + 7) % 7 || 7))], [tr('Minggu depan'), tempatan(isnin(1))], [tr('Tiada'), '']], ada = new Set();
@@ -205,10 +220,12 @@ function pantas() {
 $('j-tarikh').oninput = pantas;
 $('j-tambah').onclick = () => { if (paparan === 'trend') bukaTrend(); else if (paparan === 'referral') tambahPendapatan(bukaReward); else sunting(null, { status: paparan === 'papan' ? Math.max(0, peringkat) : 0 }); };
 sediaBetul({ undur }); sediaKomen((awal, siap) => { if (paparan !== 'papan') return; sunting(null, awal, siap); }); sediaBayaran({ undur }); sediaTrend({ undur, rancang: (app) => sunting(null, { tajuk: `${app}: ` }), rancangTajuk: (tajuk) => sunting(null, { tajuk }) });
+const ikutPilihan = () => { const k = untuk.filter((r) => r.checked).map((r) => r.value), akaun = k.filter((y) => y !== 'y').join(''); return { platform: !akaun ? 0 : k.includes('y') ? 2 : 1, akaun }; };
 /** Simpan borang dan pulangkan id video, atau null jika tajuk kosong. */
 function simpanBorang() {
   const t = $('j-tajuk').value.trim(); if (!t) { $('j-tajuk').focus(); return null; }
-  const isi = { tajuk: t, tarikh: $('j-tarikh').value, nota: $('j-nota').value.trim(), platform: nilai('jplatform'), status: nilai('jstatus') }, id = kini || crypto.randomUUID(), dulu = kini && baca()[kini].status;
+  const isi = { tajuk: t, tarikh: $('j-tarikh').value, nota: $('j-nota').value.trim(), ...ikutPilihan(), status: nilai('jstatus') }, id = kini || crypto.randomUUID(), lama = kini && baca()[kini], dulu = kini && lama.status;
+  if (lama && (lama.post || dulu === 3)) { const ada = rekodPost(lama); isi.post = Object.fromEntries(Object.entries(ada).filter(([k]) => tempat(isi).includes(k))); } // akaun yang baru ditambah mula sebagai belum dipost
   if (!ubah(id, kini ? isi : { ...isi, dibuat: Date.now() })) return null; dialog.close(); selepas?.(); selepas = null; if (isi.status === 3 && dulu !== 3 && perluLink(baca()[id])) undur(tr('Video siap.'), () => (dulu === null ? tulis((d) => { d[id] = { padam: 1, m: Math.max(Date.now(), d[id].m + 1) }; }) : ubah(id, { status: dulu })), [tr('Masuk Trend'), () => keTrend(id)]); return id;
 }
 $('j-borang').onsubmit = (e) => {
