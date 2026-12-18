@@ -9,12 +9,12 @@ export function hiasMenu(pilih) {
   const luar = (e) => { if (!bungkus.contains(e.target)) tutup(); };
   function tutup(fokus) { if (m.hidden) return; m.hidden = true; b.setAttribute('aria-expanded', 'false'); terbuka = null; removeEventListener('pointerdown', luar, true); if (fokus) b.focus({ preventScroll: true }); }
   function buka() {
-    terbuka?.(); m.replaceChildren(...[...pilih.options].map((o) => {
+    terbuka?.(); m.replaceChildren(...[...pilih.options].filter((o) => !o.disabled).map((o) => {
       const i = document.createElement('button'), s = document.createElement('span'); i.type = 'button'; i.setAttribute('role', 'option'); i.setAttribute('aria-selected', o.selected); i.dataset.nilai = o.value; i.innerHTML = TANDA; s.textContent = o.textContent; i.prepend(s);
       i.onclick = () => { const beza = pilih.value !== o.value; pilih.value = o.value; segar(); tutup(true); if (beza) pilih.dispatchEvent(new Event('change')); }; return i;
     }));
-    m.hidden = false; m.classList.remove('kanan', 'atas'); const q = m.getBoundingClientRect(), bawah = document.getElementById('j-nav')?.getBoundingClientRect().top || innerHeight; // elak terlindung di tepi skrin atau di bawah bar navigasi
-    m.classList.toggle('kanan', q.right > document.documentElement.clientWidth - 8); m.classList.toggle('atas', q.bottom > bawah - 8 && b.getBoundingClientRect().top > q.height + 16);
+    m.hidden = false; m.classList.remove('kanan', 'ke-atas'); const q = m.getBoundingClientRect(), bawah = document.getElementById('j-nav')?.getBoundingClientRect().top || innerHeight; // elak terlindung di tepi skrin atau di bawah bar navigasi
+    m.classList.toggle('kanan', q.right > document.documentElement.clientWidth - 8); m.classList.toggle('ke-atas', q.bottom > bawah - 8 && b.getBoundingClientRect().top > q.height + 16);
     b.setAttribute('aria-expanded', 'true'); terbuka = tutup; addEventListener('pointerdown', luar, true); m.querySelector('[aria-selected=true]')?.focus({ preventScroll: true });
   }
   b.onclick = () => { if (m.hidden) buka(); else tutup(); };
@@ -23,5 +23,5 @@ export function hiasMenu(pilih) {
     if (e.key === 'Tab') { tutup(); return; } const arah = { ArrowDown: 1, ArrowUp: -1 }[e.key]; if (!arah) return; e.preventDefault(); if (m.hidden) { buka(); return; }
     const s = [...m.children]; s[(s.indexOf(document.activeElement) + arah + s.length) % s.length].focus();
   };
-  pilih.hidden = true; pilih.tabIndex = -1; bungkus.append(b, m); segar();
+  pilih.hidden = true; pilih.tabIndex = -1; bungkus.append(b, m); segar(); pilih.addEventListener('setempat-menu', segar); // pilihan ditukar oleh kod
 }
