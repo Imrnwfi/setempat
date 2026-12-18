@@ -7,7 +7,7 @@ import { bacaLink, bacaRM, jubin, linkDalam, ringkas, rm, sambungLuar, segarTren
 import { bukaYouTube, dataVideo, kunciYouTube } from './youtube.js';
 
 // KUNCI: 'yt:id' -> { url, tajuk, syarikat, rm, bayar: 0 | 1, tarikh (tarikh duit masuk, '' jika belum), dibuat, m }. SYARIKAT: nama kecil -> { ikon, nama?, dibuat?, m }. Ada nama: syarikat yang ditambah sendiri, dipapar walaupun tiada video.
-const KUNCI = 'setempat-paid', SYARIKAT = 'setempat-syarikat', REWARD = 'setempat-reward', TREND = 'setempat-trend', VIEWS = 'setempat-trend-views', SEGMEN = 'setempat-pendapatan-paparan', LUPUT = 90 * 864e5;
+const KUNCI = 'setempat-paid', SYARIKAT = 'setempat-syarikat', REWARD = 'setempat-reward', TREND = 'setempat-trend', VIEWS = 'setempat-trend-views', LUPUT = 90 * 864e5;
 const BULAN = bahasa === 'en' ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] : ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x || x === 0)); return e; };
 const objek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
@@ -34,8 +34,9 @@ function viewsBagi(s, simpan = objek(VIEWS)) { const v = s.map(([k]) => simpan[k
 const butirVideo = (k, x, simpan) => { const v = viewsBagi([[k, x]], simpan), w = v === null ? '' : tr('{0} views', ringkas(v)); return w && IKONSAH.test(ikonSyarikat(x.syarikat)) ? w : [x.syarikat, w].filter(Boolean).join(', '); };
 
 /* ---------- Segmen Paid video | Referral ---------- */
-let segmen = 'paid'; try { if (localStorage.getItem(SEGMEN) === 'referral') segmen = 'referral'; } catch { /* simpanan disekat */ }
-for (const r of document.querySelectorAll('[name=pysegmen]')) r.onchange = () => { segmen = r.value; try { localStorage.setItem(SEGMEN, segmen); } catch { /* simpanan disekat */ } papar(); };
+// Pendapatan sentiasa bermula dengan Referral setiap kali dibuka; pilihan tak diingat.
+let segmen = 'referral'; export const mulaPendapatan = () => { segmen = 'referral'; }; addEventListener('hashchange', () => { if (!location.hash.startsWith('#jadual')) { mulaPendapatan(); papar(); } });
+for (const r of document.querySelectorAll('[name=pysegmen]')) r.onchange = () => { segmen = r.value; papar(); };
 /** Butang + dalam tab Pendapatan. */
 export const tambahPendapatan = (referral) => (segmen === 'paid' ? bukaPaid() : referral());
 

@@ -2,7 +2,7 @@
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang } from './util.js';
 import { skripUntuk } from './rakam.js';
-import { sediaBayaran, tambahPendapatan, tutupBayaran } from './bayaran.js';
+import { mulaPendapatan, sediaBayaran, tambahPendapatan, tutupBayaran } from './bayaran.js';
 import { skripVideo } from './skrip.js';
 import { bukaReward, bukaTrend, bukaTrendPapan, dalamTrend, segarPaparan, sediaTrend, segarTrend, tutupTrend } from './trend.js';
 
@@ -143,7 +143,7 @@ function papar() {
   for (const r of seksyen.querySelectorAll('[name=jpapar]')) r.checked = r.value === paparan;
   if (paparan === 'minggu') paparMinggu(ada); else if (paparan === 'papan') paparPapan(ada); else { segarPaparan(); if (!seksyen.hidden) segarTrend(); }
 }
-for (const r of seksyen.querySelectorAll('[name=jpapar]')) r.onchange = () => { paparan = r.value; try { localStorage.setItem(PAPAR, paparan); } catch { /* simpanan disekat */ } papar(); scrollTo(0, 0); };
+for (const r of seksyen.querySelectorAll('[name=jpapar]')) r.onchange = () => { paparan = r.value; mulaPendapatan(); try { localStorage.setItem(PAPAR, paparan); } catch { /* simpanan disekat */ } papar(); scrollTo(0, 0); };
 let jamUndur = 0;
 function undur(teks, fn, lagi) {
   const b = $('j-undur'); clearTimeout(jamUndur); b.replaceChildren(buat('span', {}, teks), buat('button', { type: 'button', onclick: () => { b.hidden = true; fn(); } }, tr('Undur')), ...(lagi ? [buat('button', { type: 'button', className: 'lagi', onclick: () => { b.hidden = true; lagi[1](); } }, lagi[0])] : [])); b.hidden = false; jamUndur = setTimeout(() => { b.hidden = true; }, 8000);
