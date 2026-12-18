@@ -4,6 +4,7 @@ import { $, bukaBorang, RalatPengguna } from './util.js';
 import { adaPenghubung, gambarIkon, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
 import { hariLepas } from './gerak.js';
 import { bacaLink, bacaRM, jubin, linkDalam, ringkas, rm, sambungLuar, segarTrend } from './trend.js';
+import { susunLembut } from './gerakan.js';
 import { bukaYouTube, dataVideo, kunciYouTube } from './youtube.js';
 
 // KUNCI: 'yt:id' -> { url, tajuk, syarikat, rm, bayar: 0 | 1, tarikh (tarikh duit masuk, '' jika belum), dibuat, m }. SYARIKAT: nama kecil -> { ikon, nama?, dibuat?, m }. Ada nama: syarikat yang ditambah sendiri, dipapar walaupun tiada video.
@@ -35,15 +36,16 @@ const butirVideo = (k, x, simpan) => { const v = viewsBagi([[k, x]], simpan), w 
 
 /* ---------- Segmen Paid video | Referral ---------- */
 // Pendapatan sentiasa bermula dengan Referral setiap kali dibuka; pilihan tak diingat.
-let segmen = 'referral'; export const mulaPendapatan = () => { segmen = 'referral'; }; addEventListener('hashchange', () => { if (!location.hash.startsWith('#jadual')) { mulaPendapatan(); papar(); } });
+let segmen = 'referral'; export const mulaPendapatan = () => { segmen = 'referral'; }; addEventListener('hashchange', () => { if (!location.hash.startsWith('#jadual') && !$('jadual').hidden) mulaPendapatan(); });
 for (const r of document.querySelectorAll('[name=pysegmen]')) r.onchange = () => { segmen = r.value; papar(); };
 /** Butang + dalam tab Pendapatan. */
 export const tambahPendapatan = (referral) => (segmen === 'paid' ? bukaPaid() : referral());
 
 /* ---------- Paparan ---------- */
+let dilukis = '';
 function satuBaris([k, x], simpan) {
-  return buat('li', {}, buat('button', { type: 'button', className: 'py-baris', onclick: () => bukaPaid(k) }, jubin(x.syarikat, ikonSyarikat(x.syarikat)), buat('span', { className: 'py-teks' }, buat('b', {}, tajuk(x)), buat('small', {}, butirVideo(k, x, simpan))), buat('strong', {}, rm(x.rm))),
-    !x.bayar && buat('button', { type: 'button', className: 'pautan py-sudah', ariaLabel: `${tr('Tandakan dibayar')}: ${tajuk(x)}`, onclick: () => tandaBayar(k) }, tr('Tandakan dibayar')));
+  const li = buat('li', {}, buat('button', { type: 'button', className: 'py-baris', onclick: () => bukaPaid(k) }, jubin(x.syarikat, ikonSyarikat(x.syarikat)), buat('span', { className: 'py-teks' }, buat('b', {}, tajuk(x)), buat('small', {}, butirVideo(k, x, simpan))), buat('strong', {}, rm(x.rm))),
+    !x.bayar && buat('button', { type: 'button', className: 'pautan py-sudah', ariaLabel: `${tr('Tandakan dibayar')}: ${tajuk(x)}`, onclick: () => tandaBayar(k) }, tr('Tandakan dibayar'))); li.dataset.id = k; return li;
 }
 function tandaBayar(k) { const x = objek(KUNCI)[k]; if (!x || x.padam) return; tahun = 0; bulan = 0; if (tulis((d) => { d[k] = { ...x, bayar: 1, tarikh: hariLepas(0), m: cap(x) }; })) undur(tr('{0} daripada {1} diterima.', rm(x.rm), x.syarikat), () => tulis((d) => { d[k] = { ...x, m: cap(d[k]) }; })); }
 export function papar() {
@@ -63,7 +65,7 @@ export function papar() {
     const k = `${tahun}-${i}`, buka = dibuka.has(k), b = buat('button', { type: 'button', className: 'py-bukabulan', innerHTML: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9L12 17L20 9"/></svg>', onclick: () => { if (!dibuka.delete(k)) dibuka.add(k); papar(); [...document.querySelectorAll('.py-bukabulan')].find((x) => x.dataset.k === k)?.focus({ preventScroll: true }); } }); b.dataset.k = k;
     b.prepend(buat('b', {}, BULAN[i], buat('small', {}, video(s.length))), buat('strong', {}, rm(rmBulan[i]))); b.setAttribute('aria-expanded', buka); return buat('li', {}, b, buka && buat('ul', { className: 'py-senarai' }, ...s.map((x) => satuBaris(x, simpan))));
   };
-  $('py-papar').replaceChildren(...(belum.length && !bulan ? [kumpulan(tr('Belum dibayar'), belum, rm(jumlah(belum)))] : []), ...terbuka.map(([s, i]) => kumpulan(BULAN[i], s, rm(rmBulan[i]))), ...(lama.length ? [buat('ul', { className: 'py-lipat kad' }, ...lama.map(lipat))] : []), ...(pilih.length ? [] : [buat('p', { className: 'malap' }, bulan ? tr('Tiada bayaran pada bulan ini.') : tr('Tiada bayaran pada tahun {0}.', tahun))]));
+  const tanda = [tahun, bulan].join(), isi = [...(belum.length && !bulan ? [kumpulan(tr('Belum dibayar'), belum, rm(jumlah(belum)))] : []), ...terbuka.map(([s, i]) => kumpulan(BULAN[i], s, rm(rmBulan[i]))), ...(lama.length ? [buat('ul', { className: 'py-lipat kad' }, ...lama.map(lipat))] : []), ...(pilih.length ? [] : [buat('p', { className: 'malap' }, bulan ? tr('Tiada bayaran pada bulan ini.') : tr('Tiada bayaran pada tahun {0}.', tahun))])], letak = () => $('py-papar').replaceChildren(...isi); if (tanda === dilukis) susunLembut($('py-papar'), letak); else letak(); dilukis = tanda;
   $('py-youtube').hidden = !!kunciYouTube();
 }
 $('py-dulu').onclick = () => { tahun--; bulan = 0; papar(); }; $('py-depan').onclick = () => { tahun++; bulan = 0; papar(); }; $('py-sambung').onclick = () => bukaYouTube();

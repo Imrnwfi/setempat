@@ -4,6 +4,7 @@ import { bukaLatar, modLatar } from './latar.js';
 import { bukaKeGambar } from './video.js';
 import { jagaVersi, lapang } from './kemaskini.js';
 import { ambilTerima, iaVideo } from './terima.js';
+import { tukarSkrin } from './gerakan.js';
 import './susun.js';
 import './teks.js';
 import './tag.js';
@@ -14,7 +15,7 @@ import { modNoise } from './noise.js';
 import { modRakam } from './rakam.js';
 import { modSuara } from './suara-ai.js';
 import { ingatSalinan, modTetapan } from './tetapan.js';
-import { modJadual } from './jadual.js';
+import { modJadual, ringkasHari } from './jadual.js';
 import { bukaSensor } from './sensor.js';
 import { modPenyunting } from './thumbnail.js';
 
@@ -51,7 +52,7 @@ function laluan() {
   document.querySelector('meta[name=theme-color]').content = a.warna === '#FFFFFF' && GELAP.matches ? '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
   if (a.seksyen === 'thumbnail') modPenyunting(id);
-  if (id === 'utama') ingatSalinan(); modRakam(id === 'rakam'); modSuara(id === 'suara'); modJadual(id === 'jadual'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');
+  if (id === 'utama') { ingatSalinan(); ringkasHari(); } modRakam(id === 'rakam'); modSuara(id === 'suara'); modJadual(id === 'jadual'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');
   if (laluan.akhir === 'tetapan' && id !== 'tetapan') laluan.dari = id; else if (id !== laluan.dari) laluan.dari = ''; // dibuka dari Tetapan: butang kembali membawa ke sana semula
   document.querySelector('.balik').href = laluan.dari === id && id !== 'utama' ? '#tetapan' : penuh.includes('/') && id !== 'utama' ? `#${id}` : '#utama';
   if (id !== laluan.akhir) scrollTo(0, 0);
@@ -70,7 +71,10 @@ async function bukaTerima() {
   $('r-gambar').onclick = () => { pergi('video'); bukaKeGambar(f); };
   $('r-sensor').onclick = () => { pergi('sensor'); bukaSensor(f); };
 }
-function tukar() { laluan(); if (location.hash === '#terima') bukaTerima(); }
+function tukar() {
+  const n = location.hash.slice(1).split('/')[0], id = Object.hasOwn(ALAT, n) ? n : 'utama', lama = laluan.akhir, jalan = () => { laluan(); if (location.hash === '#terima') bukaTerima(); };
+  if (!lama || id === lama) jalan(); else tukarSkrin(id === 'utama' || (id === 'tetapan' && lama !== 'utama') ? 'balik' : 'maju', jalan);
+}
 addEventListener('hashchange', tukar);
 tukar();
 

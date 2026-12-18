@@ -2,6 +2,7 @@
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang } from './util.js';
 import { skripUntuk } from './rakam.js';
+import { kiraNaik, leretTab, masukSisi, susunLembut, tumbuh } from './gerakan.js';
 import { mulaPendapatan, sediaBayaran, tambahPendapatan, tutupBayaran } from './bayaran.js';
 import { skripVideo } from './skrip.js';
 import { bukaReward, bukaTrend, bukaTrendPapan, dalamTrend, segarPaparan, sediaTrend, segarTrend, tutupTrend } from './trend.js';
@@ -45,7 +46,7 @@ const ikutTarikh = (a, b) => (a[1].tarikh || '9').localeCompare(b[1].tarikh || '
 /* ---------- Paparan Minggu ---------- */
 const PAPARAN = { minggu: tr('Minggu'), papan: tr('Papan'), trend: tr('Trend'), referral: tr('Pendapatan') };
 let minggu = 0, peringkat = -1, paparan = 'minggu'; try { const p = localStorage.getItem(PAPAR); if (Object.hasOwn(PAPARAN, p)) paparan = p; } catch { /* simpanan disekat */ }
-const kadMinggu = ([id, x]) => buat('button', { type: 'button', className: `j-m s${x.status}`, onclick: () => sunting(id) }, buat('b', {}, x.tajuk), buat('span', {}, platform(x), buat('em', {}, tr(STATUS[x.status]))));
+const kadMinggu = ([id, x]) => { const k = buat('button', { type: 'button', className: `j-m s${x.status}`, onclick: () => sunting(id) }, buat('b', {}, x.tajuk), buat('span', {}, platform(x), buat('em', {}, tr(STATUS[x.status])))); k.dataset.id = id; return k; };
 function satuHari(tarikh, senarai, lewat) {
   const d = new Date(`${tarikh}T12:00`), n = Math.round((d - hariLain(0)) / 864e5), h = buat('h3', {}, lewat ? tr('Lewat') : n === 0 ? tr('Hari ini') : n === 1 ? tr('Esok') : namaHari(d), buat('small', {}, `${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`));
   return buat('div', { className: `j-hari${lewat ? ' lewat' : ''}`, id: `j-h${tarikh}` }, h, buat('div', {}, ...senarai.map(kadMinggu)));
@@ -137,13 +138,29 @@ function paparPapan(ada) {
   else isi.push(buat('p', {}, tr('Tekan peringkat untuk pindahkan video. Tekan lama pada kad untuk padam.')));
   $('j-kad').replaceChildren(...isi);
 }
+let dilukis = '';
 function papar() {
+  const tanda = [paparan, minggu, peringkat].join(), sama = tanda === dilukis && !seksyen.hidden; dilukis = tanda; // senarai yang sama dilukis semula: gerakkan perubahannya sahaja
   const ada = aktif(); $('j-minggu').hidden = paparan !== 'minggu'; $('j-papan').hidden = paparan !== 'papan'; $('j-trend').hidden = paparan !== 'trend'; $('j-referral').hidden = paparan !== 'referral';
   if (document.body.dataset.alat === 'jadual') $('tajuk').textContent = PAPARAN[paparan];
   for (const r of seksyen.querySelectorAll('[name=jpapar]')) r.checked = r.value === paparan;
-  if (paparan === 'minggu') paparMinggu(ada); else if (paparan === 'papan') paparPapan(ada); else { segarPaparan(); if (!seksyen.hidden) segarTrend(); }
+  if (paparan === 'minggu') { if (sama) susunLembut($('j-senarai'), () => paparMinggu(ada)); else paparMinggu(ada); } else if (paparan === 'papan') { if (sama) susunLembut($('j-kad'), () => paparPapan(ada)); else paparPapan(ada); } else { segarPaparan(); if (!seksyen.hidden) segarTrend(); }
 }
-for (const r of seksyen.querySelectorAll('[name=jpapar]')) r.onchange = () => { paparan = r.value; mulaPendapatan(); try { localStorage.setItem(PAPAR, paparan); } catch { /* simpanan disekat */ } papar(); scrollTo(0, 0); };
+for (const r of seksyen.querySelectorAll('[name=jpapar]')) r.onchange = () => { const dulu = URUTAN.indexOf(paparan); paparan = r.value; mulaPendapatan(); try { localStorage.setItem(PAPAR, paparan); } catch { /* simpanan disekat */ } papar(); scrollTo(0, 0); hidupkan(); masukSisi($(`j-${paparan}`), URUTAN.indexOf(paparan) - dulu); };
+const URUTAN = Object.keys(PAPARAN);
+/** Angka mengira naik dan graf tumbuh, sekali setiap kali tab dibuka. */
+function hidupkan() { if (paparan === 'trend') { kiraNaik('#r-jumlah strong'); tumbuh($('j-trend')); } else if (paparan === 'referral') hidupkanPendapatan(); }
+function hidupkanPendapatan() { kiraNaik('#py-jumlah'); tumbuh($('j-referral')); }
+for (const r of seksyen.querySelectorAll('[name=pysegmen]')) r.addEventListener('change', hidupkanPendapatan);
+leretTab(seksyen, '.j-geser,#j-strip,#j-nav,#r-garis,#r-gelembung,#py-rakan', (n) => { const r = seksyen.querySelector(`[name=jpapar][value=${URUTAN[URUTAN.indexOf(paparan) + n] || '""'}]`); if (r) r.click(); });
+
+/* ---------- Nombor di petak Urus Konten ---------- */
+/** Bilangan video yang belum siap dan tarikhnya sudah lewat, hari ini atau esok. Disorok jika tiada. */
+export function ringkasHari() {
+  const esok = tempatan(hariLain(1)), n = aktif().filter(([, x]) => x.tarikh && x.tarikh <= esok && x.status < 3).length, b = $('u-bil');
+  b.hidden = !n; b.textContent = n > 9 ? '9+' : n || ''; b.setAttribute('role', 'img'); b.ariaLabel = n ? tr('{0} perlu disiapkan', n === 1 ? tr('1 video') : tr('{0} video', n)) : '';
+}
+for (const n of ['setempat-jadual', 'setempat-ubah']) addEventListener(n, () => { if (document.body.dataset.alat === 'utama') ringkasHari(); });
 let jamUndur = 0;
 function undur(teks, fn, lagi) {
   const b = $('j-undur'); clearTimeout(jamUndur); b.replaceChildren(buat('span', {}, teks), buat('button', { type: 'button', onclick: () => { b.hidden = true; fn(); } }, tr('Undur')), ...(lagi ? [buat('button', { type: 'button', className: 'lagi', onclick: () => { b.hidden = true; lagi[1](); } }, lagi[0])] : [])); b.hidden = false; jamUndur = setTimeout(() => { b.hidden = true; }, 8000);
@@ -210,4 +227,4 @@ let hari = tempatan(new Date());
 document.addEventListener('visibilitychange', () => { const t = tempatan(new Date()); if (document.hidden || t === hari) return; hari = t; minggu = 0; papar(); });
 addEventListener('setempat-jadual', papar); // data baharu daripada device lain
 addEventListener('storage', (e) => { if (e.key === KUNCI) papar(); });
-export function modJadual(buka) { if (buka) { minggu = 0; papar(); } else { $('j-undur').hidden = true; if (dialog.open) dialog.close(); if (soal.open) soal.close(); tutupTrend(); tutupBayaran(); } }
+export function modJadual(buka) { if (buka) { if (!seksyen.dibuka) { seksyen.dibuka = true; minggu = 0; mulaPendapatan(); papar(); hidupkan(); } else papar(); } else { seksyen.dibuka = false; $('j-undur').hidden = true; if (dialog.open) dialog.close(); if (soal.open) soal.close(); tutupTrend(); tutupBayaran(); } }
