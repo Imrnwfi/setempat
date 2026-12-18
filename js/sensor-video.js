@@ -1,5 +1,6 @@
 // Auto Sensor untuk video: tonton video sekali, baca teks pada bingkai yang berubah, jejak setiap maklumat, kemudian simpan semula dengan maklumat ditutup.
 import { t as tr } from './bahasa.js';
+import { dedah } from './gerakan.js';
 import { $, RalatPengguna, bakiMasa, bukaVideo, keadaan, kekalHidup, keMasa, muatTurun, nafas, namaAsas, nombor, tunjukRalat } from './util.js';
 import { bacaTsv, cariPeribadi, gabung } from './kesan.js';
 import { beza, indeks, jejak, kotakPada, sambungHujung } from './jejak.js';
@@ -142,7 +143,7 @@ export async function bukaSensorVideo(f) {
     v.pause(); v.removeAttribute('src'); v.load(); v = videoBaharu(); audio?.ctx.close().catch(() => {}); audio = null; tempoh = await bukaVideo(v, f, signal, HAD_VIDEO); fail = f; siap = null; trek = []; sampel = null; let gagal = false, kunci = [];
     try { kunci = await tonton(signal); } catch (e) { signal.throwIfAborted(); if (e instanceof RalatPengguna || !sampel?.t.length) throw e; console.warn('Pembaca teks gagal', e); gagal = true; } finally { tutupKolam(); }
     for (const x of kunci) x.jumpa = [...cariPeribadi(x.kata), ...x.qr]; cariNama(kunci); await jejakSemua(kunci, signal);
-    const s = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight)); kanvas.width = Math.round(v.videoWidth * s / 2) * 2; kanvas.height = Math.round(v.videoHeight * s / 2) * 2; $('sv-luncur').max = tempoh; $('sv-gagal').hidden = !gagal; await keMasa(v, 0, signal); keadaan(seksyen, 'filem'); susun(); segar();
+    const s = Math.min(1, 1920 / Math.max(v.videoWidth, v.videoHeight)); kanvas.width = Math.round(v.videoWidth * s / 2) * 2; kanvas.height = Math.round(v.videoHeight * s / 2) * 2; $('sv-luncur').max = tempoh; $('sv-gagal').hidden = !gagal; await keMasa(v, 0, signal); keadaan(seksyen, 'filem'); susun(); segar(); dedah(kotakMasa(0, true).map(({ x, y, w, h: t }, i) => [lapis.children[i], x * v.videoWidth, y * v.videoHeight, w * v.videoWidth, t * v.videoHeight]).filter(([e]) => e), v);
   } catch (e) { if (signal.aborted) return; tunjukRalat(seksyen, e); } finally { lepas(); if (henti === kerja) henti = null; }
 }
 async function simpan() {

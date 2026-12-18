@@ -1,5 +1,6 @@
 // Auto Sensor: baca teks dalam screenshot, tandakan maklumat peribadi, kemudian kaburkan atau buang.
 import { t as tr } from './bahasa.js';
+import { dedah } from './gerakan.js';
 import { $, RalatPengguna, keadaan, tunjukRalat, namaAsas, muatTurun, keBlob } from './util.js';
 import { bacaTsv, gabung, cariPeribadi } from './kesan.js';
 import { pasangKongsi } from './kongsi.js';
@@ -74,7 +75,7 @@ export async function bukaSensor(f) {
     kotak.push(...await qr); signal.throwIfAborted();
     kotak = kotak.map((b) => kemas(b)).filter(Boolean);
     $('s-gagal').hidden = !gagal; zum = { s: 1, x: 0, y: 0 };
-    keadaan(seksyen, 'hasil'); susun(); segar();
+    keadaan(seksyen, 'hasil'); susun(); segar(); dedah([...lapis.children].map((e, i) => [e, kotak[i].x, kotak[i].y, kotak[i].w, kotak[i].h]), asal);
   } catch (e) { if (signal.aborted) return; tunjukRalat(seksyen, e); } finally { if (henti === kerja) henti = null; }
 }
 function kemas(b) {

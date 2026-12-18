@@ -7,7 +7,7 @@ import { palingMirip, perluBaharu, waktuTerbaik } from './analisis.js';
 import { buatGerak, BULANAN, hariKekal, HARIAN, hariLepas } from './gerak.js';
 import { cadangIkon, senaraiIkon, svgIkon } from './ikon-kategori.js';
 import { hiasMenu, tutupMenu } from './menu.js';
-import { pudar, susunLembut } from './gerakan.js';
+import { pudar, susunLembut, tarikSegar, timbul } from './gerakan.js';
 import { bukaYouTube, dataPlaylist, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
 
 const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', IKUT = 'setempat-playlist', SEMAKAN = 'setempat-playlist-semak', JAM = 36e5, LIHAT = 'setempat-trend-paparan', VIEWS = 'setempat-trend-views', SEJARAH = 'setempat-views-sejarah', IKONKAT = 'setempat-ikon-kategori', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
@@ -80,8 +80,16 @@ async function ambilViews(paksa) {
     localStorage.setItem(VIEWS, JSON.stringify(v)); rekodHari(Object.fromEntries(Object.entries(v).filter(([k]) => trend.has(k))), kini); luar.siap(m);
     const d0 = baca(), perlu = [...m].filter(([k]) => d0[`yt:${k}`] && !d0[`yt:${k}`].padam && !d0[`yt:${k}`].rasmi); // tajuk dan tarikh sebenar hanya ditulis sekali
     if (perlu.length) tulis((d) => { for (const [k, h] of perlu) { const x = d[`yt:${k}`]; if (x && !x.padam) d[`yt:${k}`] = { ...x, tajuk: x.tajuk || h.tajuk.slice(0, 150), saluran: h.saluran.slice(0, 80), tarikh: Number.isNaN(+h.tarikh) ? x.tarikh : tempatan(h.tarikh), rasmi: 1, m: cap(x) }; } });
+    naikViews = new Map(id.map((k) => [`yt:${k}`, (v[k]?.v ?? 0) - (lama[k]?.v ?? v[k]?.v ?? 0)]).filter(([, n]) => n > 0));
   } catch (e) { if (!(e instanceof RalatPengguna)) console.warn('views', e); ralatViews = e instanceof RalatPengguna ? `${e.message} ${e.cara || ''}`.trim() : tr('Tak menjadi. Cuba lagi.'); }
-  sedang = false; segarPaparan();
+  sedang = false; segarPaparan(); tunjukNaik();
+}
+/** Selepas kemas kini, tunjuk sekejap berapa views yang bertambah di sebelah jumlah, kumpulan dan video yang nampak di skrin. */
+let naikViews = new Map();
+function tunjukNaik() {
+  const s = naikViews; naikViews = new Map(); if (!s.size || $('j-trend').hidden || ukur === 'video') return; const tambah = (id) => id.reduce((t, k) => t + (s.get(k) || 0), 0);
+  for (const d of $('r-senarai').querySelectorAll('.r-baris')) { const n = ukur === 'views' ? tambah(d.ahli || []) : 0; if (n) timbul(d.querySelector('.r-nilai strong'), `+${ringkas(n)}`); }
+  for (const b of $('r-senarai').querySelectorAll('[data-vid]')) { const n = s.get(b.dataset.vid), e = b.querySelector('em'); if (n && e) timbul(e, `+${ringkas(n)}`); }
 }
 /** Tanpa API key, tajuk masih boleh diambil melalui penghubung Cloudflare. */
 async function ambilTajuk(kunci) {
@@ -254,7 +262,7 @@ function baris(k, besar, adaKunci, adaDulu, warna) { // anak panah mengira video
   const butir = [ukur !== 'video' && video(k.jumlah), baruMod ? k.semua > 0 && tr('{0} views', ringkas(k.semua)) : k.tahu > 0 && ukur !== 'views' && tr('{0} views', ringkas(k.views)), !baruMod && k.tahu > 0 && ukur !== 'purata' && tr('purata {0}', ringkas(k.purata)), adaKunci && !k.tahu && tr('views belum ada')].filter(Boolean).join(', ') || video(k.jumlah);
   const d = buat('details', { className: 'r-baris kad', open: terbuka.has(kunci) }, buat('summary', {}, avatar(k.nama, warna), buat('span', { className: 'r-nama' }, buat('b', {}, k.nama), buat('span', { className: 'r-pecah' }, butir), palang), buat('span', { className: 'r-nilai' }, buat('strong', {}, ukur === 'video' ? String(k.jumlah) : k.tahu ? (baruMod ? tandaViews(Math.round(nilai(k))) : ringkas(nilai(k))) : '–'), k.gerak && ukur !== 'video' && buat('span', { className: 'r-gerak' }, !baruMod && k.gerak.baru ? `${tandaViews(k.gerak.baru)} ` : '', peratus(k.gerak.peratus)), adaDulu && ukur === 'video' && k.beza !== 0 && anakPanah(k))));
   const isi = () => { if (d.children.length < 2) { d.append(isiKumpulan(k)); if (pilihan) segarPilih(); } };
-  d.nama = k.nama; d.dataset.id = `kumpulan:${kunci}`; tekanLama(d.firstChild, () => { d.open = true; terbuka.add(kunci); isi(); mulaPilih(d.firstChild, videoNampak(k).map(([id]) => id)); }); // tekan lama pada kategori: pilih semua videonya
+  d.nama = k.nama; d.ahli = k.video.map(([x]) => x); d.dataset.id = `kumpulan:${kunci}`; tekanLama(d.firstChild, () => { d.open = true; terbuka.add(kunci); isi(); mulaPilih(d.firstChild, videoNampak(k).map(([id]) => id)); }); // tekan lama pada kategori: pilih semua videonya
   if (d.open) isi(); d.ontoggle = () => { if (d.open) { terbuka.add(kunci); isi(); } else terbuka.delete(kunci); }; return d;
 }
 
@@ -603,3 +611,4 @@ export const tutupTrend = () => { tutupMenu(); tamatPilih(); $('r-cari').value =
 /** Dipanggil apabila Trend dibuka: views yang lebih 6 jam disegarkan, dan tajuk yang belum ada dicuba sekali lagi. */
 let sudahCuba = false;
 export function segarTrend() { ambilViews(); semakMain(); if (sudahCuba) return; sudahCuba = true; ambilTajuk(aktif().filter(([, x]) => !x.saluran).map(([k]) => k).slice(-40)); }
+tarikSegar($('j-trend'), () => !$('r-segar').hidden && !$('r-ada').hidden && !pilihan, () => $('r-segar').click(), () => $('r-segar').classList.contains('pusing'));

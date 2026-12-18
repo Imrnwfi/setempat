@@ -74,7 +74,7 @@ async function bukaTerima() {
 }
 function tukar() {
   const n = location.hash.slice(1).split('/')[0], id = Object.hasOwn(ALAT, n) ? n : 'utama', lama = laluan.akhir, jalan = () => { laluan(); if (location.hash === '#terima') bukaTerima(); };
-  if (!lama || id === lama) jalan(); else tukarSkrin(id === 'utama' || (id === 'tetapan' && lama !== 'utama') ? 'balik' : 'maju', jalan);
+  if (!lama || id === lama) jalan(); else tukarSkrin(id === 'utama' || (id === 'tetapan' && lama !== 'utama') ? 'balik' : 'maju', jalan, lama === 'utama' ? id : id === 'utama' ? lama : '');
 }
 addEventListener('hashchange', tukar);
 tukar(); masukPetak();

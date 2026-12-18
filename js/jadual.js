@@ -159,9 +159,10 @@ leretTab(seksyen, '.j-geser,#j-strip,#j-nav,#r-garis,#r-gelembung,#py-rakan', (n
 /** Bilangan video yang belum siap dan tarikhnya sudah lewat, hari ini atau esok. Disorok jika tiada. */
 export function ringkasHari() {
   const esok = tempatan(hariLain(1)), n = aktif().filter(([, x]) => x.tarikh && x.tarikh <= esok && x.status < 3).length, b = $('u-bil');
+  navigator[n ? 'setAppBadge' : 'clearAppBadge']?.(n || undefined)?.catch?.(() => {}); // Windows dan Mac; Chrome di Android tak menyokongnya
   b.hidden = !n; b.textContent = n > 9 ? '9+' : n || ''; b.setAttribute('role', 'img'); b.ariaLabel = n ? tr('{0} perlu disiapkan', n === 1 ? tr('1 video') : tr('{0} video', n)) : '';
 }
-for (const n of ['setempat-jadual', 'setempat-ubah']) addEventListener(n, () => { if (document.body.dataset.alat === 'utama') ringkasHari(); });
+for (const n of ['setempat-jadual', 'setempat-ubah']) addEventListener(n, ringkasHari); document.addEventListener('visibilitychange', () => { if (!document.hidden) ringkasHari(); });
 let jamUndur = 0;
 function undur(teks, fn, lagi) {
   getar();
