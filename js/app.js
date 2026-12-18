@@ -5,6 +5,7 @@ import { bukaKeGambar } from './video.js';
 import { jagaVersi, lapang } from './kemaskini.js';
 import { ambilTerima, iaVideo } from './terima.js';
 import { tukarSkrin } from './gerakan.js';
+import { masukPetak } from './sentuhan.js';
 import './susun.js';
 import './teks.js';
 import './tag.js';
@@ -76,7 +77,7 @@ function tukar() {
   if (!lama || id === lama) jalan(); else tukarSkrin(id === 'utama' || (id === 'tetapan' && lama !== 'utama') ? 'balik' : 'maju', jalan);
 }
 addEventListener('hashchange', tukar);
-tukar();
+tukar(); masukPetak();
 
 // Seret dan lepas fail di komputer
 for (const [id, buka] of [['latar', bukaLatar], ['sensor', bukaSensor], ['video', bukaKeGambar]]) {

@@ -1,4 +1,5 @@
 import { bahasa, t as tr } from './bahasa.js';
+import { berjaya } from './sentuhan.js';
 export const HAD_SAAT = 20;
 export const $ = (id) => document.getElementById(id);
 
@@ -33,7 +34,7 @@ export function muatTurun(blob, nama) {
   document.body.append(a);
   a.click();
   a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000); berjaya();
 }
 
 export const keBlob = (kanvas, jenis, mutu) => new Promise((ok, gagal) =>

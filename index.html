@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="ikon/ikon-192.png">
 <link rel="preload" href="font/schibsted.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="gaya.css">
+<script src="js/awal.js"></script>
 </head>
 <body>
 <header class="atas">
@@ -298,7 +299,7 @@
   </div>
   <div class="bila-kerja timbun"><p class="besar" role="status">Menjana suara <b id="sa-peratus"></b></p><progress id="sa-maju" max="1" value="0" aria-label="Kemajuan"></progress><p class="malap">Jangan tutup app sehingga siap.</p><button type="button" class="btn dua" id="sa-batalkerja">Batal</button></div>
   <div class="bila-hasil timbun">
-    <p class="besar" id="sa-info"></p><audio id="sa-main" controls preload="metadata"></audio>
+    <p class="besar" id="sa-info"></p><canvas id="sa-ombak" class="ombak" aria-hidden="true"></canvas><audio id="sa-main" controls preload="metadata"></audio>
     <p class="salah" id="sa-taksimpan" hidden>Ruang telefon penuh, jadi audio ini tak disimpan. Muat turun sekarang.</p>
     <label class="medan">Nama fail<span><input id="sa-nama" type="text" autocomplete="off" spellcheck="false"><b>.wav</b></span></label>
     <div class="s-pautan"><button type="button" class="pautan" id="sa-semula">Kembali ke skrip</button><button type="button" class="pautan" id="sa-buang">Buang audio</button></div>
@@ -321,7 +322,7 @@
   <div class="bila-kerja" id="k-rakam">
     <div id="k-bacaan" tabindex="0" role="region" aria-label="Skrip"></div>
     <div id="k-kawal">
-      <div id="k-tahap" aria-hidden="true"><i id="k-aras"></i></div>
+      <canvas id="k-aras" aria-hidden="true"></canvas>
       <div class="baris"><span id="k-tanda"><span id="k-status" role="status"></span></span><output id="k-masa">0:00</output></div>
       <div id="k-alatskrip"><label>Skrip bergerak<input id="k-laju" type="range" min="0" max="20" value="0"></label><button type="button" id="k-kecil" aria-label="Kecilkan tulisan">A−</button><button type="button" id="k-besar" aria-label="Besarkan tulisan">A+</button></div>
       <div class="berdua"><button type="button" class="btn dua" id="k-jeda">Jeda</button><button type="button" class="btn" id="k-tamat">Siap</button></div>
@@ -329,6 +330,7 @@
   </div>
   <div class="bila-hasil timbun">
     <p class="besar" id="k-info"></p>
+    <canvas id="k-ombak" class="ombak" aria-hidden="true"></canvas>
     <audio id="k-main" controls preload="metadata"></audio>
     <p class="salah" id="k-perlahan" hidden>Suara agak perlahan. Dekatkan telefon ke mulut dan rakam semula.</p>
     <p class="salah" id="k-simpan" hidden>Ruang telefon penuh, jadi rakaman ini tak disimpan. Muat turun sekarang.</p>

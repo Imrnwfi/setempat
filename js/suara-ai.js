@@ -1,5 +1,6 @@
 // Suara AI: skrip dijadikan audio oleh ElevenLabs melalui penghubung Cloudflare milik pengguna. API key berada di Cloudflare, bukan dalam app ini.
 import { t as tr } from './bahasa.js';
+import { gelombangFail } from './sentuhan.js';
 import { $, bersihNama, bukaBorang, keadaan, kekalHidup, muatTurun, RalatPengguna } from './util.js';
 import { adaPenghubung } from './carian.js';
 import { pasangKongsi } from './kongsi.js';
@@ -166,7 +167,8 @@ $('sa-batalkerja').onclick = () => kerja?.abort(); addEventListener('beforeunloa
 /* ---------- Hasil dan audio tersimpan ---------- */
 let hasil = null; const dialogA = $('sa-dialogaudio');
 function namaBaharu() { const asas = bersihNama(tajuk || buangTag(kotak.value).trim().split('\n')[0]).slice(0, 60).trim().replace(/\.+$/, '') || 'suara-ai', ada = new Set(audio.map((r) => r.nama.toLowerCase())); let n = asas; for (let i = 2; ada.has(n.toLowerCase()); i++) n = `${asas} ${i}`; return n; }
-function papar(r) { if (hasil) URL.revokeObjectURL(hasil.url); hasil = { r, url: URL.createObjectURL(r.blob) }; $('sa-main').src = hasil.url; $('sa-info').textContent = tr('Audio {0}', jam(r.tempoh)); $('sa-taksimpan').hidden = true; $('sa-nama').value = r.nama; batalBuang(); kongsi.semula(); keadaan(seksyen, 'hasil'); scrollTo(0, 0); }
+function papar(r) { if (hasil) URL.revokeObjectURL(hasil.url); hasil = { r, url: URL.createObjectURL(r.blob) }; $('sa-main').src = hasil.url; $('sa-info').textContent = tr('Audio {0}', jam(r.tempoh)); $('sa-taksimpan').hidden = true; $('sa-nama').value = r.nama; batalBuang(); kongsi.semula(); keadaan(seksyen, 'hasil'); scrollTo(0, 0); ombakFail(r.blob); }
+const ombakFail = gelombangFail($('sa-ombak'), $('sa-main'));
 const namaFail = () => `${bersihNama($('sa-nama').value.replace(/\.wav$/i, '')) || 'suara-ai'}.wav`, kongsi = pasangKongsi($('sa-kongsi'), async () => [{ blob: hasil.r.blob, nama: namaFail() }]);
 $('sa-nama').oninput = () => kongsi.semula(); $('sa-nama').onchange = () => { const r = hasil.r; r.nama = namaFail().slice(0, -4); if (audio.includes(r)) letakRekod('rakaman', r).catch((e) => console.warn('nama', e)); };
 $('sa-turun').onclick = () => muatTurun(hasil.r.blob, namaFail()); $('sa-semula').onclick = () => { $('sa-main').pause(); keadaan(seksyen, 'mula'); segar(); scrollTo(0, 0); };

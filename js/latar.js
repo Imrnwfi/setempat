@@ -1,4 +1,5 @@
 import { t as tr } from './bahasa.js';
+import { getar, sapu } from './sentuhan.js';
 import { $, RalatPengguna, bakiMasa, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, nafas, namaAsas, nombor, tunjukRalat } from './util.js';
 import { topeng } from './model.js';
 import { pasangKongsi } from './kongsi.js';
@@ -39,6 +40,7 @@ function sediaPentas(w, h) {
   for (const k of [asal, potong]) { k.width = a; k.height = b; }
   banding.style.setProperty('--nisbah', w / h);
 }
+let tuju = null, hentiSapu = () => {}; // selepas siap, latar lama disapu pergi sekali
 function geser(v) { $('l-geser').value = v; banding.style.setProperty('--geser', v + '%'); }
 function status(teks, nilai, nota = '') {
   if ($('l-status').textContent !== teks) $('l-status').textContent = teks;
@@ -226,13 +228,13 @@ function tetapkanWarna(w, lain) {
   if (semasa) segar();
 }
 
-function tutup() { jari.clear(); kini = cubit = null; kerja?.abort(); kerja = undefined; semasa?.tutup(); semasa = undefined; $('l-fail').value = ''; }
+function tutup() { hentiSapu(); jari.clear(); kini = cubit = null; kerja?.abort(); kerja = undefined; semasa?.tutup(); semasa = undefined; $('l-fail').value = ''; }
 function mula() { tutup(); keadaan(seksyen, 'mula'); }
 
 async function jalankan(fn) {
   kerja?.abort();
   const ini = kerja = new AbortController(), lepas = await kekalHidup();
-  try { await fn(ini.signal); ini.signal.throwIfAborted(); segar(); keadaan(seksyen, 'hasil'); } catch (e) { if (!ini.signal.aborted) tunjukRalat(seksyen, e); } finally { lepas(); }
+  try { await fn(ini.signal); ini.signal.throwIfAborted(); segar(); keadaan(seksyen, 'hasil'); if (tuju !== null) { const ke = tuju; tuju = null; hentiSapu(); hentiSapu = sapu(100, ke, geser); getar(); } } catch (e) { tuju = null; if (!ini.signal.aborted) tunjukRalat(seksyen, e); } finally { lepas(); }
 }
 
 let mod = 'gambar';
@@ -260,12 +262,12 @@ export function bukaLatar(fail) {
     if (isyarat.aborted) { g.tutup(); return; }
     semasa = g;
     if (g.kunci.sesuai && (g.kunci.tepu || g.jenis === 'gambar')) g.cara = 'warna';
-    await g.bina(isyarat); geser(g.jenis === 'video' ? 50 : 25);
+    await g.bina(isyarat); tuju = g.jenis === 'video' ? 50 : 25;
   });
 }
 
 $('l-fail').onchange = (e) => e.target.files[0] && bukaLatar(e.target.files[0]);
-$('l-geser').oninput = (e) => geser(e.target.value);
+$('l-geser').onpointerdown = () => hentiSapu(); $('l-geser').oninput = (e) => { hentiSapu(); geser(e.target.value); };
 $('l-batal').onclick = () => {
   if (!semasa?.sedangSimpan) return mula();
   kerja?.abort(); segar(); keadaan(seksyen, 'hasil');
@@ -313,7 +315,7 @@ function zumPada(s, px, py) { const n = Math.min(8, Math.max(1, s)), k = n / zum
 const tengah = () => { const r = banding.getBoundingClientRect(), [a, b] = [...jari.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }; };
 function undurSatu() { semasa.undur(); $('l-undur').disabled = !semasa.calit.length; semasa.lukis(); }
 
-$('l-kemas').onclick = () => { keadaan(seksyen, 'kemas'); tetapZum(1, 0, 0); gerakBerus([0.5, 0.5]); scrollTo(0, 0); };
+$('l-kemas').onclick = () => { hentiSapu(); keadaan(seksyen, 'kemas'); tetapZum(1, 0, 0); gerakBerus([0.5, 0.5]); scrollTo(0, 0); };
 $('l-siap').onclick = () => { tetapZum(1, 0, 0); segar(); geser(0); keadaan(seksyen, 'hasil'); };
 $('l-undur').onclick = undurSatu;
 $('l-saiz').oninput = () => { berus.style.width = saiz() * 100 + '%'; };

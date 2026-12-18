@@ -1,5 +1,6 @@
 // Rakam Suara: rakam voice over sambil membaca skrip. Audio kekal dalam telefon sebagai WAV.
 import { t as tr } from './bahasa.js';
+import { gelombangFail, gelombangLangsung, getar } from './sentuhan.js';
 import { $, bersihNama, bukaBorang, keadaan, kekalHidup, muatTurun, RalatPengguna } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
@@ -97,18 +98,19 @@ $('k-mula').onclick = async () => {
     nod.port.onmessage = ({ data }) => {
       if (kerja !== k || k.jeda) return;
       k.kini.push(data.isi); k.n += data.isi.length; k.kuat = Math.max(k.kuat, data.puncak); if (k.kini.length >= 60) simpanBahagian(k); // kira-kira setiap 5 saat
-      $('k-masa').textContent = jam(k.n / ctx.sampleRate); $('k-aras').style.scale = `${Math.min(1, Math.sqrt(data.puncak))} 1`; $('k-aras').classList.toggle('pecah', data.puncak > 0.98);
+      $('k-masa').textContent = jam(k.n / ctx.sampleRate); ombak.tambah(data.puncak);
     };
     strim.getAudioTracks()[0].onended = () => { if (kerja === k) tamat(); }; // mikrofon diambil app lain atau dicabut
     bacaan.textContent = skrip.value.trim() || tr('Tiada skrip. Cakap sahaja.'); bacaan.classList.toggle('kosong', !skrip.value.trim()); $('k-alatskrip').hidden = !skrip.value.trim();
-    $('k-masa').textContent = '0:00'; jeda(false); keadaan(seksyen, 'kerja'); bacaan.scrollTop = 0; scrollTo(0, 0); hidup = await kekalHidup();
+    $('k-masa').textContent = '0:00'; jeda(false); keadaan(seksyen, 'kerja'); ombak.kosong(); getar(); bacaan.scrollTop = 0; scrollTo(0, 0); hidup = await kekalHidup();
   } catch (e) {
     strim?.getTracks().forEach((t) => t.stop()); ctx?.close(); console.warn(e);
     if (e.name !== 'AbortError') salah(e.name === 'NotAllowedError' ? tr('Mikrofon tak dibenarkan. Buka tetapan laman ini dalam Chrome, benarkan Mikrofon, kemudian cuba lagi.') : e.name === 'NotFoundError' ? tr('Tiada mikrofon dijumpai.') : tr('Mikrofon tak dapat dibuka. Tutup app lain yang sedang guna mikrofon, kemudian cuba lagi.'));
   }
   b.disabled = false;
 };
-function jeda(x) { kerja.jeda = x; seksyen.classList.toggle('dijeda', x); $('k-jeda').textContent = x ? tr('Sambung rakam') : tr('Jeda'); $('k-aras').style.scale = '0 1'; $('k-status').textContent = x ? tr('Dijeda') : tr('Sedang merakam'); }
+const ombak = gelombangLangsung($('k-aras')), ombakFail = gelombangFail($('k-ombak'), $('k-main'));
+function jeda(x) { kerja.jeda = x; seksyen.classList.toggle('dijeda', x); $('k-jeda').textContent = x ? tr('Sambung rakam') : tr('Jeda'); $('k-status').textContent = x ? tr('Dijeda') : tr('Sedang merakam'); }
 $('k-jeda').onclick = () => jeda(!kerja.jeda);
 /** Setiap bahagian terus ditulis ke telefon, jadi rakaman masih ada kalau app tertutup di tengah jalan. */
 function simpanBahagian(k) {
@@ -140,7 +142,7 @@ $('k-kecil').onclick = () => tukarSaiz(-4); $('k-besar').onclick = () => tukarSa
 function papar(r) {
   if (hasil) URL.revokeObjectURL(hasil.url); hasil = { r, url: URL.createObjectURL(r.blob) };
   $('k-main').src = hasil.url; $('k-info').textContent = tr('Rakaman {0}', jam(r.tempoh)); $('k-perlahan').hidden = r.kuat > 0.12; $('k-simpan').hidden = true; $('k-nama').value = r.nama; batalBuang();
-  kongsi.semula(); keadaan(seksyen, 'hasil'); scrollTo(0, 0);
+  kongsi.semula(); keadaan(seksyen, 'hasil'); ombakFail(r.blob); scrollTo(0, 0);
 }
 const nama = () => `${bersihNama($('k-nama').value.replace(/\.wav$/i, '')) || 'voice-over'}.wav`;
 const kongsi = pasangKongsi($('k-kongsi'), async () => [{ blob: hasil.r.blob, nama: nama() }]);

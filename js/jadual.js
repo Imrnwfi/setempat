@@ -2,6 +2,7 @@
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang } from './util.js';
 import { skripUntuk } from './rakam.js';
+import { getar } from './sentuhan.js';
 import { kiraNaik, leretTab, masukSisi, susunLembut, tumbuh } from './gerakan.js';
 import { mulaPendapatan, sediaBayaran, tambahPendapatan, tutupBayaran } from './bayaran.js';
 import { skripVideo } from './skrip.js';
@@ -163,6 +164,7 @@ export function ringkasHari() {
 for (const n of ['setempat-jadual', 'setempat-ubah']) addEventListener(n, () => { if (document.body.dataset.alat === 'utama') ringkasHari(); });
 let jamUndur = 0;
 function undur(teks, fn, lagi) {
+  getar();
   const b = $('j-undur'); clearTimeout(jamUndur); b.replaceChildren(buat('span', {}, teks), buat('button', { type: 'button', onclick: () => { b.hidden = true; fn(); } }, tr('Undur')), ...(lagi ? [buat('button', { type: 'button', className: 'lagi', onclick: () => { b.hidden = true; lagi[1](); } }, lagi[0])] : [])); b.hidden = false; jamUndur = setTimeout(() => { b.hidden = true; }, 8000);
 }
 

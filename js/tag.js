@@ -1,4 +1,5 @@
 import { t as tr } from './bahasa.js';
+import { berjaya } from './sentuhan.js';
 import { $ } from './util.js';
 import { adaPenghubung, cariYouTube, pilihCarian } from './carian.js';
 
@@ -92,13 +93,13 @@ export function janaTag(tajuk, awal = [], tahun = new Date().getFullYear(), cari
 }
 
 export async function salin(teks) {
-  try { await navigator.clipboard.writeText(teks); return true; } catch {
+  try { await navigator.clipboard.writeText(teks); berjaya(); return true; } catch {
     const a = document.createElement('textarea');
     a.value = teks; a.readOnly = true; a.style.cssText = 'position:fixed;opacity:0';
     document.body.append(a); a.select();
     let ok = false;
     try { ok = document.execCommand('copy'); } catch { /* tak disokong */ }
-    a.remove(); return ok;
+    a.remove(); if (ok) berjaya(); return ok;
   }
 }
 
