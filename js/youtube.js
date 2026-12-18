@@ -8,7 +8,7 @@ const maklum = () => dispatchEvent(new Event('setempat-status'));
 export function putusYouTube() { try { localStorage.removeItem(KUNCI); } catch { /* simpanan disekat */ } maklum(); }
 
 async function minta(laluan, soalan, kunci = kunciYouTube()) {
-  let r; try { r = await fetch(`${ASAS}${laluan}?${new URLSearchParams({ ...soalan, maxResults: 50, key: kunci })}`, { signal: AbortSignal.timeout(15000), credentials: 'omit' }); } catch { throw new RalatPengguna(tr('Tak dapat menghubungi YouTube.'), tr('Semak internet, kemudian cuba lagi.')); }
+  let r; try { r = await fetch(`${ASAS}${laluan}?${new URLSearchParams({ maxResults: 50, ...soalan, key: kunci })}`, { signal: AbortSignal.timeout(15000), credentials: 'omit' }); } catch { throw new RalatPengguna(tr('Tak dapat menghubungi YouTube.'), tr('Semak internet, kemudian cuba lagi.')); }
   const d = await r.json().catch(() => ({})); if (r.ok && Array.isArray(d.items)) return d;
   const sebab = JSON.stringify(d.error || ''); console.warn('youtube', r.status, d.error?.status, d.error?.errors?.[0]?.reason); // jangan log kunci
   if (/quotaExceeded|rateLimitExceeded|RESOURCE_EXHAUSTED/.test(sebab)) throw new RalatPengguna(tr('Had percuma YouTube untuk hari ini sudah habis.'), tr('Cuba lagi esok.'));
@@ -33,8 +33,14 @@ export async function dataPlaylist(id) {
 /** Map ID kepada { tajuk, saluran, tarikh (Date), views }. views null jika pemilik menyembunyikannya. Video yang tiada dalam Map sudah dipadam atau private. */
 export async function dataVideo(id) {
   const m = new Map();
-  for (let i = 0; i < id.length; i += 50) for (const x of await tanya(id.slice(i, i + 50), 'snippet,statistics')) m.set(x.id, { tajuk: String(x.snippet?.title || ''), saluran: String(x.snippet?.channelTitle || ''), tarikh: new Date(x.snippet?.publishedAt), views: x.statistics?.viewCount === undefined ? null : Number(x.statistics.viewCount) });
+  for (let i = 0; i < id.length; i += 50) for (const x of await tanya(id.slice(i, i + 50), 'snippet,statistics')) m.set(x.id, { tajuk: String(x.snippet?.title || ''), huraian: String(x.snippet?.description || ''), saluran: String(x.snippet?.channelTitle || ''), idSaluran: String(x.snippet?.channelId || ''), tarikh: new Date(x.snippet?.publishedAt), views: x.statistics?.viewCount === undefined ? null : Number(x.statistics.viewCount) });
   return m;
+}
+/** Komen peringkat atas yang terkini di semua video satu saluran, sehingga had. jawab: balasan saluran itu sendiri, jika ada. Nama penulis tak diambil. */
+export async function dataKomen(saluran, had) {
+  const s = []; let token = ''; do { const d = await minta('commentThreads', { part: 'snippet,replies', allThreadsRelatedToChannelId: saluran, order: 'time', textFormat: 'plainText', maxResults: 100, ...(token && { pageToken: token }) });
+    for (const x of d.items) { const k = x.snippet?.topLevelComment, y = k?.snippet; if (k?.id && x.snippet.videoId && y?.textDisplay) s.push({ id: String(k.id), v: String(x.snippet.videoId), teks: String(y.textDisplay), masa: +new Date(y.publishedAt) || 0, suka: Number(y.likeCount) || 0, balas: Number(x.snippet.totalReplyCount) || 0, oleh: String(y.authorChannelId?.value || ''), jawab: String((x.replies?.comments || []).map((z) => z.snippet).filter((z) => z?.authorChannelId?.value === saluran).sort((a, b) => new Date(a.publishedAt) - new Date(b.publishedAt))[0]?.textDisplay || '') }); } token = d.nextPageToken || '';
+  } while (token && s.length < had); return s;
 }
 export const semakYouTube = () => tanya(['jNQXAC9IVRw'], 'id');
 

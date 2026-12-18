@@ -20,7 +20,7 @@
 <header class="atas">
   <a class="balik" href="#utama" aria-label="Kembali ke semua alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
   <img class="logo" src="ikon/ikon.svg" alt="" width="34" height="34">
-  <h1 id="tajuk">Setempat</h1><div id="sa-baki" role="img" hidden><small><span>Baki kredit</span><span id="sa-tolak"></span></small><b>0</b></div><button type="button" id="r-segar" hidden><span id="r-masaviews"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button>
+  <h1 id="tajuk">Setempat</h1><div id="sa-baki" role="img" hidden><small><span>Baki kredit</span><span id="sa-tolak"></span></small><b>0</b></div><button type="button" id="ko-buka" aria-label="Idea dari komen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.4A7.6 7.6 0 0 1 8.9 18.2L4 19.6L5.5 15A7.6 7.6 0 1 1 20 11.4Z"/><path d="M10.2 9.4A2.2 2.2 0 1 1 12.6 11.8V12.6M12.6 15.1V15.2"/></svg><i id="ko-bil" hidden></i></button><button type="button" id="be-buka" aria-label="Betulkan video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L5.8 15.4L15.6 5.6A1.8 1.8 0 0 1 18.2 5.6L18.4 5.8A1.8 1.8 0 0 1 18.4 8.4L8.6 18.2L5 19ZM13.4 7.8L16.2 10.6M13 19H19"/></svg><i id="be-bil" hidden></i></button><button type="button" id="r-segar" hidden><span id="r-masaviews"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button>
   <button type="button" id="u-selaras" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5H17A4.3 4.3 0 0 0 17.6 9.9A6 6 0 0 0 6.1 10.2A4.2 4.2 0 0 0 7 18.5Z"/><path class="u-siap" d="M9 13.6L11.3 15.8L15.2 11.6"/><path class="u-gagal" d="M12 10.4V13.2M12 15.8V15.9"/><path class="u-sedang" d="M8.6 14.2V14.3M12 14.2V14.3M15.4 14.2V14.3"/></svg></button>
   <a id="u-tetapan" href="#tetapan" aria-label="Tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H11M17 7H21M3 17H7M13 17H21"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg></a>
   <span id="langkah-kini" aria-hidden="true"></span>
@@ -566,6 +566,34 @@
   <p class="salah" id="ik-salah" role="alert" hidden>Gambar ini tak dapat dibuka. Cuba JPG, PNG atau WebP.</p>
   <div class="berdua"><button type="button" class="btn dua" id="ik-muat">Muat naik</button><button type="button" class="btn dua" id="ik-huruf">Guna huruf</button></div><input type="file" id="ik-fail" accept="image/*" hidden>
   <button type="button" class="btn" id="ik-siap">Siap</button>
+</dialog>
+<dialog id="be-dialog" class="lembar" aria-labelledby="be-kepala">
+  <div id="be-atas"><button type="button" id="be-balik" aria-label="Kembali" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></button><h2 id="be-kepala">Betulkan video</h2></div>
+  <p class="salah" id="be-salah" role="alert" hidden></p>
+  <div id="be-utama">
+    <p class="malap">Info atau link dah berubah? App cari video yang masih guna yang lama.</p>
+    <form id="be-borang" novalidate><label class="medan">Yang lama<span><input id="be-lama" type="text" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="RM10 atau link lama"></span></label><label class="medan">Yang baharu<span><input id="be-baharu" type="text" maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="RM15 atau link baharu"></span></label><button type="submit" class="btn">Cari video</button></form>
+    <button type="button" class="btn dua" id="be-sambung" hidden>Sambung YouTube</button>
+    <div id="be-kotakcadang" hidden><h3>Mungkin link lama</h3><div id="be-cadang"></div></div>
+    <ul id="be-senarai"></ul>
+  </div>
+  <div id="be-satu" hidden>
+    <p id="be-tukaran"></p><p class="malap" id="be-nota" role="status"></p><ul id="be-isi"></ul>
+    <div id="be-pilih" hidden><label class="medan">Cari video<span><input id="be-cari" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="80"></span></label><ul id="be-video"></ul></div>
+    <div id="be-kakisatu"><button type="button" class="pautan" id="be-tambah">Tambah video lain</button><button type="button" class="pautan" id="be-padam">Padam</button></div>
+  </div>
+  <div id="be-bawah"><p class="malap" id="be-masa"></p><button type="button" id="be-segar" aria-label="Semak description sekarang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button></div>
+  <button type="button" class="btn dua" id="be-tutup">Tutup</button>
+</dialog>
+<dialog id="ko-dialog" class="lembar" aria-labelledby="ko-kepala">
+  <h2 id="ko-kepala">Idea dari komen</h2>
+  <p class="malap" id="ko-nota" role="status"></p>
+  <button type="button" class="btn" id="ko-sambung" hidden>Sambung YouTube</button>
+  <p class="salah" id="ko-salah" role="alert" hidden></p>
+  <div class="pilih" id="ko-susun" role="group" aria-label="Susunan"><label><input type="radio" name="kosusun" value="baharu" checked><span>Terbaru</span></label><label><input type="radio" name="kosusun" value="ramai"><span>Ramai tanya</span></label></div>
+  <ul id="ko-senarai"></ul>
+  <div id="ko-bawah"><p class="malap" id="ko-masa"></p><button type="button" id="ko-segar" aria-label="Semak komen sekarang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button></div>
+  <button type="button" class="btn dua" id="ko-tutup">Tutup</button>
 </dialog>
 <dialog id="p-dialog" class="lembar" aria-labelledby="p-kepala">
   <h2 id="p-kepala">Playlist yang diikuti</h2>

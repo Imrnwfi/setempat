@@ -8,6 +8,7 @@ import { buatGerak, BULANAN, hariKekal, HARIAN, hariLepas } from './gerak.js';
 import { cadangIkon, senaraiIkon, svgIkon } from './ikon-kategori.js';
 import { hiasMenu, tutupMenu } from './menu.js';
 import { pudar, susunLembut, tarikSegar, timbul } from './gerakan.js';
+import { buang as buangBetul, linkBertukar } from './betul.js';
 import { bukaYouTube, dataPlaylist, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
 
 const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', IKUT = 'setempat-playlist', SEMAKAN = 'setempat-playlist-semak', JAM = 36e5, LIHAT = 'setempat-trend-paparan', VIEWS = 'setempat-trend-views', SEJARAH = 'setempat-views-sejarah', IKONKAT = 'setempat-ikon-kategori', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
@@ -562,9 +563,10 @@ $('w-borang').onsubmit = (e) => {
   e.preventDefault(); const app = seragam('app', $('w-app').value), n = bacaRM($('w-rm').value), id = app.toLowerCase(), lamaId = kiniW;
   if (!app) { ralatW(tr('Tulis nama app dahulu.')); $('w-app').focus(); return; } if (n === null) { ralatW(tr('Tulis jumlah dalam nombor, contohnya 10 atau 10.50.')); $('w-rm').focus(); return; }
   const link = bacaLinkReferral($('w-link').value), kod = $('w-kod').value.trim(); if (link === null) { ralatW(tr('Link ini tak lengkap. Salin semula link penuh, atau letak di ruang kod.')); $('w-link').focus(); return; }
-  const d0 = bacaObjek(REWARD), lama = d0[id], ganti = lama && !lama.padam && lamaId !== id; if (lamaId && ganti) { ralatW(tr('App ini sudah ada dalam senarai.')); return; }
-  if (!tulis((d) => { if (lamaId && lamaId !== id) d[lamaId] = { padam: 1, m: cap(d[lamaId]) }; const asal = ganti ? lama : {}; d[id] = { app, rm: n, link: link || asal.link || '', kod: kod || asal.kod || '', ikon: ikonW || d[id]?.ikon || '', m: cap(d[id]) }; }, REWARD)) return; dialogW.close();
-  if (ganti) undur(tr('Jumlah {0} ditukar kepada {1}.', app, rm(n)), () => tulis((d) => { d[id] = { ...lama, m: cap(d[id]) }; }, REWARD));
+  const d0 = bacaObjek(REWARD), asalLink = d0[lamaId || id]?.padam ? '' : d0[lamaId || id]?.link || '', lama = d0[id], ganti = lama && !lama.padam && lamaId !== id; if (lamaId && ganti) { ralatW(tr('App ini sudah ada dalam senarai.')); return; }
+  if (!tulis((d) => { if (lamaId && lamaId !== id) d[lamaId] = { padam: 1, m: cap(d[lamaId]) }; const asal = ganti ? lama : {}; d[id] = { app, rm: n, link: link || asal.link || '', kod: kod || asal.kod || '', ikon: ikonW || d[id]?.ikon || '', m: cap(d[id]) }; }, REWARD)) return; dialogW.close(); const betul = link ? linkBertukar(asalLink, link) : '';
+  if (betul && !ganti) undur(tr('Video yang guna link lama akan disenaraikan dalam Trend.'), () => buangBetul(betul)); // Undur hanya membatalkan carian, link baharu kekal
+  if (ganti) undur(tr('Jumlah {0} ditukar kepada {1}.', app, rm(n)), () => { if (betul) buangBetul(betul); tulis((d) => { d[id] = { ...lama, m: cap(d[id]) }; }, REWARD); });
 };
 function padamReward(id) { const x = bacaObjek(REWARD)[id]; if (!x || x.padam) return; tulis((d) => { d[id] = { padam: 1, m: cap(x) }; }, REWARD); undur(tr('{0} dipadam.', x.app), () => tulis((d) => { d[id] = { ...x, m: cap(d[id]) }; }, REWARD)); }
 $('w-padam').onclick = () => { const id = kiniW; dialogW.close(); padamReward(id); };
