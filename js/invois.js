@@ -69,13 +69,13 @@ const lencana = (v) => { const s = status(v); return el('span', { kelas: `i-stat
 function paparSenarai() {
   const s = senarai(), jumlah = (j) => s.filter((v) => status(v) === j).reduce((a, v) => a + (v.total || 0), 0), kiraan = (j) => s.filter((v) => status(v) === j).length;
   if (!tetapan.name) {
-    return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Isi maklumat awak dahulu.')), el('p', { kelas: 'malap' }, tr('Nama, bank dan servis biasa. Sekali sahaja, kemudian ia keluar dalam setiap invoice.')), butang(tr('Isi maklumat'), () => pergi('tetapan')), butangImport(tr('Import dari app lama'), 'btn dua'), sambungan() ? el('div', {}, barisSelaras(), pautan(tr('Selaraskan'), () => pergi('selaras'))) : butang(tr('Sudah ada di device lain? Selaraskan'), () => pergi('selaras'), 'btn dua'), el('p', { kelas: 'malap' }, tr('Dalam app lama: Settings, kemudian Export backup. Semua maklumat, pelanggan dan invoice lama akan masuk.')))];
+    return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Isi maklumat awak dahulu.')), el('p', { kelas: 'malap' }, tr('Nama, bank dan servis biasa. Sekali sahaja, kemudian ia keluar dalam setiap invoice.')), butang(tr('Isi maklumat'), () => pergi('tetapan')), butangImport(tr('Import dari app lama'), 'btn dua'), sambungan() ? barisSelaras() : butang(tr('Sudah ada di device lain? Selaraskan'), () => pergi('selaras'), 'btn dua'), el('p', { kelas: 'malap' }, tr('Dalam app lama: Settings, kemudian Export backup. Semua maklumat, pelanggan dan invoice lama akan masuk.')))];
   }
   const berulang = new Set(s.map((v) => v.number).filter((n, i, a) => a.indexOf(n) !== i)), lewat = jumlah('overdue'), tunggu = jumlah('unpaid') + lewat, turut = s.filter((v) => tapis === 'semua' || status(v) === tapis);
   return [
     el('div', { kelas: 'i-ringkas' }, el('p', {}, tr('Belum diterima')), el('p', { kelas: 'i-besar' }, wang(tunggu)), lewat ? el('p', { kelas: 'i-lewat' }, tr('{0} lewat', wang(lewat))) : el('p', {}, tr('{0} sudah dibayar', wang(jumlah('paid'))))),
     el('div', { kelas: 'i-badan' },
-      el('div', { kelas: 's-pautan' }, pautan(tr('Pelanggan'), () => pergi('pelanggan')), pautan(tr('Maklumat saya'), () => pergi('tetapan')), pautan(tr('Selaraskan'), () => pergi('selaras'))), sambungan() ? barisSelaras() : null, berulang.size ? el('p', { kelas: 'salah' }, tr('Nombor {0} digunakan lebih daripada sekali. Tukar salah satu.', [...berulang].join(', '))) : null,
+      el('div', { kelas: 's-pautan' }, pautan(tr('Pelanggan'), () => pergi('pelanggan')), pautan(tr('Maklumat saya'), () => pergi('tetapan'))), berulang.size ? el('p', { kelas: 'salah' }, tr('Nombor {0} digunakan lebih daripada sekali. Tukar salah satu.', [...berulang].join(', '))) : null,
       s.length ? el('div', { kelas: 'i-tapis', role: 'group', 'aria-label': tr('Tapis') }, [['semua', tr('Semua'), s.length], ['unpaid', STATUS.unpaid, kiraan('unpaid')], ['overdue', STATUS.overdue, kiraan('overdue')], ['paid', STATUS.paid, kiraan('paid')]].map(([k, t, n]) => el('button', { type: 'button', 'aria-pressed': String(tapis === k), onclick: () => { tapis = k; papar(); } }, `${t} ${n}`))) : null,
       s.length ? el('div', { kelas: 'i-senarai' }, turut.length ? turut.map((v) => el('button', { type: 'button', onclick: () => { lihatId = v.id; pergi('lihat'); } }, el('span', {}, el('b', {}, v.client?.company || '-'), el('small', {}, `${v.number}, ${tarikh(v.date)}`)), el('span', {}, el('b', {}, wang(v.total || 0)), lencana(v)))) : el('p', { kelas: 'malap' }, tr('Tiada invoice di sini.')))
         : el('p', { kelas: 'malap' }, tr('Belum ada invoice. Yang pertama akan bernombor {0}.', nomborSeterusnya(hariIni())))),
@@ -262,7 +262,7 @@ export async function selarasSekarang() {
   sedang = false; lagi = false; segarkan(); muatJikaPerlu();
 }
 function segarkan() {
-  if (perluPapar && /^#invois(\/|$)/.test(location.hash) && seksyen.dataset.keadaan === 'mula') { perluPapar = false; papar(); } else tunjukSelaras();
+  if (perluPapar && /^#invois(\/|$)/.test(location.hash) && seksyen.dataset.keadaan === 'mula') { perluPapar = false; papar(); } tunjukSelaras();
 }
 function teksSelaras() {
   const s = sambungan(); if (!s) return '';
@@ -273,9 +273,9 @@ function teksSelaras() {
 }
 function tunjukSelaras() {
   dispatchEvent(new Event('setempat-status'));
-  // Ikon awan di skrin utama: siap, sedang, gagal atau luar talian
-  const u = $('u-selaras'), t = !navigator.onLine ? tr('Belum diselaraskan') : ralatSelaras && !sedang ? tr('Selaras gagal. Semak') : teksSelaras();
-  u.hidden = !sambungan(); u.dataset.s = !navigator.onLine ? 'luar' : sedang ? 'sedang' : ralatSelaras ? 'gagal' : 'siap'; u.setAttribute('aria-label', t); u.title = t;
+  // Ikon awan di kepala: siap, sedang, gagal atau luar talian
+  const u = $('u-selaras'), t = !navigator.onLine ? tr('Belum diselaraskan') : ralatSelaras && !sedang ? tr('Selaras gagal') : teksSelaras();
+  u.hidden = !sambungan(); u.dataset.s = !navigator.onLine ? 'luar' : sedang ? 'sedang' : ralatSelaras ? 'gagal' : 'siap'; u.setAttribute('aria-label', sedang ? t : `${t}. ${tr('Tekan untuk selaraskan')}`); u.title = t;
   for (const e of isi.querySelectorAll('[data-selaras]')) { e.textContent = teksSelaras(); e.classList.toggle('salah', !!ralatSelaras && !sedang); } }
 const barisSelaras = () => el('p', { 'data-selaras': true, role: 'status', kelas: ralatSelaras && !sedang ? 'salah' : '' }, teksSelaras());
 const luar = (t, href) => el('a', { href, target: '_blank', rel: 'noopener', kelas: 'pautan' }, t);
@@ -296,13 +296,21 @@ function paparSelaras() {
   tukar.onclick = cuba(tukar, tr('Menukar'), async () => { await tukarKata(k.kata, gabung); ralatSelaras = ''; nota = tr('Kata laluan ditukar. Sambung semula device lain dengan kata laluan baharu.'); papar(); });
   return [el('div', { kelas: 'i-badan' }, el('p', { kelas: 'besar' }, tr('Device ini disambungkan')), barisSelaras(), el('p', { kelas: 'malap' }, tr('Disimpan dalam {0}. Ia diselaraskan setiap kali Setempat dibuka atau sesuatu disimpan.', s.tempat)),
     el('p', { kelas: 'malap' }, tr('Termasuk: invoice, templat dan ikon, default thumbnail dan poster, teks tetap description, nama saluran dan tetapan Buang Noise. API key Auphonic perlu diisi di setiap device.')),
-    el('h2', {}, tr('Tambah device lain')), el('p', {}, tr('Buka Setempat di device itu, pilih Invoice, kemudian Selaraskan. Buat token baharu untuknya dan guna kata laluan selaras yang sama.')),
+    el('h2', {}, tr('Tambah device lain')), el('p', {}, tr('Buka Setempat di device itu, buka Tetapan dan tekan Sambung di bahagian GitHub. Buat token baharu untuknya dan guna kata laluan selaras yang sama.')),
     el('details', {}, el('summary', {}, tr('Terlupa atau nak tukar kata laluan')), el('div', { kelas: 'i-lipat' }, medan(tr('Kata laluan baharu'), k, 'kata', { autocapitalize: 'none', spellcheck: 'false' }), tukar, salah)),
     el('h2', {}, tr('Telefon hilang')), el('p', {}, tr('Padam token telefon itu di GitHub supaya ia tak boleh menyelaras lagi.')), luar(tr('Buka senarai token'), 'https://github.com/settings/personal-access-tokens'),
     duaKali(tr('Putuskan device ini'), tr('Tekan lagi untuk putuskan'), async () => { await putus(); ralatSelaras = ''; nota = tr('Device ini diputuskan. Rekod di sini masih ada.'); pergi(); })), bawah(b)];
 }
 /** Selaras seluruh app, dari mana-mana alat. Tiada apa-apa dihantar jika peranti ini belum disambungkan. */
-async function selarasSemua() { try { await (dimuat ||= muat()); } catch { dimuat = null; return; } selarasSekarang(); }
+async function selarasSemua() { try { await (dimuat ||= muat()); } catch { dimuat = null; return; } return selarasSekarang(); }
+/* Awan di kepala: sama di semua skrin. Skrin utama sentiasa ada; dalam alat lain ia hanya keluar bila gagal atau tiada internet (gaya.css). */
+let jamMesej = 0;
+function mesejSelaras(teks, urus) { const m = $('u-mesej'); clearTimeout(jamMesej); m.replaceChildren(el('span', {}, teks), ...(urus ? [el('a', { href: '#invois/selaras' }, tr('Urus'))] : [])); m.hidden = false; jamMesej = setTimeout(() => { m.hidden = true; }, urus ? 9000 : 4000); }
+$('u-selaras').onclick = async () => {
+  const u = $('u-selaras'); if (u.classList.contains('tekan')) return; if (!navigator.onLine) { mesejSelaras(tr('Tiada internet. Rekod disimpan di sini dan akan diselaraskan nanti.')); return; }
+  u.classList.add('tekan'); $('u-mesej').hidden = true; await selarasSemua(); while (sedang) await new Promise((r) => setTimeout(r, 150)); u.classList.remove('tekan'); mesejSelaras(teksSelaras(), !!ralatSelaras && navigator.onLine);
+};
+addEventListener('hashchange', () => { $('u-mesej').hidden = true; });
 addEventListener('offline', tunjukSelaras);
 for (const [x, n] of [[document, 'visibilitychange'], [window, 'online'], [window, 'setempat-ubah']]) x.addEventListener(n, () => { if (document.hidden) catat(); else selarasSemua(); });
 addEventListener('hashchange', () => { const { ubah } = catat(), utama = ['', '#', '#utama'].includes(location.hash); if (utama) muatJikaPerlu(); if (ubah || (utama && adaTertangguh())) selarasSemua(); });
