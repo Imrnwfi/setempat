@@ -62,17 +62,27 @@ const ikutTarikh = (a, b) => (a[1].tarikh || '9').localeCompare(b[1].tarikh || '
 /* ---------- Paparan Minggu ---------- */
 const PAPARAN = { minggu: tr('Minggu'), papan: tr('Papan'), trend: tr('Trend'), referral: tr('Pendapatan') };
 let minggu = 0, peringkat = -1, paparan = 'minggu'; try { const p = localStorage.getItem(PAPAR); if (Object.hasOwn(PAPARAN, p)) paparan = p; } catch { /* simpanan disekat */ }
-const kadMinggu = ([id, x]) => { const k = buat('div', { className: `j-m s${x.status}` }, buat('button', { type: 'button', className: 'j-mb', onclick: () => sunting(id) }, buat('b', {}, x.tajuk)), buat('span', {}, platform(id, x), buat('em', {}, tr(STATUS[x.status])))); k.dataset.id = id; return k; };
+/** Petak tarikh kecil di kiri kad. Nama penuh hari dibaca daripada tajuk kumpulannya, jadi petak ini hiasan sahaja. */
+const petakTarikh = (t) => { const d = new Date(`${t}T12:00`); return buat('span', { className: 'j-dt', ariaHidden: 'true' }, buat('small', {}, PENDEK[d.getDay()]), buat('b', {}, String(d.getDate()))); };
+const kadMinggu = ([id, x]) => { const k = buat('div', { className: `j-m s${x.status}` }, ...(x.tarikh ? [petakTarikh(x.tarikh)] : []), buat('button', { type: 'button', className: 'j-mb', onclick: () => sunting(id) }, buat('b', {}, x.tajuk), buat('small', {}, tr(STATUS[x.status]))), platform(id, x)); k.dataset.id = id; return k; };
+const bezaHari = (t) => Math.round((new Date(`${t}T12:00`) - hariLain(0)) / 864e5);
+/** Peringatan di atas: video belum siap yang paling hampir tarikhnya. Jika semuanya sudah lewat, yang paling lama lewat. */
+function kadSeterus([id, x], punyaId) {
+  const n = bezaHari(x.tarikh), d = new Date(`${x.tarikh}T12:00`), bar = buat('span', { className: 'j-bar', ariaHidden: 'true' }, ...STATUS.map((_, i) => buat('i', { className: i <= x.status ? 'ya' : '' })));
+  const k = buat('div', { className: `j-m j-seterus s${x.status}${n < 0 ? ' lewat' : ''}` }, buat('p', {}, buat('span', {}, `${tr('Seterusnya')}, ${PENDEK[d.getDay()]} ${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`), buat('em', {}, n < 0 ? masaTeks(x.tarikh).teks : n === 0 ? tr('Hari ini') : n === 1 ? tr('Esok') : tr('{0} hari lagi', n))),
+    buat('button', { type: 'button', className: 'j-mb', onclick: () => sunting(id) }, buat('b', {}, x.tajuk)), buat('div', { className: 'j-kaki' }, bar, buat('small', {}, tr(STATUS[x.status])), platform(id, x))); k.dataset.id = id;
+  const luar = buat('div', { className: 'j-hari' }, k); if (punyaId) luar.id = `j-h${x.tarikh}`; return luar;
+}
 function satuHari(tarikh, senarai, lewat) {
-  const d = new Date(`${tarikh}T12:00`), n = Math.round((d - hariLain(0)) / 864e5), h = buat('h3', {}, lewat ? tr('Lewat') : n === 0 ? tr('Hari ini') : n === 1 ? tr('Esok') : namaHari(d), buat('small', {}, `${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`));
-  return buat('div', { className: `j-hari${lewat ? ' lewat' : ''}`, id: `j-h${tarikh}` }, h, buat('div', {}, ...senarai.map(kadMinggu)));
+  const d = new Date(`${tarikh}T12:00`), n = bezaHari(tarikh), h = buat('h3', {}, lewat ? tr('Lewat') : n === 0 ? tr('Hari ini') : n === 1 ? tr('Esok') : namaHari(d), buat('small', {}, ` ${d.getDate()} ${bahasa === 'en' ? PENUH[d.getMonth()].slice(0, 3) : BULAN[d.getMonth()]}`));
+  return buat('div', { className: `j-hari${lewat ? ' lewat' : n === 0 ? ' kini' : ''}`, id: `j-h${tarikh}` }, h, buat('div', {}, ...senarai.map(kadMinggu)));
 }
 function ikutHari(senarai, lewat) { const m = new Map(); for (const x of senarai) m.set(x[1].tarikh, [...(m.get(x[1].tarikh) || []), x]); return [...m].map(([t, s]) => satuHari(t, s, lewat)); }
 const seksyenBaru = (tajuk, n) => buat('h2', { className: 'j-sek' }, tajuk, ' ', buat('span', {}, String(n)));
 /* Hari upload tetap: hari dalam minggu (0 = Ahad). Hari yang belum ada video ditunjuk sebagai petak kosong. */
 const UPLOAD = 'setempat-hari-upload', ISNIN = [1, 2, 3, 4, 5, 6, 0], dialogU = $('j-dialogupload');
 const hariUpload = () => { try { const d = JSON.parse(localStorage.getItem(UPLOAD)); return Array.isArray(d) ? ISNIN.filter((x) => d.includes(x)) : []; } catch { return []; } };
-function petakKosong(t) { const h = satuHari(t, []); h.classList.add('kosong'); h.lastChild.append(buat('button', { type: 'button', className: 'j-petak', onclick: () => sunting(null, { tarikh: t }) }, buat('b', {}, tr('Hari upload, belum ada video')), buat('span', {}, tr('Tekan untuk rancang')))); return h; }
+function petakKosong(t) { const h = satuHari(t, []); h.classList.add('kosong'); h.lastChild.append(buat('button', { type: 'button', className: 'j-petak', onclick: () => sunting(null, { tarikh: t }) }, petakTarikh(t), buat('span', {}, buat('b', {}, tr('Hari upload, belum ada video')), buat('small', {}, tr('Tekan untuk rancang'))))); return h; }
 function pilihUpload() {
   const u = hariUpload(); $('j-harihari').replaceChildren(...ISNIN.map((n) => { const nama = namaHari(hariLain(n - 4, new Date(2026, 0, 1))), b = buat('button', { type: 'button', onclick: () => { const k = hariUpload(), baharu = k.includes(n) ? k.filter((x) => x !== n) : [...k, n]; try { if (baharu.length) localStorage.setItem(UPLOAD, JSON.stringify(ISNIN.filter((x) => baharu.includes(x)))); else localStorage.removeItem(UPLOAD); } catch { $('j-salah').hidden = false; return; } b.setAttribute('aria-pressed', baharu.includes(n)); papar(); dispatchEvent(new Event('setempat-ubah')); } }, nama); b.setAttribute('aria-pressed', u.includes(n)); return b; }));
 }
@@ -86,10 +96,11 @@ function paparMinggu(ada) {
     b.setAttribute('aria-label', v.length ? tr('{0}, {1} video', `${namaHari(d)} ${d.getDate()}`, v.length) : tr('{0}, kosong. Tambah video', `${namaHari(d)} ${d.getDate()}`));
     b.onclick = () => { const r = $(`j-h${t}`); if (r) { r.scrollIntoView({ block: 'center', behavior: 'smooth' }); r.querySelector('button').focus({ preventScroll: true }); } else sunting(null, { tarikh: t }); }; return b;
   }));
-  const susun = [...ada].sort(ikutTarikh), bertarikh = susun.filter(([, x]) => x.tarikh), lewat = minggu ? [] : bertarikh.filter(([, x]) => x.tarikh < kini && x.status < 3), ini = bertarikh.filter((x) => x[1].tarikh >= dari && x[1].tarikh <= ke && !lewat.includes(x)), nanti = bertarikh.filter(([, x]) => x.tarikh > ke && x.status < 3), tiada = susun.filter(([, x]) => !x.tarikh && x.status < 3), isi = [];
+  const susun = [...ada].sort(ikutTarikh), bertarikh = susun.filter(([, x]) => x.tarikh), belum = minggu ? [] : bertarikh.filter(([, x]) => x.status < 3), depan = belum.find(([, x]) => x.tarikh >= kini) || belum[0], bukan = (v) => v !== depan, lewat = belum.filter((v) => bukan(v) && v[1].tarikh < kini), ini = bertarikh.filter((x) => x[1].tarikh >= dari && x[1].tarikh <= ke && !lewat.includes(x) && bukan(x)), nanti = bertarikh.filter((v) => v[1].tarikh > ke && v[1].status < 3 && bukan(v)), tiada = susun.filter(([, x]) => !x.tarikh && x.status < 3), isi = [];
   const petak = hari.filter((d) => upload.includes(d.getDay())).map(tempatan).filter((t) => t >= kini && !ada.some(([, x]) => x.tarikh === t));
+  if (depan) isi.push(kadSeterus(depan, ![...lewat, ...ini, ...nanti].some(([, x]) => x.tarikh === depan[1].tarikh)));
   if (!ada.length && !petak.length) isi.push(kosong(tr('Tekan mana-mana hari untuk rancang video pertama awak.')));
-  else if (!lewat.length && !ini.length && !petak.length) isi.push(buat('p', { className: 'malap j-tiada' }, tr('Tiada video minggu ini. Tekan satu hari untuk tambah.')));
+  else if (!depan && !lewat.length && !ini.length && !petak.length) isi.push(buat('p', { className: 'malap j-tiada' }, tr('Tiada video minggu ini. Tekan satu hari untuk tambah.')));
   isi.push(...ikutHari(lewat, true), ...[...ikutHari(ini), ...petak.map(petakKosong)].sort((a, b) => a.id.localeCompare(b.id)));
   if (nanti.length) isi.push(seksyenBaru(tr('Selepas minggu ini'), nanti.length), ...ikutHari(nanti));
   if (tiada.length) isi.push(seksyenBaru(tr('Belum ada tarikh'), tiada.length), buat('div', { className: 'j-timbun' }, ...tiada.map(kadMinggu)));

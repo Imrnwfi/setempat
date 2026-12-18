@@ -1020,6 +1020,7 @@ const KAMUS = {
   'Bulan berikut': 'Next month',
   'Kongsi tak dapat disediakan sebab audio gagal diambil. Muat turun dahulu, kemudian kongsi dari telefon.': "Sharing isn't available because the audio couldn't be fetched. Download it first, then share it from your phone.",
   'Untuk guna butang Kongsi, sambung penghubung Cloudflare dalam Tetapan.': 'To use the Share button, connect your Cloudflare helper in Settings.',
+  '{0} hari lagi': 'in {0} days',
   'Simpan ke Telegram': 'Save to Telegram',
   'Simpan fail .txt': 'Save .txt file',
   'Sambung Telegram': 'Connect Telegram',
