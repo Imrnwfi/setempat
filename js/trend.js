@@ -8,6 +8,7 @@ import { buatGerak, BULANAN, hariKekal, HARIAN, hariLepas } from './gerak.js';
 import { cadangIkon, senaraiIkon, svgIkon } from './ikon-kategori.js';
 import { hiasMenu, tutupMenu } from './menu.js';
 import { pudar, susunLembut, tarikSegar, timbul } from './gerakan.js';
+import { pasangTarikh } from './tarikh.js';
 import { buang as buangBetul, linkBertukar } from './betul.js';
 import { bukaYouTube, dataPlaylist, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
 
@@ -426,6 +427,7 @@ function semakLink() {
 }
 $('r-link').oninput = () => { ralat(''); for (const [id, p] of playlist) if (p.ralat) playlist.delete(id); semakLink(); };
 let kiniMain = null, dariPapan = null;
+const kalR = pasangTarikh('r');
 /** Keadaan video Papan dalam Trend: null jika belum ada atau sudah dipadam. */
 export function dalamTrend(kunci) { const x = kunci && baca()[kunci]; if (!x || x.padam) return null; const v = bacaObjek(VIEWS)[kunci.slice(3)]?.v; return { url: x.url, teks: typeof v === 'number' ? tr('Dalam Trend, {0} views', ringkas(v)) : tr('Dalam Trend') }; }
 /** Borang link untuk video yang siap di Papan. App dan kategori diteka daripada tajuknya; siap(kunci) dipanggil selepas disimpan. */
@@ -441,7 +443,7 @@ export function bukaTrendPapan(tajuk, siap) {
 export function bukaTrend(id, main) {
   const x = id ? baca()[id] : main ? bacaObjek(IKUT)[main] : null; kiniMain = main || null; if (main && (!x || x.padam)) return; if (id && (!x || x.padam)) return; kini = id || null; dariPapan = null; $('r-untuk').hidden = $('r-agak').hidden = true; kategoriAuto = ''; playlist.clear(); ralat('');
   $('r-kepala').textContent = id ? tr('Ubah video') : tr('Tambah link video'); $('r-kotaklink').hidden = !!id; $('r-kotaktajuk').hidden = !id; $('r-ubah').hidden = !id; const auto = id ? !!x.rasmi : !!kunciYouTube(); $('r-kotaktarikh').hidden = auto; $('r-notatarikh').hidden = !auto || !!id; // tarikh sebenar datang dari YouTube
-  $('r-link').value = ''; $('r-tajuk').value = x?.tajuk || ''; $('r-buka').href = x?.url || '#'; medan.app.value = x?.app || ''; medan.kategori.value = x?.kategori || ''; $('r-tarikh').value = x?.tarikh || hariLepas(0); $('r-tarikh').max = hariLepas(0); cip('app'); cip('kategori'); semakLink();
+  $('r-link').value = ''; $('r-tajuk').value = x?.tajuk || ''; $('r-buka').href = x?.url || '#'; medan.app.value = x?.app || ''; medan.kategori.value = x?.kategori || ''; $('r-tarikh').value = x?.tarikh || hariLepas(0); $('r-tarikh').max = hariLepas(0); kalR.segar(); cip('app'); cip('kategori'); semakLink();
   $('r-notamain').hidden = !main; $('r-padam').textContent = main ? tr('Berhenti ikut playlist ini') : tr('Padam video ini'); $('r-buka').textContent = main ? tr('Buka playlist') : tr('Buka video');
   if (main) { $('r-kepala').textContent = x.tajuk || 'Playlist'; $('r-kotaklink').hidden = $('r-kotaktarikh').hidden = $('r-notatarikh').hidden = true; $('r-ubah').hidden = false; $('r-buka').href = `https://www.youtube.com/playlist?list=${main}`; }
   bukaBorang(dialog);

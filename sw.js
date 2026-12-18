@@ -1,9 +1,9 @@
 // Fail app sentiasa disemak terus dengan pelayan bila ada internet (simpanan HTTP tidak dipercayai).
 // Salinan simpanan hanya digunakan bila tiada internet atau pelayan terlalu lambat.
-const APP = 'setempat-v93', ENJIN = 'setempat-enjin-1.23.0', SABAR = 8000;
-const FAIL = ['./', 'gaya.css', 'versi.json', 'manifest.webmanifest', 'font/schibsted.woff', 'font/luckiest.woff', 'gambar/tangan.webp', 'ikon/ikon.svg', 'ikon/ikon-192.png', 'ikon/contoh.svg',
+const APP = 'setempat-v94', ENJIN = 'setempat-enjin-1.23.0', SABAR = 8000;
+const FAIL = ['./', 'gaya.css', 'versi.json', 'manifest.webmanifest', 'font/schibsted.woff', 'font/luckiest.woff', 'gambar/tangan.webp', 'ikon/ikon.svg', 'ikon/ikon-192.png', 'ikon/lencana.png', 'ikon/contoh.svg',
   'ikon/alat-thumbnail.svg', 'ikon/alat-poster.svg', 'ikon/alat-sensor.svg', 'ikon/alat-latar.svg', 'ikon/alat-video.svg', 'ikon/alat-gambar.svg', 'ikon/alat-teks.svg', 'ikon/alat-tag.svg', 'ikon/alat-huraian.svg', 'ikon/alat-noise.svg', 'ikon/alat-invois.svg', 'ikon/alat-jana.svg', 'ikon/alat-rakam.svg', 'ikon/alat-suara.svg', 'ikon/alat-jadual.svg', 'ikon/petak-video.svg', 'ikon/petak-gambar.svg', 'ikon/petak-teks.svg', 'ikon/petak-tag.svg', 'ikon/petak-thumbnail.svg', 'ikon/petak-latar.svg', 'ikon/petak-huraian.svg', 'ikon/petak-poster.svg', 'ikon/petak-sensor.svg', 'ikon/petak-noise.svg', 'ikon/petak-invois.svg', 'ikon/klik-jari.webp', 'ikon/klik-kursor.svg', 'ikon/klik-bulat.svg',
-  'js/app.js', 'js/bahasa.js', 'js/util.js', 'js/model.js', 'js/enjin.js', 'js/pekerja.js', 'js/kunci.js', 'js/latar.js', 'js/video.js', 'js/teks.js', 'js/telegram.js', 'js/skrip.js', 'js/suara-ai.js', 'js/jana.js', 'js/ikon3d.js', 'js/ikon-studio.js', 'js/bentuk3d.js', 'js/papar3d.js', 'js/susun.js', 'js/tag.js', 'js/tetapan.js', 'js/carian.js', 'js/huraian.js', 'js/thumbnail.js', 'js/templat.js', 'js/simpanan.js', 'js/crop.js', 'js/warna.js', 'js/sensor.js', 'js/gerakan.js', 'js/komen.js', 'js/betul.js', 'js/sentuhan.js', 'js/awal.js', 'js/sensor-video.js', 'js/jejak.js', 'js/noise.js', 'js/rakam.js', 'js/pekerja-rakam.js', 'js/jadual.js', 'js/trend.js', 'js/bayaran.js', 'js/youtube.js', 'js/menu.js', 'js/gerak.js', 'js/analisis.js', 'js/salinan.js', 'js/ikon-kategori.js', 'js/invois.js', 'js/invois-pdf.js', 'js/selaras.js', 'js/kongsi-data.js', 'js/kesan.js', 'js/pekerja-ocr.js', 'js/kongsi.js', 'js/terima.js', 'js/kemaskini.js', 'js/zip.js'];
+  'js/app.js', 'js/bahasa.js', 'js/util.js', 'js/model.js', 'js/enjin.js', 'js/pekerja.js', 'js/kunci.js', 'js/latar.js', 'js/video.js', 'js/teks.js', 'js/telegram.js', 'js/skrip.js', 'js/suara-ai.js', 'js/jana.js', 'js/ikon3d.js', 'js/ikon-studio.js', 'js/bentuk3d.js', 'js/papar3d.js', 'js/susun.js', 'js/tag.js', 'js/tetapan.js', 'js/carian.js', 'js/huraian.js', 'js/thumbnail.js', 'js/templat.js', 'js/simpanan.js', 'js/crop.js', 'js/warna.js', 'js/sensor.js', 'js/gerakan.js', 'js/komen.js', 'js/tarikh.js', 'js/peringatan.js', 'js/betul.js', 'js/sentuhan.js', 'js/awal.js', 'js/sensor-video.js', 'js/jejak.js', 'js/noise.js', 'js/rakam.js', 'js/pekerja-rakam.js', 'js/jadual.js', 'js/trend.js', 'js/bayaran.js', 'js/youtube.js', 'js/menu.js', 'js/gerak.js', 'js/analisis.js', 'js/salinan.js', 'js/ikon-kategori.js', 'js/invois.js', 'js/invois-pdf.js', 'js/selaras.js', 'js/kongsi-data.js', 'js/kesan.js', 'js/pekerja-ocr.js', 'js/kongsi.js', 'js/terima.js', 'js/kemaskini.js', 'js/zip.js'];
 
 // Pelayan GitHub Pages boleh memberi fail lama hingga 10 minit selepas deploy, dan setiap fail lapuk pada masa berbeza.
 // versi.json diambil dengan alamat unik, kemudian semua fail diminta dengan versi itu supaya fail lama dan baharu tak bercampur.
@@ -52,6 +52,21 @@ async function terima(req) {
     return Response.redirect(laman + '#terima', 303);
   } catch { return Response.redirect(laman, 303); }
 }
+
+// Peringatan post: penghubung hanya membangunkan telefon. Senarai video dibaca dari cache yang ditulis oleh js/peringatan.js.
+const STOR = 'peringatan-setempat';
+self.addEventListener('push', (e) => e.waitUntil((async () => {
+  const c = await caches.open(STOR), r = await c.match('data'), d = r ? await r.json() : { senarai: [] }, en = d.en, k = new Date(), tarikh = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`, kini = tarikh(k);
+  const tunjuk = (tajuk, body) => self.registration.showNotification(tajuk, { body, tag: 'post', renotify: true, icon: 'ikon/ikon-192.png', badge: 'ikon/lencana.png', lang: en ? 'en' : 'ms' });
+  if (Date.now() - (d.uji || 0) < 12e4) { await c.put('data', new Response(JSON.stringify({ ...d, uji: 0 }))); return tunjuk(en ? 'Reminders are working' : 'Peringatan berfungsi', en ? 'This is how late posts will show up.' : 'Macam ini rupanya bila ada video terlewat post.'); }
+  k.setDate(k.getDate() - 7); const had = tarikh(k), s = d.senarai.filter((x) => x.tarikh <= kini && x.tarikh >= had); if (!s.length) return undefined;
+  const hari = (t) => Math.round((new Date(`${kini}T12:00`) - new Date(`${t}T12:00`)) / 864e5), bila = (t) => { const n = hari(t); return n ? (en ? `${n} day${n > 1 ? 's' : ''} late` : `Lewat ${n} hari`) : en ? 'Due today' : 'Sepatutnya hari ini'; };
+  if (s.length === 1) return tunjuk(en ? `Not posted yet: ${s[0].tajuk}` : `Belum post: ${s[0].tajuk}`, `${s[0].ke.join(', ')}. ${bila(s[0].tarikh)}.`);
+  return tunjuk(en ? `${s.length} videos not posted yet` : `${s.length} video belum dipost`, s.slice(0, 4).map((x) => `${x.tajuk} (${x.ke.join(', ')})`).join('\n'));
+})()));
+self.addEventListener('notificationclick', (e) => { e.notification.close(); e.waitUntil((async () => {
+  await (await caches.open(STOR)).put('buka', new Response(String(Date.now()))); const t = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).find((x) => x.url.startsWith(self.registration.scope)); if (t) return t.focus(); return self.clients.openWindow(`${self.registration.scope}#jadual`);
+})()); });
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method === 'POST' && e.request.url === new URL('terima', self.registration.scope).href) { e.respondWith(terima(e.request)); return; }

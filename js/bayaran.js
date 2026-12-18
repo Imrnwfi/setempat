@@ -1,5 +1,6 @@
 // Paid video: bayaran daripada syarikat, dikira mengikut bulan dan tahun. Duduk dalam tab Pendapatan bersama Referral.
 import { bahasa, t as tr } from './bahasa.js';
+import { pasangTarikh } from './tarikh.js';
 import { $, bukaBorang, RalatPengguna } from './util.js';
 import { adaPenghubung, gambarIkon, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
 import { hariLepas } from './gerak.js';
@@ -120,7 +121,8 @@ $('py-tutupsyarikat').onclick = () => dialogS.close(); dialogS.onclick = (e) => 
 /* ---------- Borang ---------- */
 const dialog = $('py-dialog'), ralat = (t) => { $('py-salah').textContent = t; $('py-salah').hidden = !t; }; let kini = null, ikon = '', noCari = 0, noTajuk = 0, linkTajuk = '';
 const statusLogo = (t) => { $('py-statuslogo').textContent = t; $('py-statuslogo').hidden = !t; }, sudahBayar = () => document.querySelector('[name=pybayar]:checked').value === '1';
-function segarBorang() { $('py-kotaktarikh').hidden = !sudahBayar(); $('py-logo').replaceChildren(jubin($('py-syarikat').value.trim() || '?', ikon)); $('py-buanglogo').hidden = !IKONSAH.test(ikon); for (const b of $('py-hasillogo').children) b.setAttribute('aria-pressed', b.ikon === ikon); }
+const kalP = pasangTarikh('py', { ubah: () => ralat('') });
+function segarBorang() { $('py-kotaktarikh').hidden = !sudahBayar(); if (!sudahBayar()) kalP.tutup(); $('py-logo').replaceChildren(jubin($('py-syarikat').value.trim() || '?', ikon)); $('py-buanglogo').hidden = !IKONSAH.test(ikon); for (const b of $('py-hasillogo').children) b.setAttribute('aria-pressed', b.ikon === ikon); }
 /** Syarikat yang pernah dimasukkan, kemudian app dalam Referral. */
 function cip() {
   const v = $('py-syarikat').value.trim().toLowerCase(), ada = new Set(), s = [...[...senaraiSyarikat().values()].map((x) => x.nama), ...Object.values(objek(REWARD)).filter((x) => !x.padam && x.app).map((x) => x.app)].filter((x) => !ada.has(x.toLowerCase()) && ada.add(x.toLowerCase())).slice(0, 10); $('py-cip').hidden = !s.length || modSyarikat !== null;
@@ -136,7 +138,7 @@ export function bukaPaid(id, syarikat = null, namaAsal = '') {
   modSyarikat = syarikat; const hanya = syarikat !== null;
   const x = id ? objek(KUNCI)[id] : null; if (id && (!x || x.padam)) return; kini = id || null; noCari++; noTajuk++; linkTajuk = ''; ralat(''); statusLogo('');
   $('py-kepala').textContent = hanya ? (syarikat ? tr('Ubah syarikat') : tr('Tambah syarikat')) : id ? tr('Ubah paid video') : tr('Tambah paid video'); $('py-status').hidden = $('py-dua').hidden = hanya; $('py-kotaklink').hidden = !!id || hanya; $('py-ubah').hidden = !id; $('py-buka').href = x?.url || '#'; $('py-link').value = ''; $('py-tajuk').value = x?.tajuk || ''; $('py-kotaktajuk').hidden = !id; $('py-baca').hidden = true;
-  $('py-syarikat').value = x?.syarikat || namaAsal; $('py-rm').value = x ? String(x.rm) : ''; $('py-tarikh').value = x?.tarikh || hariLepas(0); $('py-tarikh').max = hariLepas(0); for (const r of document.querySelectorAll('[name=pybayar]')) r.checked = r.value === (x && !x.bayar ? '0' : '1');
+  $('py-syarikat').value = x?.syarikat || namaAsal; $('py-rm').value = x ? String(x.rm) : ''; $('py-tarikh').value = x?.tarikh || hariLepas(0); $('py-tarikh').max = hariLepas(0); kalP.segar(); for (const r of document.querySelectorAll('[name=pybayar]')) r.checked = r.value === (x && !x.bayar ? '0' : '1');
   const s = x || namaAsal ? ikonSyarikat(x?.syarikat || namaAsal) : ''; ikon = ikonAuto = IKONSAH.test(s) ? s : ''; $('py-hasillogo').replaceChildren(); clearTimeout(tundaLogo); $('py-linklogo').value = linkLogo = ''; tamatCari(); cip(); segarBorang(); bukaBorang(dialog);
 }
 /** Tajuk dibaca daripada YouTube, atau melalui Cloudflare. Kalau dua-dua tak boleh, pengguna menulisnya. */
@@ -146,7 +148,7 @@ async function bacaTajuk() {
   if (!t && navigator.onLine) try { t = kunciYouTube() ? (await dataVideo([l.kunci.slice(3)])).get(l.kunci.slice(3))?.tajuk || '' : ''; if (!t && adaPenghubung()) t = String((await maklumatVideo([l.url]))[0]?.tajuk || ''); } catch (e) { if (!(e instanceof RalatPengguna)) console.warn('tajuk', e); }
   if (no !== noTajuk) return; $('py-tajuk').value = t.slice(0, 150); p.textContent = t || tr('Tajuk tak dapat dibaca. Tulis sendiri.'); $('py-kotaktajuk').hidden = !!t;
 }
-$('py-link').oninput = () => { ralat(''); bacaTajuk(); }; $('py-syarikat').oninput = tukarNama; $('py-rm').oninput = $('py-tajuk').oninput = $('py-tarikh').oninput = () => ralat(''); for (const r of document.querySelectorAll('[name=pybayar]')) r.onchange = segarBorang; $('py-batal').onclick = () => dialog.close();
+$('py-link').oninput = () => { ralat(''); bacaTajuk(); }; $('py-syarikat').oninput = tukarNama; $('py-rm').oninput = $('py-tajuk').oninput = () => ralat(''); for (const r of document.querySelectorAll('[name=pybayar]')) r.onchange = segarBorang; $('py-batal').onclick = () => dialog.close();
 
 /* Logo: daripada link (gambar, kedai app atau website), dicari dengan nama, atau dimuat naik */
 const tamatCari = () => { $('py-carilogo').disabled = false; $('py-carilogo').textContent = tr('Cari logo'); };
@@ -186,7 +188,7 @@ $('py-borang').onsubmit = (e) => {
   e.preventDefault(); if (modSyarikat !== null) { simpanSyarikat(); return; } const l = kini ? { kunci: kini, url: objek(KUNCI)[kini]?.url } : bacaLink($('py-link').value.trim()), d0 = objek(KUNCI), n = bacaRM($('py-rm').value), bayar = sudahBayar() ? 1 : 0, tarikh = bayar ? $('py-tarikh').value : '', tulisan = $('py-syarikat').value.trim().replace(/\s+/g, ' '), sedia = aktif().find(([k, x]) => k !== kini && x.syarikat.toLowerCase() === tulisan.toLowerCase())?.[1].syarikat || objek(SYARIKAT)[tulisan.toLowerCase()]?.nama, syarikat = sedia || tulisan;
   const henti = (t, k) => { ralat(t); $(k).focus(); };
   if (!l) { henti($('py-link').value.trim() ? tr('Link ini tak dikenali. Guna link video YouTube.') : tr('Tampal link video dahulu.'), 'py-link'); return; } if (!kini && d0[l.kunci] && !d0[l.kunci].padam) { henti(tr('Video ini sudah ada dalam senarai.'), 'py-link'); return; }
-  if (!syarikat) { henti(tr('Tulis nama syarikat dahulu.'), 'py-syarikat'); return; } if (!n) { henti(tr('Tulis jumlah dalam nombor, contohnya 1200 atau 1200.50.'), 'py-rm'); return; } if (bayar && (!/^\d{4}-\d\d-\d\d$/.test(tarikh) || tarikh > hariLepas(0))) { henti(tr('Pilih tarikh duit masuk, tak boleh selepas hari ini.'), 'py-tarikh'); return; }
+  if (!syarikat) { henti(tr('Tulis nama syarikat dahulu.'), 'py-syarikat'); return; } if (!n) { henti(tr('Tulis jumlah dalam nombor, contohnya 1200 atau 1200.50.'), 'py-rm'); return; } if (bayar && (!/^\d{4}-\d\d-\d\d$/.test(tarikh) || tarikh > hariLepas(0))) { henti(tr('Pilih tarikh duit masuk, tak boleh selepas hari ini.'), 'py-bukatarikh'); return; }
   const k = syarikat.toLowerCase(), asal = kini ? d0[kini] : null; if (ikon !== ikonSyarikat(syarikat) && (ikon || objek(SYARIKAT)[k]) && !tulis((d) => { d[k] = { ...(d[k]?.padam ? {} : d[k]), ikon: ikon || 'tiada', m: cap(d[k]) }; }, SYARIKAT)) return;
   if (bayar) { tahun = Number(tarikh.slice(0, 4)); bulan = 0; } if (!tulis((d) => { d[l.kunci] = { url: l.url, tajuk: $('py-tajuk').value.trim(), syarikat, rm: n, bayar, tarikh, dibuat: asal?.dibuat || Date.now(), m: cap(d[l.kunci]) }; })) return; dialog.close(); if (!asal) segarTrend();
 };
