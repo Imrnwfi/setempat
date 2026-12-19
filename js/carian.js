@@ -8,6 +8,12 @@ export async function cariYouTube(kunci) {
   const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.ralat === 'arahan' ? 'lama' : d.ralat === 'kunci' ? 'kunci' : 'carian');
   return Array.isArray(d.cadangan) ? d.cadangan : [];
 }
+/** Berita bagi setiap nama, atau null bagi yang gagal dicari. Ralat: 'lama', 'kunci', 'luar' atau 'berita'. */
+export async function cariBerita(nama) {
+  const s = JSON.parse(localStorage.getItem(SIMPAN)); let r;
+  try { r = await fetch(s.url, { method: 'POST', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ berita: nama }), signal: AbortSignal.timeout(25000) }); } catch (e) { throw new Error(navigator.onLine ? 'berita' : 'luar', { cause: e }); }
+  const d = await r.json().catch(() => ({})); if (!r.ok || !Array.isArray(d.berita)) throw new Error(d.ralat === 'arahan' ? 'lama' : d.ralat === 'kunci' ? 'kunci' : 'berita'); return d.berita;
+}
 const kata = (t) => t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/[\s-]+/).filter(Boolean);
 /**
  * Pilih carian yang betul-betul berkaitan. topik: perkataan penting daripada tajuk dan topiknya.

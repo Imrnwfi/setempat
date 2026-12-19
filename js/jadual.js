@@ -235,6 +235,8 @@ function pantas() {
 /* Titik dalam kalendar ialah video lain yang sudah dirancang; hari upload berlatar. */
 const kal = pasangTarikh('j', { upload: hariUpload, ubah: pantas, titik: () => { const m = new Map(); for (const [id, x] of aktif()) if (x.tarikh && id !== kini) m.set(x.tarikh, [...(m.get(x.tarikh) || []), x]); return m; } });
 $('j-tambah').onclick = () => { if (paparan === 'trend') bukaTrend(); else if (paparan === 'referral') tambahPendapatan(bukaReward); else sunting(null, { status: paparan === 'papan' ? Math.max(0, peringkat) : 0 }); };
+/** Dibuka dari alat lain (Berita): borang idea baharu dalam Papan. */
+export function ideaBaharu(awal) { location.hash = 'jadual'; setTimeout(() => { seksyen.querySelector('[name=jpapar][value=papan]').click(); sunting(null, { status: 0, ...awal }); }, 380); }
 sediaPeringatan({ senarai: untukPeringatan, papar }); sediaBetul({ undur }); sediaKomen((awal, siap) => { if (paparan !== 'papan') return; sunting(null, awal, siap); }); sediaBayaran({ undur }); sediaTrend({ undur, rancang: (app) => sunting(null, { tajuk: `${app}: ` }), rancangTajuk: (tajuk) => sunting(null, { tajuk }) });
 const ikutPilihan = () => { const k = untuk.filter((r) => r.checked).map((r) => r.value), akaun = k.filter((y) => y !== 'y').join(''); return { platform: !akaun ? 0 : k.includes('y') ? 2 : 1, akaun }; };
 /** Simpan borang dan pulangkan id video, atau null jika tajuk kosong. */
