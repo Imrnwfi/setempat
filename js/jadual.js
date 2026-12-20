@@ -9,7 +9,7 @@ import { BULAN, HARI, hariLain, ISNIN, namaHari, pasangTarikh, PENDEK, PENUH, te
 import { jamPost, sediaPeringatan, tutupPeringatan } from './peringatan.js';
 import { sediaBetul, segarBetul, tutupBetul } from './betul.js';
 import { sediaKomen, segarKomen, tutupKomen } from './komen.js';
-import { skripVideo } from './skrip.js';
+import { skripVideo, simpanSkrip } from './skrip.js';
 import { bukaReward, bukaTrend, bukaTrendPapan, dalamTrend, segarPaparan, sediaTrend, segarTrend, tutupTrend } from './trend.js';
 
 const KUNCI = 'setempat-jadual', PAPAR = 'setempat-jadual-paparan', STATUS = ['Idea', 'Rakam', 'Edit', 'Siap'], LUPUT = 90 * 864e5;
@@ -221,8 +221,9 @@ const pilih = (n, v) => { for (const r of dialog.querySelectorAll(`[name=${n}]`)
 const untuk = [...dialog.querySelectorAll('[name=juntuk]')];
 for (const r of untuk) { r.onchange = () => { if (!untuk.some((y) => y.checked)) { r.checked = true; getar(); } }; tekanLama(r.parentElement, () => { $('j-tukarikon').hidden = false; $('j-tukarikon').scrollIntoView({ block: 'nearest' }); }); } // sekurang-kurangnya satu tempat; tekan lama untuk tukar ikon
 /** id null bermaksud video baharu. */
+let pembuka = ''; // baris pertama skrip daripada cadangan Berita
 function sunting(id, awal = {}, siap = null) {
-  selepas = siap;
+  selepas = siap; pembuka = (!id && awal.pembuka) || '';
   const x = id ? baca()[id] : { tajuk: '', status: 0, platform: 0, ...awal }; // awal boleh membawa tajuk dan nota
   if (!x || x.padam) return; kini = id;
   $('j-kepala').textContent = id ? tr('Ubah video') : tr('Video baharu'); $('j-padam').hidden = !id; $('j-skrip').textContent = id && skripVideo(id) ? tr('Buka skrip') : tr('Tulis skrip');
@@ -249,7 +250,7 @@ function simpanBorang() {
 $('j-borang').onsubmit = (e) => {
   e.preventDefault(); const baharu = !kini, id = simpanBorang(); if (id && baharu && paparan === 'referral') undur(tr('Ditambah ke {0}.', tr(STATUS[baca()[id].status])), () => tulis((d) => { d[id] = { padam: 1, m: Date.now() + 1 }; }));
 };
-$('j-skrip').onclick = () => { const id = simpanBorang(); if (id) skripUntuk(id); };
+$('j-skrip').onclick = () => { const p = pembuka, id = simpanBorang(); if (!id) return; if (p && !skripVideo(id)) simpanSkrip(crypto.randomUUID(), { video: id, isi: p }); skripUntuk(id); };
 $('j-batal').onclick = () => dialog.close();
 function padam(id) {
   const x = baca()[id]; if (!x || x.padam) return; tulis((d) => { d[id] = { padam: 1, m: Math.max(Date.now(), x.m + 1) }; });

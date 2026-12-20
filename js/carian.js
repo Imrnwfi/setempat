@@ -19,6 +19,11 @@ export async function terjemahTajuk(s1) {
   const s = JSON.parse(localStorage.getItem(SIMPAN)), r = await fetch(s.url, { method: 'POST', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ terjemah: s1 }), signal: AbortSignal.timeout(40000) }), d = await r.json().catch(() => ({}));
   if (!r.ok || !Array.isArray(d.terjemah)) throw new Error(d.ralat === 'kuota' ? 'kuota' : 'gagal'); return d.terjemah;
 }
+const tanya = async (badan, medan, had) => { const s = JSON.parse(localStorage.getItem(SIMPAN)), r = await fetch(s.url, { method: 'POST', headers: { Authorization: `Bearer ${s.kunci}`, 'Content-Type': 'application/json' }, body: JSON.stringify(badan), signal: AbortSignal.timeout(had) }), d = await r.json().catch(() => ({})); if (!r.ok || !Array.isArray(d[medan])) throw new Error(d.ralat === 'kuota' ? 'kuota' : 'gagal'); return d[medan]; };
+/** Nota versi terkini setiap app daripada App Store. */
+export const cariVersi = (nama) => tanya({ versi: nama }, 'versi', 25000);
+/** Tiga cadangan video { tajuk, buka } daripada satu tajuk berita. */
+export const ideaBerita = (tajuk, app) => tanya({ idea: { tajuk, app } }, 'idea', 45000);
 const kata = (t) => t.toLowerCase().replace(/[^\p{L}\p{M}\p{N}\s-]/gu, ' ').split(/[\s-]+/).filter(Boolean);
 /**
  * Pilih carian yang betul-betul berkaitan. topik: perkataan penting daripada tajuk dan topiknya.
