@@ -2,11 +2,11 @@
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang } from './util.js';
 import { masukSisi, tenang } from './gerakan.js';
-import { adaPenghubung, cariBerita, IKONSAH } from './carian.js';
+import { adaPenghubung, cariBerita, terjemahTajuk, IKONSAH } from './carian.js';
 import { jubin, pecah } from './trend.js';
 import { ideaBaharu } from './jadual.js';
 
-// DATA (device ini): { t, s: [{ u, j: tajuk, a: app, p: sumber, m: masa }], gagal }. ATUR (diselaraskan): app -> { mati, cari, m }. LIHAT: masa berita paling baharu yang sudah dilihat.
+// DATA (device ini): { t, s: [{ u, j: tajuk asal, b: tajuk Melayu, a: app, p: sumber, m: masa }] }. ATUR (diselaraskan): app -> { mati, cari, m }. LIHAT: masa berita paling baharu yang sudah dilihat.
 const DATA = 'setempat-berita', ATUR = 'setempat-berita-atur', LIHAT = 'setempat-berita-lihat', SELA = 6 * 36e5, UMUR = 30 * 864e5, HAD = 24, seksyen = $('berita'), dialog = $('br-dialog');
 const objek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
 const simpan = (k, x) => { try { localStorage.setItem(k, typeof x === 'string' ? x : JSON.stringify(x)); return true; } catch { return false; } };
@@ -44,19 +44,42 @@ async function ambil(paksa) {
   try {
     const hasil = [], gagal = []; let e0 = null; for (let i = 0; i < a.length; i += 6) { const b = a.slice(i, i + 6); try { const r = await cariBerita(b.map((x) => x.cari || x.nama)); b.forEach((app, n) => (r[n] ? hasil.push({ app, s: r[n] }) : gagal.push(app.nama))); } catch (e) { e0 = e; if (e.message !== 'berita') throw e; gagal.push(...b.map((x) => x.nama)); } }
     if (!hasil.length) throw e0 || new Error('berita'); const baharu = gabung(hasil), g = new Set(gagal), sah = new Set(a.map((x) => x.nama)), lama = (d.s || []).filter((x) => x.m > Date.now() - UMUR && x.a.some((n) => g.has(n) && sah.has(n)) && !baharu.some((y) => (y.u === x.u || rapat(y.j) === rapat(x.j)) && (y.a = [...new Set([...y.a, ...x.a.filter((n) => sah.has(n))])]))); // app yang gagal dicari mengekalkan berita lamanya
+    const siap = new Map((d.s || []).filter((x) => x.b).map((x) => [x.j, x.b])); for (const x of baharu) if (siap.has(x.j)) x.b = siap.get(x.j);
     simpan(DATA, { t: Date.now(), s: [...baharu, ...lama].sort((x, y) => y.m - x.m) });
   } catch (e) { console.warn('berita', String(e?.message || e)); ralat = (SEBAB[e?.message] || (() => tr('Tak menjadi. Cuba lagi.')))(); }
-  sedang = false; papar();
+  sedang = false; papar(); melayukan();
 }
+/* ---------- Terjemah ---------- */
+const MELAYU = /(^|\s)(dan|yang|untuk|dengan|dalam|pada|kepada|akan|tidak|tak|boleh|ini|itu|dari|daripada|di|ke|bagi|oleh|lebih|baharu|baru|anda|rakyat|bawah|selepas|mulai|kini|jadi|lagi|cara|kerana|sebagai)(?=[\s,.:;!?]|$)/i, INGGERIS = /(^|\s)(the|of|to|and|in|for|with|on|is|are|as|by|at|from|your|how|what|its|after|new|will)(?=[\s,.:;!?]|$)/i;
+export const sudahMelayu = (t) => MELAYU.test(t) && !INGGERIS.test(t);
+let menterjemah = false, rehat = 0, had = false;
+/** Tajuk yang dipaparkan sahaja, 15 sekali. Tajuk asal kekal jika nama app hilang dalam terjemahan atau AI tak dapat digunakan. */
+async function melayukan() {
+  if (menterjemah || sedang || bahasa === 'en' || !adaPenghubung() || !navigator.onLine || Date.now() < rehat) return; menterjemah = true;
+  const tulis = (m) => { const d = objek(DATA); for (const x of d.s || []) if (!x.b && m.has(x.j)) x.b = m.get(x.j); simpan(DATA, d); };
+  try {
+    const perlu = new Set(), ikut = apps(), hidup = new Set(ikut.filter((x) => !x.mati).map((x) => x.nama)), semua = (objek(DATA).s || []).filter((x) => !x.b && x.a.some((n) => hidup.has(n))).slice(0, 80), m0 = new Map(); for (const x of semua) if (sudahMelayu(x.j)) m0.set(x.j, x.j); else perlu.add(x); if (m0.size) tulis(m0);
+    const s = [...perlu]; for (let i = 0; i < s.length; i += 15) { const b = s.slice(i, i + 15), r = await terjemahTajuk(b.map((x) => x.j)), m = new Map(); b.forEach((x, n) => { const t = typeof r[n] === 'string' ? r[n].trim().slice(0, 300) : ''; m.set(x.j, t && x.a.every((a) => { const y = ikut.find((z) => z.nama === a); return !y || !kenaApp(x.j, { nama: y.nama }) || kenaApp(t, { nama: y.nama }); }) ? t : x.j); }); tulis(m); had = false; papar(); }
+  } catch (e) { console.warn('terjemah', String(e?.message || e)); had = e?.message === 'kuota'; rehat = Date.now() + (had ? 60 : 5) * 6e4; papar(); }
+  menterjemah = false;
+}
+const judul = (x) => (bahasa !== 'en' && x.b) || x.j;
 
 /* ---------- Paparan ---------- */
 const lepas = (t) => { const n = Date.now() - t, j = Math.floor(n / 36e5); return j < 1 ? tr('baru tadi') : j < 24 ? tr('{0} jam lepas', j) : j < 48 ? tr('semalam') : tr('{0} hari lepas', Math.floor(j / 24)); };
-const hariKe = (t) => Math.round((new Date().setHours(12, 0, 0, 0) - new Date(t).setHours(12, 0, 0, 0)) / 864e5), kumpulan = (t) => { const n = hariKe(t); return n < 1 ? tr('Hari ini') : n === 1 ? tr('Semalam') : n < 7 ? tr('Minggu ini') : tr('Lebih lama'); };
-const ikonApp = (nama) => { const r = Object.values(objek('setempat-reward')).find((x) => !x.padam && x.ikon && x.app?.toLowerCase() === nama.toLowerCase()); return jubin(nama, r && IKONSAH.test(r.ikon) ? r.ikon : ''); };
+const hariKe = (t) => Math.round((new Date().setHours(12, 0, 0, 0) - new Date(t).setHours(12, 0, 0, 0)) / 864e5);
+const WARNA = ['#2F6BFF', '#D6386C', '#0E8F6B', '#7C4DEB', '#C2640F', '#0B84A6', '#B2348D', '#5F7A14', '#C53A32', '#4A5FD0']; // cukup gelap untuk teks putih
+let petaW = new Map(); const warnaApp = (nama) => petaW.get(nama) || WARNA[0], warnakan = (a) => { petaW = new Map(a.map((x) => x.nama).sort((x, y) => x.localeCompare(y)).map((n, i) => [n, WARNA[i % WARNA.length]])); };
+const ikonApp = (nama) => { const r = Object.values(objek('setempat-reward')).find((x) => !x.padam && x.ikon && x.app?.toLowerCase() === nama.toLowerCase()); const e = jubin(nama, r && IKONSAH.test(r.ikon) ? r.ikon : ''); e.style.setProperty('--wa', warnaApp(nama)); return e; };
 const NOTA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.2 17.2V15.6A6 6 0 1 1 14.8 15.6V17.2ZM9.8 20.4H14.2"/></svg>';
-function kad(x) {
-  const a = buat('a', { href: x.u, target: '_blank', rel: 'noopener noreferrer' }, ikonApp(x.a[0]), buat('span', {}, buat('b', {}, x.j), buat('small', {}, x.m > terakhirLihat && x.m > Date.now() - 3 * 864e5 && buat('em', {}, tr('Baharu')), [x.p, lepas(x.m)].filter(Boolean).join(', '))));
-  return buat('li', {}, a, buat('button', { type: 'button', ariaLabel: tr('Jadikan idea: {0}', x.j), innerHTML: NOTA, onclick: () => ideaBaharu({ tajuk: x.a[0] + ': ', nota: `${tr('Berita')}: ${x.j}\n${[x.p, new Date(x.m).toLocaleDateString(bahasa === 'en' ? 'en-GB' : 'ms-MY')].filter(Boolean).join(', ')}\n${x.u}`.slice(0, 1900) }) }));
+const idea = (x) => ideaBaharu({ tajuk: x.a[0] + ': ', nota: `${tr('Berita')}: ${judul(x)}\n${judul(x) === x.j ? '' : `${tr('Tajuk asal')}: ${x.j}\n`}${[x.p, new Date(x.m).toLocaleDateString(bahasa === 'en' ? 'en-GB' : 'ms-MY')].filter(Boolean).join(', ')}\n${x.u}`.slice(0, 1900) });
+const baharukah = (x) => x.m > terakhirLihat && x.m > Date.now() - 3 * 864e5, titik = (x) => baharukah(x) && buat('em', {}, tr('Baharu'));
+const butangIdea = (x) => buat('button', { type: 'button', ariaLabel: tr('Jadikan idea: {0}', judul(x)), innerHTML: NOTA, onclick: () => idea(x) });
+const masaB = (x) => buat('time', { dateTime: new Date(x.m).toISOString() }, lepas(x.m)), pautan = (x, ...isi) => buat('a', { href: x.u, target: '_blank', rel: 'noopener noreferrer' }, ...isi);
+const kad = (x) => buat('li', {}, pautan(x, ikonApp(x.a.includes(pilih) ? pilih : x.a[0]), buat('span', {}, buat('b', {}, judul(x)), buat('small', {}, titik(x), buat('span', {}, x.p && `${x.p}, `, masaB(x))))), butangIdea(x));
+/** Tiga berita terbaru sebagai kad berwarna yang boleh dileret. */
+function sorotan(s) {
+  return buat('ul', { id: 'br-sorot', ariaLabel: tr('Terbaru') }, ...s.map((x) => { const k = buat('li', {}, pautan(x, buat('span', {}, ikonApp(x.a[0]), buat('strong', {}, x.a.join(', '))), buat('b', {}, judul(x)), buat('small', {}, titik(x), buat('span', {}, x.p && `${x.p}, `, masaB(x)))), butangIdea(x)); k.style.setProperty('--wa', warnaApp(x.a[0])); return k; }));
 }
 const baharuBil = () => { const l = Number(localStorage.getItem(LIHAT)) || 0, mati = new Set(apps().filter((x) => x.mati).map((x) => x.nama)); return (objek(DATA).s || []).filter((x) => x.m > l && x.m > Date.now() - 3 * 864e5 && x.a.some((n) => !mati.has(n))).length; };
 function lencana() { const n = adaPenghubung() ? baharuBil() : 0, b = $('u-berita'); b.hidden = !n; b.textContent = n > 99 ? '99+' : n || ''; }
@@ -64,12 +87,12 @@ function papar() {
   lencana(); if (seksyen.hidden) return; const a = apps(), hidup = a.filter((x) => !x.mati), ada = adaPenghubung(), d = objek(DATA), namaHidup = new Set(hidup.map((x) => x.nama)), s = (Array.isArray(d.s) ? d.s : []).filter((x) => x.a.some((n) => namaHidup.has(n)) && x.m > Date.now() - UMUR);
   const bil = new Map(); for (const x of s) for (const n of x.a) if (namaHidup.has(n)) bil.set(n, (bil.get(n) || 0) + 1); if (pilih && !bil.has(pilih)) pilih = '';
   $('br-segar').hidden = $('br-atur').hidden = !ada || !a.length; $('br-segar').classList.toggle('pusing', sedang); $('br-segar').disabled = sedang; $('br-salah').textContent = ralat; $('br-salah').hidden = !ralat; $('br-sambung').hidden = ada;
-  const cip = (nama, teks) => { const b = buat('button', { type: 'button', onclick: () => { if (pilih === nama) return; pilih = nama; papar(); b.focus({ preventScroll: true }); masukSisi($('br-senarai'), 1); } }, teks); b.ariaPressed = String(pilih === nama); b.dataset.n = nama; return b; }, baris = $('br-app'), x0 = baris.scrollLeft;
+  warnakan(a); const cip = (nama, teks) => { const b = buat('button', { type: 'button', onclick: () => { if (pilih === nama) return; pilih = nama; papar(); b.focus({ preventScroll: true }); masukSisi($('br-senarai'), 1); } }, nama && ikonApp(nama), buat('span', {}, teks)); if (nama) b.ariaLabel = teks; b.ariaPressed = String(pilih === nama); b.dataset.n = nama; return b; }, baris = $('br-app'), x0 = baris.scrollLeft;
   baris.hidden = bil.size < 2; baris.replaceChildren(cip('', tr('Semua')), ...[...bil].sort((x, y) => y[1] - x[1]).map(([n, k]) => cip(n, `${n} ${k}`))); baris.scrollLeft = x0; baris.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  const isi = [], nampak = s.filter((x) => !pilih || x.a.includes(pilih)); let k = ''; for (const x of nampak.slice(0, 80)) { const n = kumpulan(x.m); if (n !== k) { isi.push(buat('h2', {}, n), buat('ul')); k = n; } isi.at(-1).append(kad(x)); }
+  const isi = [], senarai = buat('ul', { className: 'br-baris' }), nampak = s.filter((x) => !pilih || x.a.includes(pilih)); const atas = nampak.length > 4 ? 3 : 0; if (atas) isi.push(sorotan(nampak.slice(0, atas))); for (const x of nampak.slice(atas, 80)) { senarai.append(kad(x)); } if (senarai.childElementCount) isi.push(senarai);
   const teks = !ada ? tr('Berita dicari melalui Cloudflare awak. Sambung dahulu untuk guna fungsi ini.') : !a.length ? tr('Belum ada app. Isi nama app pada video dalam Trend, kemudian berita tentangnya keluar di sini.') : !hidup.length ? tr('Semua app ditutup. Tekan ikon tapis untuk hidupkan.') : !nampak.length && !sedang && d.t ? tr('Tiada berita dalam 30 hari ini tentang app awak.') : '';
   $('br-kosong').textContent = teks; $('br-kosong').hidden = !teks; if (sedang && !nampak.length) isi.push(buat('ul', {}, ...[1, 2, 3, 4].map(() => buat('li', { className: 'br-rangka' }, buat('span', { className: 'kilau' }), buat('span', { className: 'kilau' })))));
-  $('br-senarai').replaceChildren(...isi); const w = new Date(d.t || 0); $('br-nota').textContent = d.t && ada ? `${tr('Disemak {0}', `${hariKe(d.t) ? `${w.toLocaleDateString(bahasa === 'en' ? 'en-GB' : 'ms-MY', { day: 'numeric', month: 'short' })}, ` : ''}${String(w.getHours()).padStart(2, '0')}:${String(w.getMinutes()).padStart(2, '0')}`)}. ${tr('Semak sumber asal sebelum guna dalam video.')}` : '';
+  $('br-senarai').replaceChildren(...isi); const w = new Date(d.t || 0); $('br-nota').textContent = d.t && ada ? `${tr('Disemak {0}', `${hariKe(d.t) ? `${w.toLocaleDateString(bahasa === 'en' ? 'en-GB' : 'ms-MY', { day: 'numeric', month: 'short' })}, ` : ''}${String(w.getHours()).padStart(2, '0')}:${String(w.getMinutes()).padStart(2, '0')}`)}. ${tr('Semak sumber asal sebelum guna dalam video.')}${s.some((x) => judul(x) !== x.j) ? ` ${tr('Tajuk diterjemah oleh AI.')}` : ''}${had ? ` ${tr('Had AI percuma hari ini dah habis, jadi sebahagian tajuk belum diterjemah.')}` : ''}` : '';
 }
 /* ---------- Pilih app ---------- */
 function tulisAtur(k, x) { const d = objek(ATUR); d[k] = { ...d[k], ...x, m: Math.max(Date.now(), (d[k]?.m || 0) + 1) }; simpan(ATUR, d); dispatchEvent(new Event('setempat-ubah')); papar(); }
@@ -88,6 +111,6 @@ for (const n of ['setempat-jadual', 'setempat-ubah']) addEventListener(n, lencan
 /** Dipanggil oleh js/app.js setiap kali skrin bertukar. */
 export function modBerita(buka) {
   if (!buka) { if (pernah) { pernah = false; const m = (objek(DATA).s || [])[0]?.m; if (m > (Number(localStorage.getItem(LIHAT)) || 0)) simpan(LIHAT, String(m)); } if (dialog.open) dialog.close(); lencana(); return; }
-  if (!pernah) { pernah = true; pilih = ''; ralat = ''; terakhirLihat = Number(localStorage.getItem(LIHAT)) || 0; } papar(); ambil();
+  if (!pernah) { pernah = true; pilih = ''; ralat = ''; terakhirLihat = Number(localStorage.getItem(LIHAT)) || 0; } papar(); ambil(); melayukan();
 }
 setTimeout(() => { if (!document.hidden) ambil(); }, 6000); // semakan senyap sekali setiap 6 jam, untuk nombor di skrin utama
