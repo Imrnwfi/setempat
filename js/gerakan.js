@@ -85,7 +85,7 @@ export function pudar(img) { if (img.complete || tenang()) return img; img.class
 
 /* ---------- Penanda tab meluncur ---------- */
 // Segmen dengan latar lutsinar: pil yang sama meluncur di bawah teks. Butang pilihan biasa: warnanya mengisi dari arah pilihan lama.
-const SEGMEN = '#py-segmen,#r-lihat,#g-susun'; let dulu = null;
+const SEGMEN = '#py-segmen,#g-susun'; let dulu = null;
 const ingat = (e) => { const g = e.target.closest?.(`.pilih,${SEGMEN}`), r = g?.querySelector('input[type=radio]:checked'); dulu = r ? { g, span: r.nextElementSibling, x: r.nextElementSibling.getBoundingClientRect().left } : null; };
 for (const n of ['pointerdown', 'keydown']) document.addEventListener(n, ingat, true);
 document.addEventListener('change', (e) => {

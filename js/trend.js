@@ -12,13 +12,12 @@ import { pasangTarikh } from './tarikh.js';
 import { buang as buangBetul, linkBertukar } from './betul.js';
 import { bukaYouTube, dataPlaylist, dataVideo, kunciYouTube, tutupYouTube } from './youtube.js';
 
-const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', IKUT = 'setempat-playlist', SEMAKAN = 'setempat-playlist-semak', JAM = 36e5, LIHAT = 'setempat-trend-paparan', VIEWS = 'setempat-trend-views', SEJARAH = 'setempat-views-sejarah', IKONKAT = 'setempat-ikon-kategori', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
+const KUNCI = 'setempat-trend', REWARD = 'setempat-reward', IKUT = 'setempat-playlist', SEMAKAN = 'setempat-playlist-semak', JAM = 36e5, VIEWS = 'setempat-trend-views', SEJARAH = 'setempat-views-sejarah', IKONKAT = 'setempat-ikon-kategori', LUPUT = 90 * 864e5, SEGAR = 6 * 36e5, SEDIA = ['eWallet', 'Bank', 'Bantuan kerajaan', 'Pelaburan', 'Pinjaman', 'Kad kredit', 'Cukai', 'Shopping', 'Telco'];
 const dialog = $('r-dialog'), medan = { app: $('r-app'), kategori: $('r-kategori') };
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x || x === 0)); return e; };
 const bacaObjek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
 const baca = () => bacaObjek(KUNCI);
-let undur = () => {}, tempoh = 7, ikut = 'kategori', susun = 'views', lihat = 'senarai', dipilih = '', terbuka = new Set();
-try { if (localStorage.getItem(LIHAT) === 'gelembung') lihat = 'gelembung'; } catch { /* simpanan disekat */ }
+let undur = () => {}, tempoh = 7, ikut = 'kategori', susun = 'views', terbuka = new Set();
 /** Lukis semula paparan yang sedang dibuka sahaja. */
 /* ---------- Pencapaian ---------- */
 // CAPAI (device ini sahaja): { tahap: { 'yt:id': tahap terakhir }, tunggu: ['yt:id'] }. Kali pertama hanya direkod, supaya video lama tak dikira sebagai berita.
@@ -230,7 +229,7 @@ let satuNama = '';
 $('r-padampilih').onclick = () => {
   const d = baca(), x = [...pilihan].map((id) => d[id]), sama = pecah(x[0]?.[ikut]).filter((n) => x.every((y) => adaNama(y[ikut], n))); if (!x.length) return;
   // Video yang ada beberapa kategori boleh dikeluarkan daripada satu kategori sahaja. Ditawarkan hanya jika kategorinya jelas.
-  const bukaan = [...$('r-senarai').querySelectorAll('details[open]')].map((y) => y.nama), calon = sama.filter((n) => lihat === 'gelembung' || bukaan.some((y) => y.toLowerCase() === n.toLowerCase())), n = calon.length === 1 && ikut === 'kategori' ? x.filter((y) => pecah(y.kategori).length > 1).length : 0;
+  const bukaan = [...$('r-senarai').querySelectorAll('details[open]')].map((y) => y.nama), calon = sama.filter((n) => bukaan.some((y) => y.toLowerCase() === n.toLowerCase())), n = calon.length === 1 && ikut === 'kategori' ? x.filter((y) => pecah(y.kategori).length > 1).length : 0;
   satuNama = n ? calon[0] : ''; $('r-tanyapadam').textContent = tr('Padam {0}?', video(x.length)); $('r-kesan').textContent = [tr('Video di YouTube tak terjejas.'), n && tr('{0} juga ada dalam kategori lain. Kalau dibuang dari {1} sahaja, ia kekal dalam kategori lain itu.', video(n), satuNama)].filter(Boolean).join(' ');
   $('r-sahpadam').textContent = tr('Padam {0}', video(x.length)); $('r-keluarkan').hidden = !n; $('r-keluarkan').textContent = tr('Buang dari {0} sahaja', satuNama); bukaBorang(sahkan);
 };
@@ -266,38 +265,6 @@ function baris(k, besar, adaKunci, adaDulu, warna) { // anak panah mengira video
   const isi = () => { if (d.children.length < 2) { d.append(isiKumpulan(k)); if (pilihan) segarPilih(); } };
   d.nama = k.nama; d.ahli = k.video.map(([x]) => x); d.dataset.id = `kumpulan:${kunci}`; tekanLama(d.firstChild, () => { d.open = true; terbuka.add(kunci); isi(); mulaPilih(d.firstChild, videoNampak(k).map(([id]) => id)); }); // tekan lama pada kategori: pilih semua videonya
   if (d.open) isi(); d.ontoggle = () => { if (d.open) { terbuka.add(kunci); isi(); } else terbuka.delete(kunci); }; return d;
-}
-
-/* ---------- Gelembung ---------- */
-/** Susun bulatan rapat tanpa bertindih dalam lebar L. Luas bulatan ikut nilai; yang terlalu kecil dibesarkan supaya boleh ditekan. */
-export function susunBulatan(nilai, L) {
-  const jumlah = nilai.reduce((a, b) => a + b, 0) || 1, skala = Math.sqrt(L * Math.min(330, L) * 0.5 / Math.PI / jumlah), J = nilai.map((v) => Math.max(25, Math.min(L * 0.3, Math.sqrt(v) * skala))), ada = [], RUANG = 5;
-  for (const r of J) {
-    if (!ada.length) { ada.push({ x: 0, y: 0, r }); continue; } let baik = null; const cuba = [];
-    for (const a of ada) for (let s = 0; s < 72; s++) { const t = s / 72 * 2 * Math.PI, d = a.r + r + RUANG; cuba.push([a.x + Math.cos(t) * d, a.y + Math.sin(t) * d]); }
-    const cx = ada.reduce((n, a) => n + a.x * a.r, 0) / ada.reduce((n, a) => n + a.r, 0), cy = ada.reduce((n, a) => n + a.y * a.r, 0) / ada.reduce((n, a) => n + a.r, 0);
-    for (const [x, y] of cuba) {
-      const kiri = Math.min(x - r, ...ada.map((a) => a.x - a.r)), kanan = Math.max(x + r, ...ada.map((a) => a.x + a.r)); if (kanan - kiri > L || ada.some((a) => Math.hypot(a.x - x, a.y - y) < a.r + r + RUANG - 0.5)) continue;
-      const n = (x - cx) ** 2 * 0.75 + (y - cy) ** 2; if (!baik || n < baik[0]) baik = [n, x, y];
-    }
-    if (baik) ada.push({ x: baik[1], y: baik[2], r }); else ada.push({ x: ada[0].x, y: Math.max(...ada.map((a) => a.y + a.r)) + r + RUANG, r });
-  }
-  const x0 = Math.min(...ada.map((a) => a.x - a.r)), x1 = Math.max(...ada.map((a) => a.x + a.r)), y0 = Math.min(...ada.map((a) => a.y - a.r)), geser = (L - (x1 - x0)) / 2 - x0;
-  return { tinggi: Math.max(...ada.map((a) => a.y + a.r)) - y0, bulatan: ada.map((a) => ({ x: a.x + geser, y: a.y - y0, r: a.r })) };
-}
-const HADGELEMBUNG = 12;
-function paparGelembung(urut, warna, adaDulu) {
-  const s = urut.filter((k) => nilai(k) > 0).slice(0, HADGELEMBUNG), kotak = $('r-gelembung'); $('r-gelembung').hidden = $('r-panel').hidden = $('r-soal').hidden = !s.length; if (!s.length) return 0;
-  $('r-soal').textContent = { video: tr('Yang paling banyak video'), views: tr('Yang paling banyak ditonton'), purata: tr('Purata views paling tinggi') }[ukur]; if (baruMod && ukur === 'views') $('r-soal').textContent = tr('Views baharu paling banyak');
-  const { tinggi, bulatan } = susunBulatan(s.map(nilai), Math.min(520, kotak.clientWidth || 350)), k0 = s.find((k) => k.nama.toLowerCase() === dipilih) || s[0], lebar = Math.min(520, kotak.clientWidth || 350); kotak.style.height = `${tinggi + 8}px`;
-  kotak.replaceChildren(...s.map((k, n) => {
-    const { x, y, r } = bulatan[n], teks = ukur === 'video' ? String(k.jumlah) : baruMod ? tandaViews(Math.round(nilai(k))) : ringkas(nilai(k)), b = buat('button', { type: 'button', onclick: () => { dipilih = k.nama.toLowerCase(); paparTrend(); $('r-gelembung').children[n]?.focus({ preventScroll: true }); } }, r >= 36 ? buat('b', {}, k.nama) : buat('b', {}, [...k.nama][0].toUpperCase()), r >= 28 && buat('strong', {}, teks));
-    b.style.cssText = `left:${((kotak.clientWidth || lebar) - lebar) / 2 + x - r}px;top:${y - r + 4}px;width:${2 * r}px;height:${2 * r}px;background:${warna.get(k.nama.toLowerCase()) || LAIN};--s:${Math.max(12, Math.min(17, r * 0.19))}px;--n:${Math.max(13, r * 0.36)}px`;
-    b.setAttribute('aria-pressed', k === k0); b.setAttribute('aria-label', `${k.nama}, ${ukur === 'video' ? video(k.jumlah) : ukur === 'purata' ? tr('purata {0}', teks) : tr('{0} views', teks)}`); return b;
-  }));
-  const angka = (n, t) => buat('div', {}, buat('strong', {}, n), t);
-  $('r-panel').replaceChildren(buat('div', { className: 'r-kepalapanel' }, avatar(k0.nama, warna.get(k0.nama.toLowerCase()) || LAIN), buat('h2', {}, k0.nama), adaDulu && k0.beza !== 0 && buat('span', {}, anakPanah(k0), ' video')), buat('div', { className: 'r-tiga' }, angka(String(k0.jumlah), 'video'), angka(k0.tahu ? (baruMod ? tandaViews(k0.views) : ringkas(k0.views)) : '–', baruMod ? tr('views baharu') : 'views'), angka(k0.tahu ? ringkas(k0.purata) : '–', tr('purata'))), isiKumpulan(k0));
-  return urut.length - s.length;
 }
 
 /* ---------- Graf ---------- */
@@ -376,18 +343,13 @@ export function paparTrend() {
   $('r-susun').parentElement.hidden = !tahu && !gerak; $('r-sambung').hidden = adaKunci; const t = masaViews(), w = new Date(t), b = $('r-segar'), jam = `${String(w.getHours()).padStart(2, '0')}:${String(w.getMinutes()).padStart(2, '0')}`, hariIni = tempatan(w) === hariLepas(0); b.hidden = !adaKunci; tandaSegar();
   // Di kepala: jam jika hari ini, tarikh jika lebih lama. Pembaca skrin dapat ayat penuh.
   $('r-masaviews').textContent = !t ? '' : hariIni ? jam : tarikhTeks(tempatan(w)); b.ariaLabel = sedang ? tr('Mengambil views') : [tr('Kemas kini views'), t && tr('Views dikemas kini {0}', `${hariIni ? '' : `${tarikhTeks(tempatan(w))}, `}${jam}`)].filter(Boolean).join('. '); $('r-ralatviews').textContent = ralatViews; $('r-ralatviews').hidden = !ralatViews;
-  const urut = [...senarai].sort((a, c) => nilai(c) - nilai(a) || c.jumlah - a.jumlah || a.nama.localeCompare(c.nama)), besar = Math.max(0, ...urut.map(nilai)), warna = petaWarna(ikut), bulat = lihat === 'gelembung' && urut.length > 0, tanpa = ikut === 'app' ? dalam.filter(([, x]) => !pecah(x.app).length).length : 0, berbilang = dalam.filter(([, x]) => pecah(x[ikut]).length > 1).length, hilang = adaKunci && !sedang ? jumlah - tahu : 0;
-  for (const r of document.querySelectorAll('[name=rlihat]')) r.checked = r.value === lihat;
-  $('r-atas').hidden = bulat; $('r-senarai').hidden = bulat; $('r-gelembung').hidden = $('r-panel').hidden = $('r-soal').hidden = !bulat; let lebih = 0;
-  if (bulat) lebih = paparGelembung(urut, warna, adaDulu);
-  else { const letak = () => $('r-senarai').replaceChildren(...(urut.length ? urut.map((k) => baris(k, besar, adaKunci, adaDulu, warna.get(k.nama.toLowerCase()) || LAIN)) : [buat('p', { className: 'malap' }, ikut === 'app' && jumlah ? tr('Belum ada nama app pada video dalam tempoh ini.') : tr('Tiada video dalam tempoh ini.'))])), tanda = [ikut, tempoh, ukur].join(); if (tanda === tandaSenarai) susunLembut($('r-senarai'), letak); else letak(); tandaSenarai = tanda; }
+  const urut = [...senarai].sort((a, c) => nilai(c) - nilai(a) || c.jumlah - a.jumlah || a.nama.localeCompare(c.nama)), besar = Math.max(0, ...urut.map(nilai)), warna = petaWarna(ikut), tanpa = ikut === 'app' ? dalam.filter(([, x]) => !pecah(x.app).length).length : 0, berbilang = dalam.filter(([, x]) => pecah(x[ikut]).length > 1).length, hilang = adaKunci && !sedang ? jumlah - tahu : 0;
+  const letak = () => $('r-senarai').replaceChildren(...(urut.length ? urut.map((k) => baris(k, besar, adaKunci, adaDulu, warna.get(k.nama.toLowerCase()) || LAIN)) : [buat('p', { className: 'malap' }, ikut === 'app' && jumlah ? tr('Belum ada nama app pada video dalam tempoh ini.') : tr('Tiada video dalam tempoh ini.'))])), tanda = [ikut, tempoh, ukur].join(); if (tanda === tandaSenarai) susunLembut($('r-senarai'), letak); else letak(); tandaSenarai = tanda;
   if (pilihan) segarPilih(); paparCapai(ada, simpan);
-  $('r-nota').textContent = [tr('Tekan lama pada video untuk pilih dan padam.'), tempoh && !modBaru && tr('Hanya video yang diupload dalam {0} hari ini dikira.', tempoh), modBaru && tr('Views yang masuk dalam {0} hari ini daripada semua video, termasuk yang lama.', tempoh), adaKunci && g0 && g0.hari < 2 * n - 1 && tr('Views direkod sejak {0}. Peratus naik turun keluar selepas {1} hari.', tarikhTeks(tempatan(new Date(g0.mula))), 2 * n), gerak?.hari >= 2 * n - 1 && tr('Peratus membandingkan views baharu {0} hari ini dengan {0} hari sebelumnya.', n), lebih > 0 && tr('{0} lagi ada dalam paparan Senarai.', lebih), tanpa && urut.length && tr('{0} tiada nama app.', video(tanpa)), berbilang && tr('{0} ada lebih daripada satu {1}. Ia dikira dalam setiap satu, tetapi sekali sahaja dalam jumlah.', video(berbilang), ikut === 'app' ? 'app' : tr('kategori')), hilang && tahu && tr('{0} tak dikira dalam views sebab viewsnya disorok atau video sudah tiada.', video(hilang)), tr('Dikira daripada link yang awak masukkan, bukan semua video di YouTube.')].filter(Boolean).join(' ');
+  $('r-nota').textContent = [tr('Tekan lama pada video untuk pilih dan padam.'), tempoh && !modBaru && tr('Hanya video yang diupload dalam {0} hari ini dikira.', tempoh), modBaru && tr('Views yang masuk dalam {0} hari ini daripada semua video, termasuk yang lama.', tempoh), adaKunci && g0 && g0.hari < 2 * n - 1 && tr('Views direkod sejak {0}. Peratus naik turun keluar selepas {1} hari.', tarikhTeks(tempatan(new Date(g0.mula))), 2 * n), gerak?.hari >= 2 * n - 1 && tr('Peratus membandingkan views baharu {0} hari ini dengan {0} hari sebelumnya.', n), tanpa && urut.length && tr('{0} tiada nama app.', video(tanpa)), berbilang && tr('{0} ada lebih daripada satu {1}. Ia dikira dalam setiap satu, tetapi sekali sahaja dalam jumlah.', video(berbilang), ikut === 'app' ? 'app' : tr('kategori')), hilang && tahu && tr('{0} tak dikira dalam views sebab viewsnya disorok atau video sudah tiada.', video(hilang)), tr('Dikira daripada link yang awak masukkan, bukan semua video di YouTube.')].filter(Boolean).join(' ');
 }
 $('r-tempoh').onchange = (e) => { tamatPilih(); tempoh = Number(e.target.value); paparTrend(); }; $('r-ikut').onchange = (e) => { tamatPilih(); ikut = e.target.value; paparTrend(); }; $('r-susun').onchange = (e) => { susun = e.target.value; paparTrend(); };
 for (const k of ['r-tempoh', 'r-ikut', 'r-susun']) hiasMenu($(k));
-for (const r of document.querySelectorAll('[name=rlihat]')) r.onchange = () => { tamatPilih(); lihat = r.value; try { localStorage.setItem(LIHAT, lihat); } catch { /* simpanan disekat */ } paparTrend(); };
-let lebarLama = innerWidth; addEventListener('resize', () => { if (innerWidth !== lebarLama) { lebarLama = innerWidth; if (lihat === 'gelembung' && !$('j-trend').hidden) paparTrend(); } });
 $('r-segar').onclick = async () => { await ambilViews(true); if (!ralatViews) semakMain(true); }; $('r-sambungkan').onclick = bukaYouTube; // views dahulu; video baharu daripada playlist diambil viewsnya selepas itu
 
 /* ---------- Borang ---------- */
