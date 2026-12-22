@@ -18,7 +18,7 @@ export const TEMPLAT = [
 ];
 /** Kedudukan gambar dalam poster menegak. Ruang atas dibiarkan untuk tajuk. */
 export const TEMPLAT_POSTER = [
-  { nama: tr('Tengah bawah'), slot: [{ x: 0.5, y: 0.66, t: 0.56, r: 0 }] },
+  { nama: tr('Tengah bawah'), slot: [{ x: 0.5, y: 0.66, t: 0.6, r: 0 }] },
   { nama: tr('Condong'), slot: [{ x: 0.54, y: 0.66, t: 0.58, r: 6 }] },
   { nama: tr('Tengah atas'), slot: [{ x: 0.5, y: 0.36, t: 0.5, r: 0 }] },
   { nama: tr('Dua sebaris'), slot: [{ x: 0.28, y: 0.64, t: 0.42, r: -5 }, { x: 0.72, y: 0.64, t: 0.42, r: 5 }] },

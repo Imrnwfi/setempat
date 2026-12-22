@@ -363,10 +363,9 @@
   <div id="j-trend" hidden>
     <div id="r-kosong" class="j-kosong"><img src="ikon/alat-jadual.svg" alt=""><p>Tampal link video YouTube dan pilih kategori. App kira kategori mana yang paling banyak video, paling tinggi views dan tengah naik.</p></div>
     <div id="r-ada">
-      <div class="r-alat"><span class="pl"><select id="r-tempoh" aria-label="Tempoh"><option value="7" selected>7 hari</option><option value="30">30 hari</option><option value="0">Semua masa</option></select></span></div>
       <p class="salah" id="r-ralatviews" role="alert" hidden></p>
       <div id="r-capai" class="kad" hidden></div>
-      <div id="r-atas"><section id="r-wira" class="kad"><div id="r-jumlah"></div><div id="r-graf"><div id="r-bar" aria-hidden="true"></div><small id="r-labelbar"></small></div><p id="r-gerak" hidden></p><div id="r-garis" hidden></div></section>
+      <div id="r-atas"><section id="r-wira" class="kad"><div id="r-kotaktempoh"><span class="pl"><select id="r-tempoh" aria-label="Tempoh"><option value="7" selected>7 hari</option><option value="30">30 hari</option><option value="0">Semua masa</option></select></span></div><div id="r-jumlah"></div><div id="r-graf"><div id="r-bar" aria-hidden="true"></div><small id="r-labelbar"></small></div><p id="r-gerak" hidden></p><div id="r-garis" hidden></div></section>
       <div id="r-kad"><section id="r-juara" class="kad"></section><section id="r-tinggi" class="kad"></section></div></div>
       <div id="r-sambung" class="kad"><p>Nak lihat views? Sambung YouTube sekali sahaja, percuma.</p><button type="button" class="pautan" id="r-sambungkan">Sambung YouTube</button></div>
       <div id="r-kotakcari" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg><input id="r-cari" type="search" aria-label="Cari video" placeholder="Cari tajuk, app atau kategori" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="80"><button type="button" id="r-padamcari" aria-label="Padam carian" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18"/></svg></button></div>
@@ -512,9 +511,9 @@
         <div class="baris"><button type="button" class="pautan" id="n-buangikon">Buang ikon ini</button><button type="button" class="pautan kanan" id="n-padamikon" hidden>Padam dari simpanan</button></div></div>
     </div>
     <div data-p="simpan" class="n-susun" hidden>
-      <div class="n-kecil"><div><canvas data-kecil width="504" height="283"></canvas></div><p data-hanya="poster" hidden>Begini poster nampak dalam grid profil TikTok. Bahagian atas dan bawah dipotong.</p><p data-hanya="thumbnail">Semak pada saiz kecil. Kalau teks susah dibaca di sini, besarkan atau pendekkan.</p></div>
+      <div class="n-kecil"><div><canvas data-kecil width="504" height="283"></canvas></div><p data-hanya="poster" hidden>Begini poster nampak dalam grid profil TikTok. Tepi kiri dan kanan dipotong sedikit.</p><p data-hanya="thumbnail">Semak pada saiz kecil. Kalau teks susah dibaca di sini, besarkan atau pendekkan.</p></div>
       <fieldset data-hanya="thumbnail"><legend>Saiz gambar</legend><div class="pilih"><label><input type="radio" name="nsaiz" value="3" checked><span>4K, disarankan</span></label><label><input type="radio" name="nsaiz" value="1"><span>HD, 1280 × 720</span></label></div></fieldset>
-      <p class="malap"><span data-hanya="thumbnail">JPG di bawah 2 MB, muat untuk YouTube di telefon.</span><span data-hanya="poster" hidden>JPG 1080 × 1920, saiz penuh TikTok.</span> <span id="n-nota" role="status"></span></p>
+      <p class="malap"><span data-hanya="thumbnail">JPG di bawah 2 MB, muat untuk YouTube di telefon.</span><span data-hanya="poster" hidden>JPG 1080 × 1350, nisbah Portrait 4:5.</span> <span id="n-nota" role="status"></span></p>
       <div class="n-reka"><h2>Simpan sebagai templat</h2><p class="malap">Kedudukan, saiz dan gaya semua teks, gambar dan ikon disimpan dalam telefon ini.</p>
         <label class="medan">Nama templat<span><input id="n-namatemplat" type="text" maxlength="30" placeholder="Contoh: Tutorial app" autocomplete="off"></span></label>
         <button type="button" class="btn dua" id="n-simpanreka">Simpan templat baharu</button><button type="button" class="btn dua" id="n-kemastemplat" hidden></button>
