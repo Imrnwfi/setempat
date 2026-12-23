@@ -1,6 +1,6 @@
 // Urus Konten: idea video dan peringkatnya. Disimpan dalam telefon dan diselaraskan bersama data lain.
 import { bahasa, t as tr } from './bahasa.js';
-import { $, bukaBorang, tekanLama } from './util.js';
+import { $, bukaBorang, perluPetua, sudahPetua, tekanLama } from './util.js';
 import { skripUntuk } from './rakam.js';
 import { getar } from './sentuhan.js';
 import { kiraNaik, leretTab, masukSisi, susunLembut, tenang, tumbuh } from './gerakan.js';
@@ -114,7 +114,7 @@ const kosong = (teks) => buat('div', { className: 'j-kosong' }, buat('img', { sr
 $('j-dulu').onclick = () => { minggu--; papar(); }; $('j-depan').onclick = () => { minggu++; papar(); }; $('j-kini').onclick = () => { minggu = 0; papar(); };
 
 /* ---------- Paparan Papan ---------- */
-function pindah(id, ke) { const x = baca()[id], lama = x.status; ubah(id, { status: ke }); const link = ke === 3 && perluLink(x); undur(link ? tr('Video siap.') : tr('Dipindahkan ke {0}.', tr(STATUS[ke])), () => ubah(id, { status: lama }), link && [tr('Masuk Trend'), () => keTrend(id)]); }
+function pindah(id, ke) { sudahPetua('peringkat'); const x = baca()[id], lama = x.status; ubah(id, { status: ke }); const link = ke === 3 && perluLink(x); undur(link ? tr('Video siap.') : tr('Dipindahkan ke {0}.', tr(STATUS[ke])), () => ubah(id, { status: lama }), link && [tr('Masuk Trend'), () => keTrend(id)]); }
 /** Trend hanya untuk YouTube, jadi video TikTok sahaja tak perlu link. */
 const perluLink = (x) => x.platform !== 1 && !dalamTrend(x.trend), keTrend = (id) => { const x = baca()[id]; if (x && !x.padam) bukaTrendPapan(x.tajuk, (trend) => { ubah(id, { trend, status: 3 }); }); };
 function barisTrend(id, x) {
@@ -129,7 +129,7 @@ function kadPapan([id, x]) {
     b.onclick = () => { if (ini) return; pindah(id, n); document.querySelector(`.j-geser[data-id="${CSS.escape(id)}"] [aria-current]`)?.focus({ preventScroll: true }); }; lg.append(b);
   });
   lg.setAttribute('role', 'group'); lg.setAttribute('aria-label', tr('Peringkat'));
-  const kad = buat('div', { className: 'j-kb' }, buka, pf, lg, barisTrend(id, x)), luar = buat('div', { className: 'j-geser' }, kad); luar.dataset.id = id; geser(luar, kad, id, x.status); return luar;
+  const kad = buat('div', { className: 'j-kb' }, buat('div', { className: 'j-kpl' }, buka, pf), lg, barisTrend(id, x)), luar = buat('div', { className: 'j-geser' }, kad); luar.dataset.id = id; geser(luar, kad, id, x.status); return luar;
 }
 /** Leret ke kanan untuk maju, ke kiri untuk undur satu peringkat. Tekan lama (atau klik kanan, kekunci Delete) untuk padam. */
 function geser(luar, kad, id, status) {
@@ -166,7 +166,7 @@ function paparPapan(ada) {
   [...tab.children].forEach((b, n) => { b.textContent = `${tr(n ? STATUS[n - 1] : 'Semua')} ${n ? kira[n - 1].length : ada.length - kira[3].length}`; b.setAttribute('aria-pressed', n === peringkat + 1); });
   const belum = ada.length - kira[3].length, isi = peringkat === 3 ? siapIkutBulan(kira[3]) : (peringkat < 0 ? ada.filter(([, x]) => x.status < 3) : kira[peringkat]).sort(ikutTarikh).map(kadPapan);
   if (!isi.length) isi.push(kosong(!ada.length ? tr('Tulis satu idea dahulu. Kemudian gerakkan dari Idea ke Rakam, Edit dan Siap.') : peringkat < 0 && !belum ? tr('Semua video dah siap. Tekan + untuk idea baharu.') : tr('Tiada video di peringkat ini.')));
-  else isi.push(buat('p', {}, tr('Tekan peringkat untuk pindahkan video. Tekan lama pada kad untuk padam.')));
+  else { const p = [perluPetua('peringkat') && tr('Tekan peringkat untuk pindahkan video.'), perluPetua('papan-lama') && tr('Tekan lama pada kad untuk padam.')].filter(Boolean); if (p.length) isi.push(buat('p', {}, p.join(' '))); }
   $('j-kad').replaceChildren(...isi);
 }
 let dilukis = '';
@@ -258,7 +258,7 @@ function padam(id) {
 }
 $('j-padam').onclick = () => { const id = kini; dialog.close(); padam(id); };
 const soal = $('j-dialogpadam'); let akanPadam = null, sentuhBaharu = false;
-function tanyaPadam(id) { const x = baca()[id]; if (!x || x.padam) return; akanPadam = id; $('j-tanyapadam').textContent = tr('Padam "{0}"?', x.tajuk); sentuhBaharu = false; soal.showModal(); $('j-batalpadam').focus(); }
+function tanyaPadam(id) { const x = baca()[id]; if (!x || x.padam) return; sudahPetua('papan-lama'); akanPadam = id; $('j-tanyapadam').textContent = tr('Padam "{0}"?', x.tajuk); sentuhBaharu = false; soal.showModal(); $('j-batalpadam').focus(); }
 // Jari yang diangkat selepas tekan lama menghasilkan klik pada dialog. Abaikan selagi tiada sentuhan baharu di dalamnya.
 soal.addEventListener('pointerdown', () => { sentuhBaharu = true; }, true);
 soal.addEventListener('click', (e) => { if (e.detail && !sentuhBaharu) { e.stopPropagation(); e.preventDefault(); } }, true);

@@ -883,6 +883,17 @@ function garisan(garis = [], seret) {
   }));
 }
 
+function seretItem(p) { const i = gerak.item; i.x = had(gerak.x + p.x - gerak.mula.x, 0, W); i.y = had(gerak.y + p.y - gerak.mula.y, 0, H); garisan(jajar(i), true); }
+/* Semasa dizum, jari yang sampai ke tepi menggerakkan pandangan supaya benda yang diseret boleh terus pergi jauh. */
+let gilirTepi = 0;
+function gerakTepi() {
+  gilirTepi = 0; if (!gerak?.jalan || !gerak.item || !gerak.mula || zum.s <= 1 || jari.size !== 1) return;
+  const [q] = layar.values(), r = pentas.getBoundingClientRect(), laju = (d) => (d < 36 ? (36 - Math.max(d, 0)) / 36 * 7 : 0), { x, y } = zum;
+  const dx = laju(q.x - r.left) - laju(r.right - q.x), dy = laju(q.y - r.top) - laju(r.bottom - q.y); if (!dx && !dy) return;
+  tetapZum(zum.s, x + dx, y + dy); if (zum.x === x && zum.y === y) return;
+  seretItem(titik({ clientX: q.x, clientY: q.y })); lukis(); gilirTepi = requestAnimationFrame(gerakTepi);
+}
+
 pentas.onpointerdown = (e) => {
   if (pemilih) { if (pemilih === 'tiru') sensorTurun(e); return; }
   if (padam) { padamTurun(e); return; }
@@ -914,7 +925,7 @@ pentas.onpointermove = (e) => {
     const dx = p.x - gerak.mula.x, dy = p.y - gerak.mula.y;
     if (!gerak.jalan && Math.hypot(dx, dy) < 8) return;
     gerak.jalan = true;
-    if (i) { i.x = had(gerak.x + dx, 0, W); i.y = had(gerak.y + dy, 0, H); garisan(jajar(i), true); } else { s.px = gerak.x + dx; s.py = gerak.y + dy; }
+    if (i) { seretItem(p); if (zum.s > 1) gilirTepi ||= requestAnimationFrame(gerakTepi); } else { s.px = gerak.x + dx; s.py = gerak.y + dy; }
   }
   lukis();
 };

@@ -8,6 +8,11 @@ export class RalatPengguna extends Error {
   constructor(tajuk, cara = '') { super(tajuk); this.cara = cara; }
 }
 
+/** Ayat panduan hilang sendiri selepas fungsinya digunakan sekali di telefon ini. */
+const PETUA = 'setempat-petua', petuaSudah = () => { try { return JSON.parse(localStorage.getItem(PETUA)) || {}; } catch { return {}; } };
+export const perluPetua = (k) => !petuaSudah()[k];
+export function sudahPetua(k) { if (perluPetua(k)) try { localStorage.setItem(PETUA, JSON.stringify({ ...petuaSudah(), [k]: 1 })); } catch { /* simpanan disekat */ } }
+
 /** Butang ikon: nama untuk pembaca skrin, dan tulisan hanya bila diberi (contohnya "Tekan lagi untuk buang"). */
 export function rupaIkon(btn, nama, teks = '') {
   btn.querySelector('span')?.remove(); btn.classList.toggle('bertulis', !!teks); btn.setAttribute('aria-label', teks || nama); btn.title = nama;
