@@ -175,7 +175,7 @@ function lukis() {
     nanti = 0; kongsi.semula();
     gubah(kanvas.getContext('2d'), 1); jadualDraf(); jadualSejarah();
     kotak.hidden = !pilih || padam || !!pemilih || langkah === 'simpan' || langkah === 'latar';
-    if (pilih) { const [w, h] = saizItem(pilih); Object.assign(kotak.style, { left: pilih.x / W * 100 + '%', top: pilih.y / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%', transform: `translate(-50%,-50%) rotate(${pilih.r}deg)` }); }
+    if (pilih) { const [w, h] = saizItem(pilih); Object.assign(kotak.style, { left: pilih.x / W * 100 + '%', top: pilih.y / H * 100 + '%', width: w / W * 100 + '%', height: h / H * 100 + '%', transform: `translate(-50%,-50%) rotate(${pilih.r}deg)` }); } letakPangkah();
     if (langkah === 'simpan') for (const k of seksyen.querySelectorAll('[data-kecil]')) { const c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; const w = iaPoster() ? H * 3 / 4 : W; c.drawImage(kanvas, (W - w) / 2, 0, w, H, 0, 0, k.width, k.height); } // grid profil TikTok memotong 3:4 di tengah
   });
 }
@@ -198,6 +198,7 @@ function segar() {
   $('n-tiada').hidden = !!s.latar; $('n-ada').hidden = !s.latar; $('n-ajak').hidden = !!s.latar;
   $('n-balik').hidden = !i || padam || !!pemilih; $('n-terus').hidden = langkah === 'simpan' || padam || !!pemilih;
   $('n-batalwarna').hidden = $('n-gunawarna').hidden = !pemilih; $('n-sensor').hidden = pemilih !== 'tiru'; seksyen.classList.toggle('pilih-warna', !!pemilih);
+  $('n-zumskrin').hidden = !bolehZum(); if (!padam && zum.s > 1 && !bolehZum()) tetapZum(1, 0, 0);
   $('n-undurpadam').hidden = $('n-siappadam').hidden = !padam; $('n-berus').hidden = !padam;
   if (padam) { $('n-undurpadam').disabled = !pilih.padam?.length; $('n-pulihsemua').hidden = !pilih.padam?.length; } $('n-terus').disabled = !s.latar;
   $('n-terus').textContent = tr('Seterusnya: {0}', M.terus[LANGKAH[i + 1]] || '');
@@ -209,7 +210,7 @@ function segar() {
   if (langkah === 'ikon') segarIkon();
   segarTemplat();
   segarLalai();
-  lukis();
+  lukis(); selarasLaluan();
 }
 const nilaiEl = (e) => e.closest('.luncur').querySelector('output');
 function hujung(e) { const [a, b] = e.parentElement.querySelectorAll('button'); a.disabled = Number(e.value) <= Number(e.min); b.disabled = Number(e.value) >= Number(e.max); }
@@ -683,7 +684,7 @@ $('n-buangdraf').onclick = () => buangDraf();
 document.addEventListener('visibilitychange', () => { if (document.hidden && tundaDraf) simpanDraf(); });
 // Draf dihantar ke device lain selepas keluar dari alat, bukan pada setiap perubahan, supaya repo tak cepat membesar
 let drafDihantar = ''; const masaDraf = () => Object.values(draf).map((r) => r.masa).join();
-addEventListener('hashchange', async () => { if (['#thumbnail', '#poster'].includes(location.hash)) return; if (tundaDraf) await simpanDraf(); const m = masaDraf(); if (m !== drafDihantar) { drafDihantar = m; dispatchEvent(new Event('setempat-ubah')); } });
+addEventListener('hashchange', async () => { if (['#thumbnail', '#poster'].includes(location.hash.split('/')[0])) return; if (tundaDraf) await simpanDraf(); const m = masaDraf(); if (m !== drafDihantar) { drafDihantar = m; dispatchEvent(new Event('setempat-ubah')); } });
 semua('draf').then((x) => { for (const r of x) draf[r.id] ||= r; drafDihantar = masaDraf(); segarDraf(); }, () => {});
 
 /* ---------- 4. Simpan ---------- */
@@ -701,10 +702,20 @@ async function eksport() {
 const kongsi = pasangKongsi($('n-kongsi'), async () => [await eksport()]);
 $('n-turun').onclick = async () => { $('n-turun').disabled = true; try { const h = await eksport(); muatTurun(h.blob, h.nama); turunSiap = s; segar(); } finally { $('n-turun').disabled = false; } };
 /** Balik ke skrin mula alat. Kerja tadi kekal sebagai Kerja terakhir. */
-$('n-tutup').onclick = () => {
+function tutupReka() {
   const simpan = simpanDraf(); s = awal(); pilih = null; latarSimpan = null; dipilih = {}; templatKini = null; notaTemplat(''); $('n-namatemplat').value = ''; $('n-nota').textContent = '';
   seksyen.dataset.keadaan = 'mula'; pergi('latar'); scrollTo(0, 0); simpan.then(segarDraf);
-};
+}
+$('n-tutup').onclick = tutupReka;
+/* Skrin edit ada laluan sendiri (#poster/edit), jadi butang back membawa ke skrin mula alat, bukan terus ke skrin utama.
+   history.state.reka menandakan skrin sebelum ini ialah skrin mula alat yang sama. */
+let tungguLaluan = false; addEventListener('hashchange', () => { tungguLaluan = false; });
+function selarasLaluan() {
+  const asas = `#${M.benda}`, edit = seksyen.dataset.keadaan === 'edit'; if (tungguLaluan || seksyen.hidden) return;
+  if (edit && location.hash === asas) { location.hash = `${asas}/edit`; history.replaceState({ reka: 1 }, ''); } else if (!edit && location.hash === `${asas}/edit`) {
+    if (history.state?.reka) { tungguLaluan = true; history.back(); } else { history.replaceState(null, '', asas); document.querySelector('.balik').href = '#utama'; }
+  }
+}
 for (const r of seksyen.querySelectorAll('input[name=nsaiz]')) r.onchange = () => { kongsi.semula(); $('n-nota').textContent = ''; };
 /* ---------- Default ---------- */
 const STAIL = ['x', 'y', 'r', 'saiz', 'warna', 'garis', 'garisTebal', 'bayangWarna', 'bayang', 'glowWarna', 'glow'];
@@ -761,11 +772,12 @@ function tetapZum(z, x, y) {
   const w = pentas.clientWidth, h = pentas.clientHeight; z = had(z, 1, 6);
   zum = { s: z, x: had(x, w * (1 - z), 0), y: had(y, h * (1 - z), 0) };
   isian.style.transform = z === 1 ? '' : `translate(${zum.x}px,${zum.y}px) scale(${z})`;
-  letak('n-zumpadam', z * 100); letakBerus();
+  isian.style.setProperty('--zs', z); const b = $('n-zumskrin'); b.setAttribute('aria-pressed', z > 1); b.setAttribute('aria-label', z > 1 ? tr('Tutup zum') : tr('Zum skrin'));
+  letak('n-zumpadam', z * 100); letakBerus(); letakPangkah();
 }
 function tamatPadam() { if (!padam) return; padam = false; calit = cubitZum = null; jariPadam.clear(); tetapZum(1, 0, 0); }
 const setempatTeks = (p) => { const a = -pilih.r * Math.PI / 180, x = p.x - pilih.x, y = p.y - pilih.y; return [(x * Math.cos(a) - y * Math.sin(a)) / pilih.saiz, (x * Math.sin(a) + y * Math.cos(a)) / pilih.saiz]; };
-const duaJari = () => { const r = pentas.getBoundingClientRect(), [a, b] = [...jariPadam.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }; };
+const duaJari = (m = jariPadam) => { const r = pentas.getBoundingClientRect(), [a, b] = [...m.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, x: (a.x + b.x) / 2 - r.left, y: (a.y + b.y) / 2 - r.top }; };
 let titikBerus = { x: W / 2, y: H / 2 };
 function letakBerus(p = titikBerus) { // di luar lapisan zum supaya bulatan kekal bulat
   titikBerus = { x: p.x, y: p.y };
@@ -783,9 +795,10 @@ function padamTurun(e) {
   calit = { pulih: modPulih(), saiz: saizBerus() / pilih.saiz, titik: [setempatTeks(p)] };
   (pilih.padam ||= []).push(calit); lukis();
 }
+function cubitSkrin(c, t) { const z = had(c.z.s * t.d / c.d, 1, 6), k = z / c.z.s; tetapZum(z, t.x - (c.x - c.z.x) * k, t.y - (c.y - c.z.y) * k); }
 function padamGerak(e) {
   if (jariPadam.has(e.pointerId)) jariPadam.set(e.pointerId, { x: e.clientX, y: e.clientY });
-  if (cubitZum && jariPadam.size === 2) { const t = duaJari(), z = had(cubitZum.z.s * t.d / cubitZum.d, 1, 6), k = z / cubitZum.z.s; tetapZum(z, t.x - (cubitZum.x - cubitZum.z.x) * k, t.y - (cubitZum.y - cubitZum.z.y) * k); return; }
+  if (cubitZum && jariPadam.size === 2) { cubitSkrin(cubitZum, duaJari()); return; }
   if (jariPadam.size > 1) return;
   const p = titik(e); letakBerus(p);
   if (calit) { calit.titik.push(setempatTeks(p)); lukis(); }
@@ -802,6 +815,36 @@ gelongsor('n-zumpadam', (v) => { // zum ke arah teks yang dipilih
   tetapZum(z, w / 2 - pilih.x / W * w * z, h / 2 - pilih.y / H * h * z);
 });
 
+/* Zum skrin (poster): dekatkan pandangan supaya teks dan ikon kecil senang diseret. Reka bentuk dan fail tak berubah.
+   Cubit di tempat kosong, atau tekan kanta. Semasa dizum: dua jari sentiasa zum dan alih pandangan, satu jari di tempat kosong mengalih pandangan. */
+const layar = new Map();
+/* Pangkah di bucu benda yang dipilih. Ia di luar lapisan zum supaya saiznya kekal, dan sentiasa ditolak masuk ke dalam pentas. */
+const pangkah = $('n-pangkah'), jenisPilih = () => (pilih.ikon ? 'ikon' : pilih.img ? 'app' : 'teks');
+/** Teks atau ikon kecil yang sedang dipilih boleh dipegang walaupun jari tersasar sedikit (22px pada skrin). */
+function dekatPilih(p) {
+  if (!pilih || !(langkah === 'teks' || langkah === 'ikon')) return false; const f = pentas.clientWidth / W * zum.s, [w, h] = saizItem(pilih).map((v) => v * f); if (Math.min(w, h) >= 44) return false;
+  const a = -pilih.r * Math.PI / 180, x = (p.x - pilih.x) * f, y = (p.y - pilih.y) * f; return Math.abs(x * Math.cos(a) - y * Math.sin(a)) <= Math.max(w / 2, 22) && Math.abs(x * Math.sin(a) + y * Math.cos(a)) <= Math.max(h / 2, 22);
+}
+function letakPangkah() {
+  pangkah.hidden = true; if (!pilih || !s.latar || padam || pemilih || gerak?.jalan || langkah === 'simpan' || langkah === 'latar') return;
+  if (jenisPilih() === 'teks' && s.teks.length < 2 && !pilih.isi) return; // satu-satunya teks sudah kosong
+  const pw = pentas.clientWidth, ph = pentas.clientHeight, f = pw / W * zum.s, [w, h] = saizItem(pilih).map((v) => v * f), a = pilih.r * Math.PI / 180, x = zum.x + pilih.x * f, y = zum.y + pilih.y * f, kecil = Math.min(w, h) < 64, t = kecil ? 18 : 0;
+  kotak.classList.toggle('kecil', kecil); pangkah.classList.toggle('kecil', kecil); const jauh = Math.hypot(w, h) / 2; if (x + jauh < 0 || x - jauh > pw || y + jauh < 0 || y - jauh > ph) return; // dizum ke tempat lain
+  const bucu = (i, j) => { const u = i * (w / 2 + t), v = j * (h / 2 + t); return [x + u * Math.cos(a) - v * Math.sin(a), y + u * Math.sin(a) + v * Math.cos(a)]; }, tangkai = bucu(1, 1);
+  const calon = [[-1, -1], [1, -1], [-1, 1]].map(([i, j], n) => { const [p, q] = bucu(i, j), l = had(p, 19, pw - 19), m = had(q, 19, ph - 19); return { l, m, kos: Math.hypot(p - l, q - m) + n * 6 + (Math.hypot(l - tangkai[0], m - tangkai[1]) < 40 ? 500 : 0) }; }).sort((p, q) => p.kos - q.kos)[0];
+  pangkah.style.transform = `translate(${calon.l}px,${calon.m}px)`; pangkah.setAttribute('aria-label', { teks: tr('Buang teks'), app: tr('Buang gambar'), ikon: tr('Buang ikon') }[jenisPilih()]); pangkah.hidden = false;
+}
+pangkah.onpointerdown = (e) => e.stopPropagation(); // jangan mulakan seretan
+pangkah.onclick = () => {
+  catatSejarah(); const j = jenisPilih(); // supaya butang undur boleh kembalikannya
+  if (j === 'teks' && s.teks.length < 2) { pilih.isi = ''; pilih.padam = []; segar(); } else $(`n-buang${j}`).onclick();
+};
+function bolehZum() { return iaPoster() && !!s.latar && !padam && !pemilih && ['teks', 'app', 'ikon'].includes(langkah); }
+$('n-zumskrin').onclick = () => {
+  if (zum.s > 1) { tetapZum(1, 0, 0); return; }
+  const i = pilih || { x: W / 2, y: H / 2 }, z = pilih ? had(0.5 * W / Math.max(...saizItem(pilih)), 2, 4) : 2, w = pentas.clientWidth, h = pentas.clientHeight; tetapZum(z, w / 2 - i.x / W * w * z, h / 2 - i.y / H * h * z);
+};
+let lebarPentas = innerWidth; addEventListener('resize', () => { if (innerWidth !== lebarPentas) { lebarPentas = innerWidth; if (zum.s > 1) tetapZum(1, 0, 0); } });
 const pasang = () => { const [a, b] = [...jari.values()]; return { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, a: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI }; };
 const ambilSaiz = (i) => (i.img ? i.t : i.saiz);
 function tetapSaiz(i, v) { if (i.img) i.t = had(v, (i.ikon ? 3 : M.minApp) / 100 * H, (i.ikon ? 0.6 : 1.8) * H); else i.saiz = had(v, 30, 320); }
@@ -817,7 +860,7 @@ function kotakNampak(i) {
 const tigaGaris = (k, p, s) => [k[p] - k[s] / 2, k[p], k[p] + k[s] / 2];
 /** Alihkan item ke jajaran terdekat dan pulangkan garisan untuk dilukis. */
 function jajar(item) {
-  const lain = [...s.app, ...s.teks, ...s.ikon].filter((i) => i !== item).map(kotakNampak), dekat = 5 * W / pentas.clientWidth, garis = [];
+  const lain = [...s.app, ...s.teks, ...s.ikon].filter((i) => i !== item).map(kotakNampak), dekat = 5 * W / pentas.clientWidth / zum.s, garis = [];
   for (const [p, sz, P, SZ, had2] of [['x', 'w', 'y', 'h', W], ['y', 'h', 'x', 'w', H]]) {
     const sasar = [0, had2 / 2, had2].map((v) => ({ v })); // tepi dan tengah gambar
     if (p === 'x' && iaPoster()) sasar.push({ v: (W - H * 3 / 4) / 2 }, { v: (W + H * 3 / 4) / 2 }); // tepi grid profil TikTok
@@ -848,17 +891,21 @@ pentas.onpointerdown = (e) => {
   if (padam) { padamTurun(e); return; }
   if (!s.latar || langkah === 'simpan' || e.button > 0) return;
   e.preventDefault(); try { pentas.setPointerCapture(e.pointerId); } catch { /* penunjuk sudah tiada */ }
-  const p = titik(e); jari.set(e.pointerId, p);
+  const p = titik(e); jari.set(e.pointerId, p); layar.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (jari.size === 2 && bolehZum() && (zum.s > 1 || !gerak?.item)) { garisan(); gerak = { zum: { ...duaJari(layar), z: { ...zum } } }; return; }
   if (jari.size === 2) { const i = gerak?.item; gerak = { cubit: pasang(), item: i, saiz: i ? ambilSaiz(i) : s.zum, r: i?.r || 0 }; return; }
   if (jari.size > 2) return;
   if (e.target === $('n-pemegang')) { gerak = { item: pilih, pegang: { d: Math.hypot(p.x - pilih.x, p.y - pilih.y) || 1, a: Math.atan2(p.y - pilih.y, p.x - pilih.x) * 180 / Math.PI }, saiz: ambilSaiz(pilih), r: pilih.r }; return; }
-  const i = kena(p);
+  const i = dekatPilih(p) ? pilih : kena(p);
+  if (zum.s > 1 && (!i || (i.img && !i.ikon && i !== pilih))) { gerak = { geser: { x: e.clientX, y: e.clientY, z: { ...zum } }, tekan: i }; return; } // gambar besar: seret mengalih pandangan, tekan memilihnya
   if (i) { pilih = i; langkah = i.ikon ? 'ikon' : i.img ? 'app' : 'teks'; gerak = { item: i, mula: p, x: i.x, y: i.y }; segar(); } else gerak = langkah === 'latar' ? { mula: p, x: s.px, y: s.py } : null;
 };
 pentas.onpointermove = (e) => {
   if (pemilih) { sensorGerak(e); return; }
   if (padam) { padamGerak(e); return; }
-  if (!jari.has(e.pointerId) || !gerak) return;
+  if (!jari.has(e.pointerId)) return; layar.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (!gerak || gerak.habis) return;
+  if (gerak.zum) { if (jari.size === 2) cubitSkrin(gerak.zum, duaJari(layar)); return; }
+  if (gerak.geser) { const g = gerak.geser, dx = e.clientX - g.x, dy = e.clientY - g.y; if (gerak.jalan ||= Math.hypot(dx, dy) > 6) tetapZum(g.z.s, g.z.x + dx, g.z.y + dy); return; }
   const p = titik(e), i = gerak.item; jari.set(e.pointerId, p);
   if (gerak.cubit) {
     if (jari.size < 2) return;
@@ -877,20 +924,22 @@ pentas.onpointermove = (e) => {
 pentas.onpointerup = pentas.onpointercancel = (e) => {
   if (pemilih) { sensorNaik(e); return; }
   if (padam) { padamNaik(e); return; }
-  if (!jari.delete(e.pointerId)) return;
-  if (!jari.size) { if (gerak) { garisan(); if (langkah !== 'latar' || gerak.cubit) segar(); } gerak = null; } else if (gerak?.cubit) gerak = { cubit: null, mula: null, item: null, habis: true };
+  layar.delete(e.pointerId); if (!jari.delete(e.pointerId)) return;
+  if (gerak?.zum && jari.size) { gerak = { habis: true }; return; }
+  if (gerak?.geser && !gerak.jalan && gerak.tekan && e.type === 'pointerup') { pilih = gerak.tekan; langkah = 'app'; }
+  if (!jari.size) { if (gerak) { garisan(); if (langkah !== 'latar' || gerak.cubit || gerak.habis) segar(); } gerak = null; } else if (gerak?.cubit) gerak = { cubit: null, mula: null, item: null, habis: true };
 };
 
 for (const b of seksyen.querySelectorAll('[data-l]')) b.onclick = () => pergi(b.dataset.l);
 $('n-terus').onclick = () => pergi(LANGKAH[LANGKAH.indexOf(langkah) + 1]);
 $('n-balik').onclick = () => pergi(LANGKAH[LANGKAH.indexOf(langkah) - 1]);
 /** Tukar antara thumbnail dan poster. Kerja dalam kedua-duanya kekal. */
-export function modPenyunting(id) {
-  if (M === MOD[id]) return;
+export function modPenyunting(id, dalamAlat) {
+  if (M === MOD[id]) { if (dalamAlat && seksyen.dataset.keadaan === 'edit' && location.hash === `#${id}`) tutupReka(); else selarasLaluan(); return; } // back dari skrin edit
   if (tundaDraf) simpanDraf();
   tamatPadam(); tamatWarna(true); Object.assign(M, { kini: { s, pilih, langkah, dipilih, jenisAkhir, templatKini } });
   seksyen.dataset.lain = s.latar ? '1' : ''; notaTemplat(''); $('n-namatemplat').value = '';
-  M = MOD[id]; ({ W, H } = M); LANGKAH = Object.keys(M.langkah); lalai = bacaLalai(); sendiri = bacaSendiri(); latarSimpan = null; gerak = null; jari.clear();
+  M = MOD[id]; ({ W, H } = M); LANGKAH = Object.keys(M.langkah); lalai = bacaLalai(); sendiri = bacaSendiri(); latarSimpan = null; gerak = null; jari.clear(); layar.clear();
   ({ s, pilih, langkah, dipilih, jenisAkhir, templatKini } = M.kini || { templatKini: null, s: awal(), pilih: null, langkah: 'latar', dipilih: {}, jenisAkhir: lalai.app?.[1]?.[0]?.jenis || 'kiri' });
   Object.assign(kanvas, { width: W, height: H }); kanvas.setAttribute('aria-label', tr(`Pratonton ${M.benda}`));
   for (const k of seksyen.querySelectorAll('[data-kecil]')) [k.width, k.height] = M.kecil;
@@ -901,5 +950,5 @@ export function modPenyunting(id) {
   muatTemplat(); tukarTemplatLama(); segarDraf(); if (iaPoster()) muatIkon();
   segar();
 }
-segar(); muatTemplat();
+tetapZum(1, 0, 0); segar(); muatTemplat();
 document.fonts.load(`100px ${FON}`).then(lukis, () => {});

@@ -55,10 +55,10 @@ function laluan() {
   document.title = id === 'utama' ? tr('Setempat: alat fail dalam pelayar') : `${a.tajuk}, Setempat`;
   document.querySelector('meta[name=theme-color]').content = a.warna === '#FFFFFF' && GELAP.matches ? '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
-  if (a.seksyen === 'thumbnail') modPenyunting(id);
+  if (a.seksyen === 'thumbnail') modPenyunting(id, laluan.akhir === id);
   if (id === 'utama') { ingatSalinan(); ringkasHari(); } modRakam(id === 'rakam'); modSuara(id === 'suara'); modJadual(id === 'jadual'); modBerita(id === 'berita'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');
   if (laluan.akhir === 'tetapan' && id !== 'tetapan') laluan.dari = id; else if (id !== laluan.dari) laluan.dari = ''; // dibuka dari Tetapan: butang kembali membawa ke sana semula
-  document.querySelector('.balik').href = laluan.dari === id && id !== 'utama' ? '#tetapan' : penuh.includes('/') && id !== 'utama' ? `#${id}` : '#utama';
+  document.querySelector('.balik').href = laluan.dari === id && id !== 'utama' ? '#tetapan' : location.hash.includes('/') && id !== 'utama' ? `#${id}` : '#utama';
   if (id !== laluan.akhir) scrollTo(0, 0);
   laluan.akhir = id;
 }
@@ -79,6 +79,7 @@ function tukar() {
   const n = location.hash.slice(1).split('/')[0], id = Object.hasOwn(ALAT, n) ? n : 'utama', lama = laluan.akhir, jalan = () => { laluan(); if (location.hash === '#terima') bukaTerima(); };
   if (!lama || id === lama) jalan(); else tukarSkrin(id === 'utama' || (id === 'tetapan' && lama !== 'utama') ? 'balik' : 'maju', jalan, lama === 'utama' ? id : id === 'utama' ? lama : '');
 }
+document.querySelector('.balik').addEventListener('click', (e) => { if (history.state?.reka) { e.preventDefault(); history.back(); } }); // sama seperti butang back telefon, jadi tiada skrin berulang
 addEventListener('hashchange', tukar);
 tukar(); masukPetak();
 

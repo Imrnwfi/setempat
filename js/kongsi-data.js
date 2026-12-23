@@ -18,7 +18,7 @@ let aset = { senarai: {}, padam: {} }; // senarai: uid -> { jenis, masa, f, k }.
 
 const iaUtama = () => ['', '#', '#utama'].includes(location.hash);
 const bolehGuna = () => (iaUtama() || (terus && location.hash === '#tetapan')) && lapang();
-const sedangSunting = () => ['#thumbnail', '#poster'].includes(location.hash); // draf yang sedang dibuka tak dihantar atau diganti
+const sedangSunting = () => ['#thumbnail', '#poster'].includes(location.hash.split('/')[0]); // draf yang sedang dibuka tak dihantar atau diganti
 export async function muatAset() { const a = (await semua('selaras')).find((x) => x.id === 'aset'); if (a) aset = { senarai: a.senarai, padam: a.padam }; }
 const simpanAset = () => letakRekod('selaras', { id: 'aset', ...aset });
 
