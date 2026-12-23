@@ -12,7 +12,18 @@ try {
   var siap = false, sebab = '', kotak = null, CUBA = 'setempat-cuba', en = false; try { en = localStorage.getItem('setempat-bahasa') === 'en'; } catch (e) { /* simpanan disekat */ }
   function t(ms, inggeris) { return en ? inggeris : ms; }
   function kerja() { return navigator.serviceWorker && navigator.serviceWorker.controller; }
-  function hantar(m) { return new Promise(function (ok) { var k = kerja(); if (!k) { ok(false); return; } var c = new MessageChannel(); c.port1.onmessage = function (e) { ok(e.data); }; setTimeout(function () { ok(false); }, 5000); k.postMessage(m, [c.port2]); }); }
+  function hantar(m, had) { return new Promise(function (ok) { var k = kerja(); if (!k) { ok(false); return; } var c = new MessageChannel(); c.port1.onmessage = function (e) { ok(e.data); }; setTimeout(function () { ok(false); }, had || 5000); k.postMessage(m, [c.port2]); }); }
+  /** Tunggu sehingga tiada sw.js yang sedang dipasang atau bertukar. Memuat semula pada saat ia bertukar boleh membuat laman tergantung. */
+  window.setempatTenang = function () {
+    return new Promise(function (ok) {
+      if (!navigator.serviceWorker) { ok(); return; } var mula = Date.now(), lega = 0;
+      (function semak() {
+        navigator.serviceWorker.getRegistration().then(function (r) {
+          lega = r && (r.installing || r.waiting || (r.active && r.active.state !== 'activated')) ? 0 : lega + 1; if (lega > 4 || Date.now() - mula > 12000) ok(); else setTimeout(semak, 100);
+        }, ok);
+      })();
+    });
+  };
   /** Dipanggil oleh js/app.js selepas skrin pertama siap. Selepas 15 saat tanpa masalah, versi ini disimpan sebagai versi yang baik. */
   window.setempatSedia = function () { siap = true; if (kotak) kotak.remove(); try { sessionStorage.removeItem(CUBA); } catch (e) { /* simpanan disekat */ } setTimeout(function () { hantar({ jenis: 'sihat' }); }, 15000); };
   addEventListener('error', function (e) {
@@ -23,7 +34,11 @@ try {
   function gagal() {
     if (siap || kotak) return; var pertama = false; try { pertama = !sessionStorage.getItem(CUBA); sessionStorage.setItem(CUBA, '1'); } catch (e) { /* simpanan disekat */ }
     if (!pertama || !navigator.onLine || !window.caches) { tunjuk(); return; }
-    caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return /^setempat-v\d+$/.test(n); }).map(function (n) { return caches.delete(n); })); }).then(function () { location.reload(); }, tunjuk);
+    // sw.js memuat turun semula semua fail. Jika ia tak menjawab, salinan dibuang supaya fail datang terus dari internet.
+    window.setempatTenang().then(function () { return hantar({ jenis: 'segar' }, 20000); }).then(function (sudah) { if (sudah) location.reload(); else buangSalinan(); });
+  }
+  function buangSalinan() {
+    caches.keys().then(function (k) { return Promise.all(k.filter(function (n) { return /^setempat-(v\d+|app-.*|penunjuk)$/.test(n); }).map(function (n) { return caches.delete(n); })); }).then(function () { location.reload(); }, tunjuk);
   }
   function data() { // salinan yang boleh dipulihkan dalam Tetapan. API key, token dan sambungan tak disertakan
     var d = { app: 'setempat', jenis: 'salinan', format: 1, masa: Date.now(), tetapan: {}, rekod: {} }, i, k; for (i = 0; i < localStorage.length; i++) { k = localStorage.key(i); if (/^setempat-/.test(k) && k !== 'setempat-ai' && !/key|selaras|peringatan/.test(k)) d.tetapan[k] = localStorage.getItem(k); }

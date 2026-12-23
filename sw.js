@@ -1,61 +1,80 @@
-// Fail app sentiasa disemak terus dengan pelayan bila ada internet (simpanan HTTP tidak dipercayai).
-// Salinan simpanan hanya digunakan bila tiada internet atau pelayan terlalu lambat.
-const APP = 'setempat-v106', ENJIN = 'setempat-enjin-1.23.0', BAIK = 'setempat-baik', SABAR = 8000;
+// App dibuka terus dari salinan dalam telefon, kemudian versi baharu disemak di belakang.
+// Setiap versi ada simpanannya sendiri (APP + versi). Ia dimuat turun penuh dahulu, barulah penunjuk ditukar, jadi fail lama dan baharu tak bercampur.
+const BINA = 'setempat-v107', ENJIN = 'setempat-enjin-1.23.0', BAIK = 'setempat-baik', APP = 'setempat-app-', PENUNJUK = 'setempat-penunjuk', SABAR = 8000; // BINA dinaikkan setiap deploy supaya pelayar memasang sw.js baharu
 const FAIL = ['./', 'gaya.css', 'versi.json', 'manifest.webmanifest', 'font/schibsted.woff', 'font/luckiest.woff', 'gambar/tangan.webp', 'ikon/ikon.svg', 'ikon/ikon-192.png', 'ikon/lencana.png', 'ikon/alat-berita.svg', 'ikon/contoh.svg',
   'ikon/alat-thumbnail.svg', 'ikon/alat-poster.svg', 'ikon/alat-sensor.svg', 'ikon/alat-latar.svg', 'ikon/alat-video.svg', 'ikon/alat-gambar.svg', 'ikon/alat-teks.svg', 'ikon/alat-tag.svg', 'ikon/alat-huraian.svg', 'ikon/alat-noise.svg', 'ikon/alat-invois.svg', 'ikon/alat-jana.svg', 'ikon/alat-rakam.svg', 'ikon/alat-suara.svg', 'ikon/alat-jadual.svg', 'ikon/petak-video.svg', 'ikon/petak-gambar.svg', 'ikon/petak-teks.svg', 'ikon/petak-tag.svg', 'ikon/petak-thumbnail.svg', 'ikon/petak-latar.svg', 'ikon/petak-huraian.svg', 'ikon/petak-poster.svg', 'ikon/petak-sensor.svg', 'ikon/petak-noise.svg', 'ikon/petak-invois.svg', 'ikon/klik-jari.webp', 'ikon/klik-kursor.svg', 'ikon/klik-bulat.svg',
   'js/app.js', 'js/bahasa.js', 'js/util.js', 'js/model.js', 'js/enjin.js', 'js/pekerja.js', 'js/kunci.js', 'js/latar.js', 'js/video.js', 'js/teks.js', 'js/telegram.js', 'js/skrip.js', 'js/suara-ai.js', 'js/jana.js', 'js/ikon3d.js', 'js/ikon-studio.js', 'js/bentuk3d.js', 'js/papar3d.js', 'js/susun.js', 'js/tag.js', 'js/tetapan.js', 'js/carian.js', 'js/huraian.js', 'js/thumbnail.js', 'js/templat.js', 'js/simpanan.js', 'js/crop.js', 'js/warna.js', 'js/sensor.js', 'js/gerakan.js', 'js/komen.js', 'js/tarikh.js', 'js/peringatan.js', 'js/jaga.js', 'js/berita.js', 'js/betul.js', 'js/sentuhan.js', 'js/awal.js', 'js/sensor-video.js', 'js/jejak.js', 'js/noise.js', 'js/rakam.js', 'js/pekerja-rakam.js', 'js/jadual.js', 'js/trend.js', 'js/bayaran.js', 'js/youtube.js', 'js/menu.js', 'js/gerak.js', 'js/analisis.js', 'js/salinan.js', 'js/ikon-kategori.js', 'js/invois.js', 'js/invois-pdf.js', 'js/selaras.js', 'js/kongsi-data.js', 'js/kesan.js', 'js/pekerja-ocr.js', 'js/kongsi.js', 'js/terima.js', 'js/kemaskini.js', 'js/zip.js'];
 
 // Pelayan GitHub Pages boleh memberi fail lama hingga 10 minit selepas deploy, dan setiap fail lapuk pada masa berbeza.
-// versi.json diambil dengan alamat unik, kemudian semua fail diminta dengan versi itu supaya fail lama dan baharu tak bercampur.
-let versi = '';
-async function semakVersi(signal) {
-  const r = await fetch(`versi.json?t=${Date.now()}`, { cache: 'no-store', signal });
-  if (r.ok) versi = encodeURIComponent((await r.clone().json()).versi);
-  return r;
+// versi.json diambil dengan alamat unik, kemudian semua fail diminta dengan versi itu.
+const ambilVersi = (signal = AbortSignal.timeout(SABAR)) => fetch(`versi.json?t=${Date.now()}`, { cache: 'no-store', signal });
+async function versiPelayan(signal) { const r = await ambilVersi(signal); if (!r.ok) throw new Error(`versi ${r.status}`); return String((await r.json()).versi); }
+const versiDalam = async (c) => { const r = await c.match('versi.json'); try { return r ? (await r.clone().json()).versi : ''; } catch { return ''; } };
+
+/* Versi terakhir yang terbukti boleh dibuka disimpan dalam BAIK (js/awal.js memberitahu). 'guna' = versi rosak yang sedang dielakkan; ia dibuang sendiri bila versi yang lebih baharu keluar. */
+const bacaElak = async () => { const r = await (await caches.open(BAIK)).match('guna'); return r ? r.text() : ''; };
+/* Simpanan yang sedang digunakan: { n: nama, c: simpanan }. Penunjuk dibaca sekali setiap kali laman dibuka, dan semua fail laman itu datang dari simpanan yang sama.
+   Membuka atau membuang simpanan bagi setiap fail pernah membuat laman tergantung, jadi jangan lakukannya di sini. */
+let guna = null;
+async function baca() {
+  const r = await (await caches.open(PENUNJUK)).match('kini'); let n = r ? await r.text() : '', c = n ? await caches.open(n) : null; if (c && !await c.match('versi.json')) { n = ''; c = null; }
+  if (!n && await bacaElak()) { n = BAIK; c = await caches.open(BAIK); } return { n, c };
+}
+const kini = (semula) => (semula || !guna ? (guna = baca().catch((e) => { guna = null; throw e; })) : guna);
+const tunjuk = async (n) => (await caches.open(PENUNJUK)).put('kini', new Response(n)); // laman yang terbuka kekal dengan simpanannya sehingga dibuka semula
+const lengkap = async (c) => { for (const f of FAIL) if (!await c.match(f)) return false; return true; };
+/** Laman membawa versinya sendiri, jadi app tahu versi yang sedang berjalan walaupun versi baharu sudah siap di belakang.
+    Fail js diberi komen yang panjangnya ikut versi: Chrome boleh menjalankan kod lama yang sudah diproses jika alamat dan panjang fail sama. */
+async function tanda(f, r, v) {
+  if (f !== './' && !f.endsWith('.js')) return r; const h = new Headers(r.headers); h.delete('content-length'); h.delete('content-encoding'); let t = await r.text();
+  if (f === './') t = t.replace('<html', `<html data-versi="${v.replace(/[^\w.-]/g, '')}"`); else t += `\n//${'-'.repeat([...v].reduce((n, x) => (n * 31 + x.charCodeAt(0)) % 1999, 7))}`; return new Response(t, { headers: h });
 }
 
-self.addEventListener('install', (e) => e.waitUntil(caches.open(APP)
-  .then(async (c) => { await semakVersi(); await Promise.all(FAIL.map(async (f) => { const r = await fetch(`${f}?v=${versi}`, { cache: 'reload' }); if (!r.ok) throw new Error(f); await c.put(f, r); })); }).then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
-  .then((k) => Promise.all(k.filter((n) => n.startsWith('setempat-') && n !== APP && n !== ENJIN && n !== BAIK).map((n) => caches.delete(n))))
-  .then(() => self.clients.claim())));
+/** Muat turun versi terkini jika belum ada. true: versi terkini sedia digunakan. false: versi itu sedang dielakkan. Ralat: versi semasa kekal. */
+async function jalanKemas(penuh) {
+  const v = await versiPelayan(), { n, c: ada } = await baca(); if (v === await bacaElak()) return false;
+  if (n === APP + v && penuh !== 'paksa' && (!penuh || await lengkap(ada))) return true;
+  for (const k of await caches.keys()) if (k.startsWith(APP) && k !== n && k !== APP + v) await caches.delete(k); // versi sebelum ini kekal sehingga kemas kini seterusnya
+  const c = await caches.open(APP + v);
+  await Promise.all(FAIL.map(async (f) => { const r = await fetch(`${f}?v=${encodeURIComponent(v)}`, { cache: 'reload', signal: AbortSignal.timeout(60000) }); if (!r.ok) throw new Error(f); await c.put(f, await tanda(f, r, v)); }));
+  if (await versiPelayan() !== v) throw new Error('deploy berjalan'); if (v === await bacaElak()) return false;
+  await tunjuk(APP + v); await (await caches.open(BAIK)).delete('guna');
+  return true;
+}
+let sedang = null; // satu muat turun pada satu masa, walaupun sw.js lama dan baharu berjalan serentak
+const kemas = (penuh) => (sedang ||= (self.navigator.locks ? navigator.locks.request('setempat-kemas', () => jalanKemas(penuh)) : jalanKemas(penuh)).finally(() => { sedang = null; }));
+
+// Ambil alih terus: sw.js yang dibiarkan menunggu pernah membuat laman tersekat semasa dimuat semula.
+self.addEventListener('install', (e) => e.waitUntil(kemas(true).then(() => self.skipWaiting())));
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (/^setempat-v\d+$/.test(k)) await caches.delete(k); // simpanan cara lama
+  await self.clients.claim();
+})()));
 
 /** Pelayar tak boleh guna salinan dalam ingatannya tanpa bertanya di sini dahulu. */
 function segar(r) { const h = new Headers(r.headers); h.set('Cache-Control', 'no-cache'); return new Response(r.body, { status: r.status, statusText: r.statusText, headers: h }); }
 
-/* Versi terakhir yang terbukti boleh dibuka disimpan dalam BAIK (js/awal.js memberitahu). 'guna' = versi rosak yang sedang dielakkan; ia dibuang sendiri bila versi yang lebih baharu keluar. */
-let elak; const bacaElak = async () => { if (elak === undefined) { const r = await (await caches.open(BAIK)).match('guna'); elak = r ? await r.text() : ''; } return elak; };
-const versiDalam = async (c) => { const r = await c.match('versi.json'); try { return r ? (await r.clone().json()).versi : ''; } catch { return ''; } };
 async function simpanBaik() {
-  if (await bacaElak()) return; const a = await caches.open(APP), b = await caches.open(BAIK), v = await versiDalam(a); if (!v || v === await versiDalam(b)) return; for (const f of FAIL) if (!await a.match(f)) return; // salinan mesti lengkap
+  const { n, c: a } = await baca(); if (!n || n === BAIK || await bacaElak()) return; const b = await caches.open(BAIK), v = await versiDalam(a); if (!v || v === await versiDalam(b) || !await lengkap(a)) return; // salinan mesti lengkap
   await b.delete('versi.json'); for (const f of FAIL) if (f !== 'versi.json') await b.put(f, await a.match(f)); await b.put('versi.json', await a.match('versi.json'));
 }
-self.addEventListener('message', (e) => { const j = e.data?.jenis, jawab = (x) => e.ports[0]?.postMessage(x); e.waitUntil((async () => {
-  if (j === 'sihat') { await simpanBaik(); jawab(true); } else if (j === 'ada-lama' || j === 'balik') {
-    const b = await caches.open(BAIK), lama = await versiDalam(b); let kini = ''; try { kini = (await (await semakVersi(AbortSignal.timeout(4000))).json()).versi; } catch { /* tiada internet */ } const ada = !!lama && !!kini && lama !== kini;
-    if (j === 'balik' && ada) { await b.put('guna', new Response(kini)); elak = kini; } jawab(ada);
+self.addEventListener('message', (e) => { const j = e.data?.jenis, jawab = (x) => e.ports?.[0]?.postMessage(x); e.waitUntil((async () => {
+  if (j === 'sihat') { await simpanBaik(); jawab(true); } else if (j === 'sedia') jawab(await kemas()); else if (j === 'segar') jawab(await kemas('paksa')); else if (j === 'ada-lama' || j === 'balik') {
+    const b = await caches.open(BAIK), lama = await versiDalam(b); let kini = ''; try { kini = await versiPelayan(AbortSignal.timeout(4000)); } catch { /* tiada internet */ } const ada = !!lama && !!kini && lama !== kini;
+    if (j === 'balik' && ada) { await b.put('guna', new Response(kini)); await tunjuk(BAIK); } jawab(ada);
   }
 })().catch(() => jawab(false))); });
 
-async function terbaru(e, kunci) {
-  if (await bacaElak() && !kunci.endsWith('/versi.json')) {
-    const b = await caches.open(BAIK), buka = e.request.mode === 'navigate'; if (buka) try { if ((await (await semakVersi(AbortSignal.timeout(4000))).json()).versi !== elak) { await b.delete('guna'); elak = ''; } } catch { /* tiada internet: kekal dengan versi yang baik */ }
-    const ada = elak && (await b.match(kunci) || (buka && await b.match(self.registration.scope))); if (ada) return segar(ada);
-  }
-  const c = await caches.open(APP), henti = new AbortController(), t = setTimeout(() => henti.abort(), SABAR);
+const had = (p, ms) => Promise.race([p, new Promise((_, gagal) => { setTimeout(() => gagal(new Error('simpanan lambat')), ms); })]);
+async function failApp(e, kunci) {
+  const laman = e.request.mode === 'navigate'; let n = '', c = null, ada; try { ({ n, c } = await had(kini(laman), 4000)); if (c && !kunci.endsWith('/versi.json')) ada = await had(c.match(kunci), 4000); } catch (x) { console.warn(String(x)); } // simpanan tersekat: teruskan dengan internet
+  if (kunci.endsWith('/versi.json')) { try { return segar(await ambilVersi()); } catch (ralat) { const luar = c && await c.match(kunci); if (luar) return segar(luar); throw ralat; } }
+  if (ada) return segar(ada);
+  // Belum ada salinan (kali pertama, selepas pemulihan, atau fail di luar senarai): ambil dari internet.
   try {
-    const json = kunci.endsWith('/versi.json');
-    let r; if (json || e.request.mode === 'navigate' || !versi) r = await semakVersi(henti.signal);
-    if (!json) r = await fetch(`${kunci}?v=${versi}`, { cache: 'no-cache', signal: henti.signal });
-    clearTimeout(t);
-    if (r.ok) e.waitUntil(c.put(kunci, r.clone()));
-    return segar(r);
-  } catch (ralat) {
-    clearTimeout(t);
-    const ada = await c.match(kunci) || (e.request.mode === 'navigate' && await c.match(self.registration.scope));
-    if (ada) return segar(ada);
-    throw ralat;
-  }
+    const v = n.startsWith(APP) ? n.slice(APP.length) : await versiPelayan(), r = await fetch(`${kunci}?v=${encodeURIComponent(v)}`, { cache: 'no-cache', signal: AbortSignal.timeout(SABAR) });
+    if (r.ok && !laman && n.startsWith(APP)) e.waitUntil(c.put(kunci, r.clone())); return segar(r);
+  } catch (ralat) { const asas = laman && c && await c.match(self.registration.scope); if (asas) return segar(asas); throw ralat; }
 }
 
 // Android menghantar fail yang dikongsi sebagai POST. Ia berhenti di sini dan tak pernah sampai ke pelayan.
@@ -116,6 +135,7 @@ self.addEventListener('fetch', (e) => {
       return r;
     }));
   } else if (u.origin === location.origin) {
-    e.respondWith(terbaru(e, u.origin + u.pathname));
+    const r = failApp(e, u.origin + u.pathname); e.respondWith(r);
+    if (e.request.mode === 'navigate') e.waitUntil(r.catch(() => {}).then(() => kemas()).catch(() => {})); // semak di belakang selepas laman diberi
   }
 });

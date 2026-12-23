@@ -4,7 +4,7 @@ import { $, bukaBorang, muatTurun, RalatPengguna, nombor } from './util.js';
 import { cariYouTube } from './carian.js';
 import { bacaSalinan, buatSalinan, pulihSalinan } from './salinan.js';
 import { aturKunci, statusKunci } from './kongsi-data.js';
-import { lapang, semakVersi } from './kemaskini.js';
+import { lapang, muatSemula, semakVersi } from './kemaskini.js';
 import { paparJaga } from './jaga.js';
 import { selarasSekarang, statusSelaras } from './invois.js';
 import { alamatAi, bukaSambungAi, putusAi, semakAi } from './jana.js';
@@ -97,7 +97,7 @@ try { if (sessionStorage.getItem('setempat-pulih')) { sessionStorage.removeItem(
 paparAkhir();
 $('e-semak').onclick = async () => {
   const b = $('e-semak'); b.disabled = true; $('e-notaversi').textContent = tr('Menyemak');
-  try { const v = await semakVersi(); $('e-versi').textContent = v.kini; $('e-notaversi').textContent = !v.baharu ? tr('App ini sudah versi terkini.') : lapang() ? tr('Versi baharu dijumpai. App dimuat semula.') : tr('Versi baharu dijumpai. Simpan kerja awak dahulu, kemudian tekan Kemas kini di atas.'); if (v.baharu && !lapang()) $('kemaskini').hidden = false; else if (v.baharu) setTimeout(() => location.reload(), 700); } catch { $('e-notaversi').textContent = tr('Tak dapat semak. Pastikan ada internet.'); }
+  try { const v = await semakVersi(); $('e-versi').textContent = v.kini; $('e-notaversi').textContent = !v.baharu ? tr('App ini sudah versi terkini.') : lapang() ? tr('Versi baharu dijumpai. App dimuat semula.') : tr('Versi baharu dijumpai. Simpan kerja awak dahulu, kemudian tekan Kemas kini di atas.'); if (v.baharu && !lapang()) $('kemaskini').hidden = false; else if (v.baharu && !await muatSemula()) throw new Error('muat semula'); } catch { $('e-notaversi').textContent = tr('Tak dapat semak. Pastikan ada internet.'); }
   b.disabled = false;
 };
 addEventListener('setempat-status', papar);

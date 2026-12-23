@@ -1,13 +1,22 @@
 // Pastikan app sentiasa versi terbaru bila ada internet.
-// sw.js mengambil fail terbaru setiap kali app dibuka; modul ini menjaga app yang sudah lama terbuka.
+// sw.js membuka app dari salinan dalam telefon. Modul ini membandingkannya dengan pelayan, dan memuat semula bila versi baharu sudah siap dimuat turun.
 import { $ } from './util.js';
 
-let asal, semak = 0;
+let asal = document.documentElement.dataset.versi || undefined, semak = 0; // data-versi ditulis oleh sw.js
 const ambil = async () => {
   const r = await fetch('versi.json', { cache: 'no-store' });
   if (!r.ok) throw new Error(r.status);
   return (await r.json()).versi;
 };
+
+/** Tunggu sw.js selesai memuat turun versi baharu. false: tak dapat, atau versi itu sedang dielakkan. */
+let pasang = Promise.resolve(); // sw.js sedang disemak
+async function sediakan() {
+  await Promise.race([pasang, new Promise((ok) => { setTimeout(ok, 10000); })]); await globalThis.setempatTenang?.();
+  const k = navigator.serviceWorker?.controller; if (!k) return true;
+  return new Promise((ok) => { const c = new MessageChannel(), t = setTimeout(() => ok(false), 90000); c.port1.onmessage = (e) => { clearTimeout(t); ok(e.data === true); }; k.postMessage({ jenis: 'sedia' }, [c.port2]); });
+}
+export async function muatSemula() { if (!await sediakan()) return false; location.reload(); return true; }
 
 /** Selamat dimuat semula hanya jika pengguna tiada kerja yang akan hilang. */
 export function lapang() {
@@ -20,7 +29,7 @@ async function periksa() {
   try {
     const kini = await ambil();
     asal ??= kini;
-    if (kini === asal) return;
+    if (kini === asal || !await sediakan()) return;
     if (lapang() && sessionStorage.getItem('dimuat') !== kini) { sessionStorage.setItem('dimuat', kini); location.reload(); } else $('kemaskini').hidden = false;
   } catch { /* tiada internet: teruskan dengan versi yang ada */ }
 }
@@ -28,13 +37,13 @@ async function periksa() {
 /** Semakan yang diminta pengguna dalam Tetapan. */
 export async function semakVersi() { const kini = await ambil(); asal ??= kini; return { asal, kini, baharu: kini !== asal }; }
 export function jagaVersi() {
-  ambil().then((v) => { asal ??= v; }).catch(() => {});
-  $('kemaskini').querySelector('button').onclick = () => location.reload();
+  $('kemaskini').querySelector('button').onclick = async (e) => { e.target.disabled = true; if (!await muatSemula()) location.reload(); };
   document.addEventListener('visibilitychange', () => { if (!document.hidden) periksa(); });
   addEventListener('online', () => { semak = 0; periksa(); });
   addEventListener('pageshow', (e) => { if (e.persisted) periksa(); });
   setInterval(() => { if (!document.hidden) periksa(); }, 15 * 60 * 1000);
   if ('serviceWorker' in navigator && isSecureContext) {
-    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
+    pasang = navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((r) => r.update()).catch(() => {});
   }
+  periksa();
 }
