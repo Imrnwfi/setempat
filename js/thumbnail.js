@@ -815,7 +815,7 @@ gelongsor('n-zumpadam', (v) => { // zum ke arah teks yang dipilih
   tetapZum(z, w / 2 - pilih.x / W * w * z, h / 2 - pilih.y / H * h * z);
 });
 
-/* Zum skrin (poster): dekatkan pandangan supaya teks dan ikon kecil senang diseret. Reka bentuk dan fail tak berubah.
+/* Zum skrin: dekatkan pandangan supaya teks dan ikon kecil senang diseret. Reka bentuk dan fail tak berubah.
    Cubit di tempat kosong, atau tekan kanta. Semasa dizum: dua jari sentiasa zum dan alih pandangan, satu jari di tempat kosong mengalih pandangan. */
 const layar = new Map();
 /* Pangkah di bucu benda yang dipilih. Ia di luar lapisan zum supaya saiznya kekal, dan sentiasa ditolak masuk ke dalam pentas. */
@@ -839,7 +839,7 @@ pangkah.onclick = () => {
   catatSejarah(); const j = jenisPilih(); // supaya butang undur boleh kembalikannya
   if (j === 'teks' && s.teks.length < 2) { pilih.isi = ''; pilih.padam = []; segar(); } else $(`n-buang${j}`).onclick();
 };
-function bolehZum() { return iaPoster() && !!s.latar && !padam && !pemilih && ['teks', 'app', 'ikon'].includes(langkah); }
+function bolehZum() { return !!s.latar && !padam && !pemilih && ['teks', 'app', 'ikon'].includes(langkah); }
 $('n-zumskrin').onclick = () => {
   if (zum.s > 1) { tetapZum(1, 0, 0); return; }
   const i = pilih || { x: W / 2, y: H / 2 }, z = pilih ? had(0.5 * W / Math.max(...saizItem(pilih)), 2, 4) : 2, w = pentas.clientWidth, h = pentas.clientHeight; tetapZum(z, w / 2 - i.x / W * w * z, h / 2 - i.y / H * h * z);
