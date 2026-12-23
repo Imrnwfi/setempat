@@ -1,7 +1,7 @@
 // Paid video: bayaran daripada syarikat, dikira mengikut bulan dan tahun. Duduk dalam tab Pendapatan bersama Referral.
 import { bahasa, t as tr } from './bahasa.js';
 import { pasangTarikh } from './tarikh.js';
-import { $, bukaBorang, RalatPengguna } from './util.js';
+import { $, bukaBorang, RalatPengguna, rupaIkon } from './util.js';
 import { adaPenghubung, gambarIkon, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
 import { hariLepas } from './gerak.js';
 import { bacaLink, bacaRM, jubin, linkDalam, ringkas, rm, sambungLuar, segarTrend } from './trend.js';
@@ -151,7 +151,7 @@ async function bacaTajuk() {
 $('py-link').oninput = () => { ralat(''); bacaTajuk(); }; $('py-syarikat').oninput = tukarNama; $('py-rm').oninput = $('py-tajuk').oninput = () => ralat(''); for (const r of document.querySelectorAll('[name=pybayar]')) r.onchange = segarBorang; $('py-batal').onclick = () => dialog.close();
 
 /* Logo: daripada link (gambar, kedai app atau website), dicari dengan nama, atau dimuat naik */
-const tamatCari = () => { $('py-carilogo').disabled = false; $('py-carilogo').textContent = tr('Cari logo'); };
+const tamatCari = () => { $('py-carilogo').disabled = false; rupaIkon($('py-carilogo'), tr('Cari logo')); };
 /** 128 piksel segi empat sama. Logo yang lebar dimuatkan seluruhnya atas latar putih, tak dipotong. */
 async function kecilLogo(src, kecil = 0) {
   const i = new Image(); i.src = src; await i.decode(); const n = 128, w = i.naturalWidth || n, h = i.naturalHeight || n; if (Math.min(w, h) < kecil) throw new Error('gambar terlalu kecil'); const lebar = Math.max(w, h) / Math.min(w, h) > 1.15, s = (lebar ? n * 0.88 : n) / Math.max(w, h), k = buat('canvas', { width: n, height: n }), c = k.getContext('2d');
@@ -160,7 +160,7 @@ async function kecilLogo(src, kecil = 0) {
 const logoDaripada = async (url, kecil) => { const u = URL.createObjectURL(await gambarIkon(url)); try { return await kecilLogo(u, kecil); } finally { URL.revokeObjectURL(u); } };
 async function cariLogo(link) {
   const nama = link ? '' : $('py-syarikat').value.trim(), kotak = $('py-hasillogo'); if (!link && !nama) { statusLogo(tr('Tulis nama syarikat dahulu.')); $('py-syarikat').focus(); return; } if (!adaPenghubung()) { statusLogo(tr('Sambungkan Cloudflare dalam Tetapan dahulu, atau muat naik logo sendiri.')); return; }
-  const no = ++noCari, ada = new Set(); $('py-carilogo').disabled = true; $('py-carilogo').textContent = tr('Mencari logo'); statusLogo(''); kotak.replaceChildren(); let gagal = false;
+  const no = ++noCari, ada = new Set(); $('py-carilogo').disabled = true; rupaIkon($('py-carilogo'), tr('Cari logo'), tr('Mencari logo')); statusLogo(''); kotak.replaceChildren(); let gagal = false;
   const satu = async (x, kecil) => {
     let i; try { i = await logoDaripada(x.url, kecil); } catch (e) { console.warn('gambar logo', e); return; } if (no !== noCari || ada.has(i)) return; const b = buat('button', { type: 'button', onclick: () => { ikon = i; segarBorang(); } }, buat('img', { src: i, alt: '' }), buat('span', {}, x.nama)); b.ikon = i; kotak.append(b);
     if (link && !ada.size) ikon = i; ada.add(i); segarBorang(); // link menunjuk kepada satu syarikat, jadi logonya terus dipakai

@@ -8,6 +8,12 @@ export class RalatPengguna extends Error {
   constructor(tajuk, cara = '') { super(tajuk); this.cara = cara; }
 }
 
+/** Butang ikon: nama untuk pembaca skrin, dan tulisan hanya bila diberi (contohnya "Tekan lagi untuk buang"). */
+export function rupaIkon(btn, nama, teks = '') {
+  btn.querySelector('span')?.remove(); btn.classList.toggle('bertulis', !!teks); btn.setAttribute('aria-label', teks || nama); btn.title = nama;
+  if (teks) { const s = document.createElement('span'); s.textContent = teks; btn.append(s); }
+}
+
 export function keadaan(seksyen, nama) { seksyen.dataset.keadaan = nama; }
 
 export function tunjukRalat(seksyen, e) {

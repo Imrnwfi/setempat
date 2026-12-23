@@ -1,7 +1,7 @@
 // Rakam Suara: rakam voice over sambil membaca skrip. Audio kekal dalam telefon sebagai WAV.
 import { t as tr } from './bahasa.js';
 import { gelombangFail, gelombangLangsung, getar } from './sentuhan.js';
-import { $, bersihNama, bukaBorang, keadaan, kekalHidup, muatTurun, RalatPengguna } from './util.js';
+import { $, bersihNama, bukaBorang, keadaan, kekalHidup, muatTurun, RalatPengguna, rupaIkon } from './util.js';
 import { pasangKongsi } from './kongsi.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { terimaAudio } from './noise.js';
@@ -151,9 +151,9 @@ $('k-nama').onchange = () => { const r = hasil.r; r.nama = nama().slice(0, -4); 
 $('k-turun').onclick = () => muatTurun(hasil.r.blob, nama());
 $('k-noise').onclick = () => { $('k-main').pause(); const f = new File([hasil.r.blob], nama(), { type: 'audio/wav' }); location.hash = 'noise'; terimaAudio(f); };
 $('k-semula').onclick = () => { $('k-main').pause(); keadaan(seksyen, 'mula'); scrollTo(0, 0); };
-let sah = 0; function batalBuang() { clearTimeout(sah); sah = 0; $('k-buang').textContent = tr('Buang rakaman'); }
+let sah = 0; function batalBuang() { clearTimeout(sah); sah = 0; rupaIkon($('k-buang'), tr('Buang rakaman')); }
 $('k-buang').onclick = async () => {
-  if (!sah) { $('k-buang').textContent = tr('Tekan lagi untuk buang'); sah = setTimeout(batalBuang, 4000); return; }
+  if (!sah) { rupaIkon($('k-buang'), tr('Buang rakaman'), tr('Tekan lagi untuk buang')); sah = setTimeout(batalBuang, 4000); return; }
   batalBuang(); const { r, url } = hasil; $('k-main').pause(); $('k-main').removeAttribute('src'); URL.revokeObjectURL(url); hasil = null; keadaan(seksyen, 'mula'); scrollTo(0, 0); try { await buangRakaman(r); } catch (e) { console.warn('buang', e); }
 };
 segarLama(); muatRakaman().catch((e) => console.warn('rakaman', e));

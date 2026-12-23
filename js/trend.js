@@ -1,6 +1,6 @@
 // Trend: kumpul link video YouTube, kira bilangan dan views mengikut kategori dan app, dan tunjuk yang paling naik.
 import { bahasa, t as tr } from './bahasa.js';
-import { $, bukaBorang, jagaSentuhan, RalatPengguna, tekanLama } from './util.js';
+import { $, bukaBorang, jagaSentuhan, RalatPengguna, rupaIkon, tekanLama } from './util.js';
 import { salin } from './tag.js';
 import { adaPenghubung, gambarIkon, ikonApp, IKONSAH, maklumatVideo } from './carian.js';
 import { palingMirip, perluBaharu, waktuTerbaik } from './analisis.js';
@@ -408,7 +408,7 @@ export function bukaTrend(id, main) {
   const x = id ? baca()[id] : main ? bacaObjek(IKUT)[main] : null; kiniMain = main || null; if (main && (!x || x.padam)) return; if (id && (!x || x.padam)) return; kini = id || null; dariPapan = null; $('r-untuk').hidden = $('r-agak').hidden = true; kategoriAuto = ''; playlist.clear(); ralat('');
   $('r-kepala').textContent = id ? tr('Ubah video') : tr('Tambah link video'); $('r-kotaklink').hidden = !!id; $('r-kotaktajuk').hidden = !id; $('r-ubah').hidden = !id; const auto = id ? !!x.rasmi : !!kunciYouTube(); $('r-kotaktarikh').hidden = auto; $('r-notatarikh').hidden = !auto || !!id; // tarikh sebenar datang dari YouTube
   $('r-link').value = ''; $('r-tajuk').value = x?.tajuk || ''; $('r-buka').href = x?.url || '#'; medan.app.value = x?.app || ''; medan.kategori.value = x?.kategori || ''; $('r-tarikh').value = x?.tarikh || hariLepas(0); $('r-tarikh').max = hariLepas(0); kalR.segar(); cip('app'); cip('kategori'); semakLink();
-  $('r-notamain').hidden = !main; $('r-padam').textContent = main ? tr('Berhenti ikut playlist ini') : tr('Padam video ini'); $('r-buka').textContent = main ? tr('Buka playlist') : tr('Buka video');
+  $('r-notamain').hidden = !main; rupaIkon($('r-padam'), main ? tr('Berhenti ikut playlist ini') : tr('Padam video ini'), main ? tr('Berhenti ikut') : ''); rupaIkon($('r-buka'), main ? tr('Buka playlist') : tr('Buka video'));
   if (main) { $('r-kepala').textContent = x.tajuk || 'Playlist'; $('r-kotaklink').hidden = $('r-kotaktarikh').hidden = $('r-notatarikh').hidden = true; $('r-ubah').hidden = false; $('r-buka').href = `https://www.youtube.com/playlist?list=${main}`; }
   bukaBorang(dialog);
 }
@@ -483,7 +483,7 @@ export function bukaReward(id) {
   $('w-app').value = x?.app || ''; $('w-rm').value = x ? String(x.rm) : ''; $('w-link').value = x?.link || ''; $('w-kod').value = x?.kod || ''; ikonW = x?.ikon || ''; $('w-linkikon').value = ''; linkAkhir = ''; noCari++; $('w-hasilikon').replaceChildren(); statusIkon(''); tamatCari(); paparIkon(); cipW(); bukaBorang(dialogW);
 }
 let ikonW = '', noCari = 0; const statusIkon = (t) => { $('w-statusikon').textContent = t; $('w-statusikon').hidden = !t; };
-const tamatCari = () => { $('w-cariikon').disabled = false; $('w-cariikon').textContent = tr('Cari ikon'); };
+const tamatCari = () => { $('w-cariikon').disabled = false; rupaIkon($('w-cariikon'), tr('Cari ikon')); };
 function paparIkon() { $('w-ikonkini').replaceChildren(jubin($('w-app').value, ikonW)); $('w-buangikon').hidden = !IKONSAH.test(ikonW); for (const b of $('w-hasilikon').children) b.setAttribute('aria-pressed', b.ikon === ikonW); }
 /** Kecilkan kepada 128 piksel segi empat sama supaya ringan untuk disimpan dan diselaraskan. */
 export async function kecilIkon(src) {
@@ -496,7 +496,7 @@ export const ikonDaripada = async (url) => { const u = URL.createObjectURL(await
 async function cariIkon(auto) {
   const nama = $('w-app').value.trim(), link = linkDalam($('w-linkikon').value) || linkDalam($('w-link').value); if (!nama && !link) { statusIkon(tr('Tulis nama app atau link dahulu.')); $('w-app').focus(); return; }
   if (!adaPenghubung()) { statusIkon(tr('Sambungkan Cloudflare dalam Tetapan dahulu, atau muat naik ikon sendiri.')); return; }
-  const no = ++noCari, b = $('w-cariikon'), kotak = $('w-hasilikon'), ada = new Set(), sebab = []; b.disabled = true; b.textContent = tr('Mencari ikon'); statusIkon(''); kotak.replaceChildren();
+  const no = ++noCari, b = $('w-cariikon'), kotak = $('w-hasilikon'), ada = new Set(), sebab = []; b.disabled = true; rupaIkon(b, tr('Cari ikon'), tr('Mencari ikon')); statusIkon(''); kotak.replaceChildren();
   const satu = async (tanya) => { // link dan nama ditanya berasingan supaya satu kegagalan tak menjejaskan yang lain
     let h; try { h = await ikonApp(tanya); } catch (e) { console.warn('ikon', e); sebab.push(/^worker/.test(e.message) ? e.message : 'worker'); return; } sebab.push(...h.sebab);
     await Promise.all(h.ikon.map(async (x) => {

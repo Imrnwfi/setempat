@@ -254,10 +254,10 @@ function cip(senarai, nama, el) {
 function segarTeks() {
   const t = pilih;
   cip(s.teks, (x) => x.isi.replace(/\s+/g, ' ').slice(0, 14) || tr('Kosong'), $('n-cipteks'));
-  $('n-tambahteks').hidden = $('n-dupteks').hidden = s.teks.length >= MAKS_TEKS; $('n-buangteks').hidden = s.teks.length < 2;
+  $('n-tambahteks').hidden = $('n-dupteks').hidden = s.teks.length >= MAKS_TEKS;
   if ($('n-isi').value !== t.isi) $('n-isi').value = t.isi;
   const g = GAYA[gaya];
-  $('n-warna').hidden = $('n-warnabaris').hidden = $('n-kuatkotak').hidden = !g; $('n-saizkotak').hidden = !!g;
+  $('n-warna').hidden = $('n-tiru').hidden = $('n-kuatkotak').hidden = !g; $('n-warnabaris').hidden = !g || !warnaTerkini().length; $('n-saizkotak').hidden = !!g;
   if (!g) { letak('n-saizteks', t.saiz); letak('n-putarteks', t.r); return; }
   $('n-kuatkotak').hidden = !g[1];
   if (g[1]) { $('n-kuatnama').textContent = g[2]; $('n-kuat').setAttribute('aria-label', g[2]); letak('n-kuat', t[g[1]]); }
@@ -323,7 +323,6 @@ $('n-dupteks').onclick = () => { // salinan penuh, dialihkan sedikit supaya kedu
   const baru = { ...pilih, padam: pilih.padam?.map((p) => ({ ...p, titik: [...p.titik] })), x: pilih.x, y: bawah + t / 2 <= H ? bawah : had(pilih.y - beza, t / 2, H) };
   s.teks.splice(s.teks.indexOf(pilih) + 1, 0, baru); pilih = baru; segar();
 };
-$('n-buangteks').onclick = () => { s.teks.splice(s.teks.indexOf(pilih), 1); pilih = s.teks[0]; segar(); };
 for (const r of seksyen.querySelectorAll('input[name=ngaya]')) r.onchange = () => { gaya = r.value; segarTeks(); };
 gelongsor('n-kuat', (v) => { pilih[GAYA[gaya][1]] = v; });
 gelongsor('n-saizteks', (v) => { pilih.saiz = v; }); gelongsor('n-putarteks', (v) => { pilih.r = v; });
@@ -355,7 +354,7 @@ function segarApp() {
   const n = s.app.length;
   cip(s.app, (_, i) => tr('Gambar {0}', i + 1), $('n-cipapp'));
   $('n-tambahapp').hidden = n >= MAKS_APP; $('n-tambahapp').firstChild.textContent = n ? tr('Tambah') : M.pilihApp; $('n-tambahapp').classList.toggle('btn', !n);
-  $('n-appada').hidden = !n; $('n-ajakgambar').hidden = !iaPoster() || n > 0;
+  $('n-appada').hidden = $('n-alatapp').hidden = !n; $('n-ajakgambar').hidden = !iaPoster() || n > 0;
   const senarai = [...M.susunan, ...sendiri].filter((t) => t.slot.length === Math.max(1, n));
   segarJenis();
   $('n-templat').replaceChildren(...senarai.map((t) => {
@@ -391,7 +390,6 @@ $('n-app').onchange = async (e) => {
 function lutsinar(i) { const k = kanvasBaru(24, 24), c = k.getContext('2d'); c.drawImage(i, 0, 0, 24, 24); const d = c.getImageData(0, 0, 24, 24).data; let n = 0; for (let j = 3; j < d.length; j += 4) n += d[j] < 40; return n > 40; }
 gelongsor('n-saizapp', (v) => { pilih.t = v / 100 * H; }); gelongsor('n-putarapp', (v) => { pilih.r = v; });
 $('n-bayangapp').onchange = (e) => { pilih.bayang = e.target.checked; lukis(); };
-$('n-buangapp').onclick = () => { s.app.splice(s.app.indexOf(pilih), 1); pilih = s.app[0] || null; segar(); };
 $('n-simpantemplat').onclick = () => {
   const b = (v) => Math.round(v * 1000) / 1000, t = { nama: tr('Templat saya {0}', sendiri.length + 1), slot: s.app.map((a) => ({ x: b(a.x / W), y: b(a.y / H), t: b(a.t / H), r: Math.round(a.r) })) };
   sendiri.push(t); dipilih[s.app.length] = t; simpanSendiri(); segar();
@@ -451,7 +449,6 @@ $('n-ikon').onchange = async (e) => {
 };
 gelongsor('n-saizikon', (v) => { pilih.t = v / 100 * H; }); gelongsor('n-putarikon', (v) => { pilih.r = v; });
 $('n-bayangikon').onchange = (e) => { pilih.bayang = e.target.checked; lukis(); };
-$('n-buangikon').onclick = () => { s.ikon.splice(s.ikon.indexOf(pilih), 1); pilih = s.ikon[0] || null; segar(); };
 $('n-padamikon').onclick = async () => { const id = pilih.ikon; ikonSendiri = ikonSendiri.filter((o) => o.id !== id); segar(); try { await buangBersama('ikon', id); } catch { /* sudah tiada */ } };
 
 /* ---------- Templat poster: seluruh reka bentuk, disimpan dalam telefon ---------- */
@@ -837,7 +834,7 @@ function letakPangkah() {
 pangkah.onpointerdown = (e) => e.stopPropagation(); // jangan mulakan seretan
 pangkah.onclick = () => {
   catatSejarah(); const j = jenisPilih(); // supaya butang undur boleh kembalikannya
-  if (j === 'teks' && s.teks.length < 2) { pilih.isi = ''; pilih.padam = []; segar(); } else $(`n-buang${j}`).onclick();
+  if (j === 'teks' && s.teks.length < 2) { pilih.isi = ''; pilih.padam = []; segar(); } else { s[j].splice(s[j].indexOf(pilih), 1); pilih = s[j][0] || null; segar(); }
 };
 function bolehZum() { return !!s.latar && !padam && !pemilih && ['teks', 'app', 'ikon'].includes(langkah); }
 $('n-zumskrin').onclick = () => {

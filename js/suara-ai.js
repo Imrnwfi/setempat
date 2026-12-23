@@ -1,7 +1,7 @@
 // Suara AI: skrip dijadikan audio oleh ElevenLabs melalui penghubung Cloudflare milik pengguna. API key berada di Cloudflare, bukan dalam app ini.
 import { t as tr } from './bahasa.js';
 import { gelombangFail } from './sentuhan.js';
-import { $, bersihNama, bukaBorang, keadaan, kekalHidup, muatTurun, RalatPengguna } from './util.js';
+import { $, bersihNama, bukaBorang, keadaan, kekalHidup, muatTurun, RalatPengguna, rupaIkon } from './util.js';
 import { adaPenghubung } from './carian.js';
 import { pasangKongsi } from './kongsi.js';
 import { jam, mb, wav } from './rakam.js';
@@ -173,9 +173,9 @@ const namaFail = () => `${bersihNama($('sa-nama').value.replace(/\.wav$/i, '')) 
 $('sa-nama').oninput = () => kongsi.semula(); $('sa-nama').onchange = () => { const r = hasil.r; r.nama = namaFail().slice(0, -4); if (audio.includes(r)) letakRekod('rakaman', r).catch((e) => console.warn('nama', e)); };
 $('sa-turun').onclick = () => muatTurun(hasil.r.blob, namaFail()); $('sa-semula').onclick = () => { $('sa-main').pause(); keadaan(seksyen, 'mula'); segar(); scrollTo(0, 0); };
 async function buangAudio(r) { await buangRekod('rakaman', r.id); audio = audio.filter((x) => x.id !== r.id); segar(); }
-let sah = 0; function batalBuang() { clearTimeout(sah); sah = 0; $('sa-buang').textContent = tr('Buang audio'); }
+let sah = 0; function batalBuang() { clearTimeout(sah); sah = 0; rupaIkon($('sa-buang'), tr('Buang audio')); }
 $('sa-buang').onclick = async () => {
-  if (!sah) { $('sa-buang').textContent = tr('Tekan lagi untuk buang'); sah = setTimeout(batalBuang, 4000); return; }
+  if (!sah) { rupaIkon($('sa-buang'), tr('Buang audio'), tr('Tekan lagi untuk buang')); sah = setTimeout(batalBuang, 4000); return; }
   batalBuang(); const { r, url } = hasil; $('sa-main').pause(); $('sa-main').removeAttribute('src'); URL.revokeObjectURL(url); hasil = null; keadaan(seksyen, 'mula'); scrollTo(0, 0); try { await buangAudio(r); } catch (e) { console.warn('buang', e); }
 };
 function paparAudio() {
