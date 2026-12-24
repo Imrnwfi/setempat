@@ -1,6 +1,6 @@
 // Balas Komen: jawapan siap mengikut app. Satu tekan untuk salin, atau hantar semuanya ke keyboard Android "Balas Komen" (repo Imrnwfi/balas-komen).
 import { t as tr } from './bahasa.js';
-import { $, bukaBorang, rupaIkon } from './util.js';
+import { $, bukaBorang, perluPetua, rupaIkon, sudahPetua } from './util.js';
 import { getar } from './sentuhan.js';
 import { salin } from './tag.js';
 import { adaPenghubung, ikonApp, IKONSAH } from './carian.js';
@@ -107,22 +107,22 @@ const butangIkon = (svg, nama, fn) => { const b = buat('button', { type: 'button
 
 function baris([id, x], app) {
   const tanda = buat('small', { ariaLive: 'polite' }, app || ''), tekan = buat('button', { type: 'button', className: 'bk-teks' }, buat('span', {}, x.teks), tanda); let t = 0; tanda.hidden = !app;
-  tekan.onclick = async () => { const ok = await salin(x.teks); clearTimeout(t); tekan.classList.toggle('bk-ok', ok); tanda.hidden = false; tanda.textContent = tr(ok ? 'Disalin' : 'Tak dapat disalin'); t = setTimeout(() => { tekan.classList.remove('bk-ok'); tanda.textContent = app || ''; tanda.hidden = !app; }, 1800); };
+  tekan.onclick = async () => { const ok = await salin(x.teks); if (ok) sudahPetua('balas-salin'); clearTimeout(t); tekan.classList.toggle('bk-ok', ok); tanda.hidden = false; tanda.textContent = tr(ok ? 'Disalin' : 'Tak dapat disalin'); t = setTimeout(() => { tekan.classList.remove('bk-ok'); tanda.textContent = app || ''; tanda.hidden = !app; }, 1800); };
   const li = buat('li', {}, tekan, butangIkon(SVG.ubah, tr('Ubah jawapan'), () => bukaJawab(id))); li.dataset.id = id; return li;
 }
 function papar() {
   if (seksyen.hidden) return; const d = objek(BALAS), app = senaraiApp(d), pilih = kini(), cari = pilih ? '' : $('bk-cari').value.trim().toLowerCase(), kira = app.reduce((n, [id]) => n + jawapanApp(id, d).length, 0);
-  $('bk-kosong').hidden = !!app.length; $('bk-alat').hidden = !app.length || !!pilih; $('bk-petak').hidden = !app.length || !!pilih || !!cari; $('bk-satu').hidden = !pilih; $('bk-bawah').hidden = !kira; paparHantar();
+  $('bk-kosong').hidden = !!app.length; $('bk-alat').hidden = !app.length || !!pilih; $('bk-petak').hidden = !app.length || !!pilih || !!cari; $('bk-satu').hidden = $('bk-tambah').hidden = !pilih; $('bk-bawah').hidden = !kira; paparHantar();
   if (pilih) {
-    const x = d[pilih], s = jawapanApp(pilih, d); $('bk-kepala').replaceChildren(jubin(x.nama, x.ikon), buat('h2', {}, x.nama), butangIkon(SVG.ubah, tr('Ubah app'), () => bukaApp(pilih))); warnai($('bk-kepala'), x.warna);
-    $('bk-senarai').replaceChildren(...s.map((r) => baris(r))); $('bk-tiada').textContent = s.length ? tr('Tekan jawapan untuk salin.') : tr('Belum ada jawapan untuk app ini.');
+    const x = d[pilih], s = jawapanApp(pilih, d); $('bk-kepala').replaceChildren(jubin(x.nama, x.ikon), buat('div', {}, buat('h2', {}, x.nama), buat('p', {}, tr('{0} jawapan', s.length))), butangIkon(SVG.ubah, tr('Ubah app'), () => bukaApp(pilih))); warnai($('bk-kepala'), x.warna);
+    $('bk-senarai').replaceChildren(...s.map((r) => baris(r))); $('bk-tiada').textContent = s.length ? (perluPetua('balas-salin') ? tr('Tekan jawapan untuk salin.') : '') : tr('Belum ada jawapan untuk app ini.');
   } else if (cari) {
     const s = app.flatMap(([id, x]) => jawapanApp(id, d).filter(([, r]) => `${x.nama} ${r.teks}`.toLowerCase().includes(cari)).map((r) => [r, x.nama]));
     $('bk-senarai').replaceChildren(...s.map(([r, n]) => baris(r, n))); $('bk-tiada').textContent = s.length ? '' : tr('Tiada jawapan yang sepadan.');
   } else {
     $('bk-senarai').replaceChildren(); $('bk-tiada').textContent = '';
-    $('bk-petak').replaceChildren(...app.map(([id, x]) => { const n = jawapanApp(id, d).length, a = warnai(buat('a', { href: `#balas/${encodeURIComponent(id)}` }, jubin(x.nama, x.ikon), buat('b', {}, x.nama), buat('small', {}, tr('{0} jawapan', n))), x.warna); a.dataset.id = id; return a; }),
-      buat('button', { type: 'button', id: 'bk-tambahapp', innerHTML: SVG.tambah, onclick: () => bukaApp() }, ));
+    $('bk-petak').replaceChildren(...app.map(([id, x]) => { const n = jawapanApp(id, d).length, a = buat('a', { href: `#balas/${encodeURIComponent(id)}`, ariaLabel: `${x.nama}, ${tr('{0} jawapan', n)}` }, warnai(buat('span', { className: 'bk-kotak' }, jubin(x.nama, x.ikon), buat('i', {}, String(n))), x.warna), buat('b', {}, x.nama)); a.dataset.id = id; return a; }),
+      buat('button', { type: 'button', id: 'bk-tambahapp', innerHTML: `<span class="bk-kotak">${SVG.tambah}</span>`, onclick: () => bukaApp() }));
     $('bk-tambahapp').append(buat('b', {}, tr('Tambah app')));
   }
 }
