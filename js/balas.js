@@ -129,6 +129,22 @@ function papar() {
 $('bk-cari').oninput = papar;
 
 /* ---------- Borang app ---------- */
+// Nombor app rasmi di App Store Malaysia, untuk ikon. STR tiada app sendiri, jadi ia guna ikon MyTax (LHDN).
+const KEDAI = { 'shopee': 959841113, 'myjpj': 6443821311, 'myasnb': 1456333347, 'mae': 1481028763, 'setel': 1441424081, 'tng ewallet': 1344696702, 'shopeepay': 6497068994, 'tabung haji': 1497670808, 'kwsp i-akaun': 1660153573, 'celcomdigi': 6482219793, 'bimb mobile': 6670779902, 'aeon bank': 6469771768, 'boost': 1235987570, 'mydigital id': 1435289143, 'mykasih': 6475543947, 'mybsn': 6449446936, 'hotlink': 920042643, 'cimb octo': 1591184221, 'wise': 612261027, 'myptptn': 1601433091, 'easybook': 668514565, 'lalamove': 735701965, 'rhb': 1440953606, 'wahed': 1440724971, str: 1632195676, mytax: 1632195676, lhdn: 1632195676 };
+const nomborKedai = (nama, l) => { const k = nama.trim().toLowerCase(); return Number(l?.store) || (Object.hasOwn(KEDAI, k) ? KEDAI[k] : 0); }, linkKedai = (n) => `https://apps.apple.com/my/app/id${n}`;
+/** App tanpa ikon: guna ikon Referral yang senama, atau ikon rasmi dari App Store. Dicuba sekali setiap kali Setempat dibuka. */
+const dicuba = new Set(); let sedangIsi = false;
+async function lengkapIkon() {
+  if (sedangIsi) return; sedangIsi = true;
+  for (let i = 0; i < 40; i++) {
+    const a = senaraiApp().find(([id, x]) => !x.ikon && !dicuba.has(id + x.nama)); if (!a) break; const [id, x] = a; dicuba.add(id + x.nama); let baru = objek(REWARD)[x.nama.toLowerCase()]?.ikon; if (!IKONSAH.test(baru)) baru = '';
+    const n = nomborKedai(x.nama, x.l);
+    if (!baru && n && adaPenghubung() && navigator.onLine) try { const p = (await ikonApp({ link: linkKedai(n) })).ikon.find((z) => z.pasti); if (p) baru = await ikonDaripada(p.url); } catch (e) { console.warn('ikon auto', e); }
+    if (!baru) continue; const w = x.l?.own ? '' : await warnaLogo(baru).catch(() => ''), kini = objek(BALAS)[id];
+    if (kini && !kini.padam && !kini.ikon && kini.nama === x.nama) { tahan = true; tulis({ [id]: { ...kini, ikon: baru, warna: w || kini.warna } }); } // tahan: tiada sentuhan pengguna, jadi app Balas Komen tak dibuka
+  }
+  sedangIsi = false;
+}
 let appKini = '', ikon = '', warnaIkut = true, noCari = 0; const status = (t) => { $('bk-status').textContent = t; $('bk-status').hidden = !t; }, salah = (e, t) => { e.textContent = t; e.hidden = !t; };
 const paparIkon = () => { $('bk-ikonkini').replaceChildren(jubin($('bk-nama').value, ikon)); for (const b of $('bk-hasil').children) b.setAttribute('aria-pressed', b.ikon === ikon); };
 /** Warna utama logo: putih, kelabu dan hitam hanya menang jika tiada warna lain. Sama seperti keyboard. */
@@ -151,7 +167,7 @@ $('bk-cariikon').onclick = async () => {
   const nama = $('bk-nama').value.trim(); if (!nama) { salah($('bk-salah'), tr('Tulis nama app dahulu.')); $('bk-nama').focus(); return; } if (!adaPenghubung()) { status(tr('Sambungkan Cloudflare dalam Tetapan dahulu, atau muat naik ikon sendiri.')); return; }
   const no = ++noCari, kotak = $('bk-hasil'); let n = 0, gagal = false; $('bk-cariikon').disabled = true; rupaIkon($('bk-cariikon'), tr('Cari ikon'), tr('Mencari ikon')); status(''); kotak.replaceChildren();
   try {
-    const h = await ikonApp({ nama }); gagal = h.sebab.length > 0;
+    const kedai = nomborKedai(nama), h = kedai ? await ikonApp({ link: linkKedai(kedai) }) : await ikonApp({ nama }); if (kedai && !h.ikon.length) h.ikon = (await ikonApp({ nama })).ikon; gagal = h.sebab.length > 0;
     await Promise.all(h.ikon.map(async (x) => { let i; try { i = await ikonDaripada(x.url); } catch (e) { console.warn('gambar ikon', e); return; } if (no !== noCari) return; n++; const b = buat('button', { type: 'button', onclick: () => pakaiIkon(i) }, buat('img', { src: i, alt: '' }), buat('span', {}, x.nama)); b.ikon = i; kotak.append(b); }));
   } catch (e) { console.warn('ikon', e); gagal = true; }
   if (no !== noCari) return; tamat(); status(n ? tr('Tekan ikon yang betul.') : gagal ? tr('Ikon tak dapat dicari sekarang. Cuba lagi, atau muat naik sendiri.') : tr('Tiada ikon dijumpai. Cuba nama penuh app, atau muat naik sendiri.'));
@@ -202,5 +218,5 @@ export function modBalas(buka) {
   if (!buka) { $('bk-undur').hidden = true; for (const d of [dApp, dJawab, dMasuk]) if (d.open) d.close(); return; }
   if (localStorage.getItem(BALAS) === null) { const lama = localStorage.getItem(LAMA), h = lama && dariKeyboard(lama), r = h && masukkan(h); if (r?.n) mesej(tr('{0} jawapan dari Balas Komen dibawa masuk.', r.n)); }
   if (location.hash.startsWith('#balas/') && !kini()) history.replaceState(null, '', '#balas');
-  papar();
+  papar(); lengkapIkon();
 }
