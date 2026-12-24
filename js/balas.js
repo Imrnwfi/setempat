@@ -67,6 +67,12 @@ function keKeyboard(ikon = (x) => x.ikon) {
 const ke64url = (o) => { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 const linkHantar = (o) => `intent://import?d=${ke64url(o)}#Intent;scheme=balaskomen;package=my.balaskomen;S.browser_fallback_url=${encodeURIComponent(PASANG)};end`;
 async function kecilkan(src, n) { const i = new Image(); i.src = src; await i.decode(); const k = buat('canvas', { width: n, height: n }), c = k.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(i, 0, 0, n, n); return k.toDataURL('image/webp', 0.8); }
+// HANTAR (device ini sahaja): tanda senarai terakhir yang dihantar. Keyboard tak boleh membaca data Setempat sendiri, jadi setiap perubahan perlu dihantar.
+const HANTAR = 'setempat-balas-hantar', tandaSenarai = () => { const t = JSON.stringify(keKeyboard()); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return `${t.length}-${h}`; };
+function paparHantar() {
+  if (!android) return; const lama = localStorage.getItem(HANTAR), sama = lama === tandaSenarai(); $('bk-hantar').classList.toggle('dua', sama);
+  $('bk-nota').textContent = sama ? tr('Tiada perubahan sejak kali terakhir dihantar.') : tr('Belum dihantar. Tekan butang, kemudian Ganti.');
+}
 /** Link ke keyboard ada had panjang. Jika terlalu panjang, logo dikecilkan dahulu, kemudian ditinggalkan. */
 export async function sediaLink() {
   let u = linkHantar(keKeyboard()); if (u.length <= HADLINK) return u;
@@ -98,7 +104,7 @@ function baris([id, x], app) {
 }
 function papar() {
   if (seksyen.hidden) return; const d = objek(BALAS), app = senaraiApp(d), pilih = kini(), cari = pilih ? '' : $('bk-cari').value.trim().toLowerCase(), kira = app.reduce((n, [id]) => n + jawapanApp(id, d).length, 0);
-  $('bk-kosong').hidden = !!app.length; $('bk-alat').hidden = !app.length || !!pilih; $('bk-petak').hidden = !app.length || !!pilih || !!cari; $('bk-satu').hidden = !pilih; $('bk-bawah').hidden = !kira || !!pilih;
+  $('bk-kosong').hidden = !!app.length; $('bk-alat').hidden = !app.length || !!pilih; $('bk-petak').hidden = !app.length || !!pilih || !!cari; $('bk-satu').hidden = !pilih; $('bk-bawah').hidden = !kira; paparHantar();
   if (pilih) {
     const x = d[pilih], s = jawapanApp(pilih, d); $('bk-kepala').replaceChildren(jubin(x.nama, x.ikon), buat('h2', {}, x.nama), butangIkon(SVG.ubah, tr('Ubah app'), () => bukaApp(pilih))); warnai($('bk-kepala'), x.warna);
     $('bk-senarai').replaceChildren(...s.map((r) => baris(r))); $('bk-tiada').textContent = s.length ? tr('Tekan jawapan untuk salin.') : tr('Belum ada jawapan untuk app ini.');
@@ -178,7 +184,7 @@ $('bk-import').onclick = $('bk-importkosong').onclick = bukaMasuk; $('bk-mula').
 $('bk-borangmasuk').onsubmit = (e) => { e.preventDefault(); const h = dariKeyboard($('bk-tampal').value); if (!h) { salah($('bk-salahmasuk'), tr('Ini bukan data Balas Komen. Salin semula dari Sandaran.')); return; } const r = masukkan(h); if (!r) return; dMasuk.close(); mesej(r.n ? tr('{0} jawapan diimport.', r.n) : tr('Semua jawapan itu sudah ada.'), r.n ? r.balik : null); };
 $('bk-salindata').onclick = async () => { const ok = await salin(JSON.stringify(keKeyboard())); dMasuk.close(); mesej(tr(ok ? 'Data disalin. Tampal dalam Sandaran di Balas Komen.' : 'Tak dapat disalin')); };
 $('bk-hantar').textContent = tr(android ? 'Hantar ke keyboard' : 'Salin data untuk telefon'); $('bk-nota').hidden = !android;
-$('bk-hantar').onclick = async () => { if (!android) { $('bk-salindata').onclick(); return; } const u = await sediaLink(); if (!u) { mesej(tr('Data terlalu besar untuk dihantar. Guna Import, kemudian Salin data.')); return; } location.href = u; };
+$('bk-hantar').onclick = async () => { if (!android) { $('bk-salindata').onclick(); return; } const u = await sediaLink(); if (!u) { mesej(tr('Data terlalu besar untuk dihantar. Guna Import, kemudian Salin data.')); return; } try { localStorage.setItem(HANTAR, tandaSenarai()); } catch { /* simpanan disekat */ } location.href = u; paparHantar(); };
 for (const [d, b] of [[dApp, 'bk-batalapp'], [dJawab, 'bk-bataljawab'], [dMasuk, 'bk-batalmasuk']]) { $(b).onclick = () => d.close(); d.addEventListener('click', (e) => { if (e.target === d) d.close(); }); }
 
 addEventListener('setempat-jadual', papar);
