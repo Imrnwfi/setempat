@@ -18,6 +18,7 @@ import { modSuara } from './suara-ai.js';
 import { ingatSalinan, modTetapan } from './tetapan.js';
 import { modJadual, ringkasHari } from './jadual.js';
 import { modBerita } from './berita.js';
+import { modBalas } from './balas.js';
 import { bukaSensor } from './sensor.js';
 import { modPenyunting } from './thumbnail.js';
 import './jaga.js';
@@ -40,6 +41,7 @@ const ALAT = {
   suara: { tajuk: tr('Suara AI'), seksyen: 'suara', warna: '#CDB8F5' },
   jadual: { tajuk: tr('Urus Konten'), seksyen: 'jadual', warna: '#FFFFFF' },
   berita: { tajuk: tr('Berita'), seksyen: 'berita', warna: '#A5E3EE' },
+  balas: { tajuk: tr('Balas Komen'), seksyen: 'balas', warna: '#59301F' },
   tetapan: { tajuk: tr('Tetapan'), seksyen: 'tetapan', warna: '#D5D9E0' },
   tag: { tajuk: tr('Tag YouTube'), seksyen: 'tag', warna: '#C9352A' },
 };
@@ -56,7 +58,7 @@ function laluan() {
   document.querySelector('meta[name=theme-color]').content = a.warna === '#FFFFFF' && GELAP.matches ? '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
   if (a.seksyen === 'thumbnail') modPenyunting(id, laluan.akhir === id);
-  if (id === 'utama') { ingatSalinan(); ringkasHari(); } modRakam(id === 'rakam'); modSuara(id === 'suara'); modJadual(id === 'jadual'); modBerita(id === 'berita'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');
+  if (id === 'utama') { ingatSalinan(); ringkasHari(); } modRakam(id === 'rakam'); modSuara(id === 'suara'); modJadual(id === 'jadual'); modBerita(id === 'berita'); modBalas(id === 'balas'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');
   if (laluan.akhir === 'tetapan' && id !== 'tetapan') laluan.dari = id; else if (id !== laluan.dari) laluan.dari = ''; // dibuka dari Tetapan: butang kembali membawa ke sana semula
   document.querySelector('.balik').href = laluan.dari === id && id !== 'utama' ? '#tetapan' : location.hash.includes('/') && id !== 'utama' ? `#${id}` : '#utama';
   if (id !== laluan.akhir) scrollTo(0, 0);

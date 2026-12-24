@@ -49,6 +49,7 @@
   <a href="#noise" class="petak-noise"><span><b>Buang Noise</b>Voice over lebih jelas</span><img src="ikon/alat-noise.svg" alt="" width="104" height="104"></a>
   <a href="#invois" class="petak-invois"><span><b>Invoice</b>Buat, simpan, PDF</span><img src="ikon/alat-invois.svg" alt="" width="104" height="104"></a>
   <a href="#berita" class="petak-berita"><i id="u-berita" hidden></i><span><b>Berita</b>Tentang app dalam video</span><img src="ikon/alat-berita.svg" alt="" width="104" height="104"></a>
+  <a href="#balas" class="petak-balas"><span><b>Balas Komen</b>Jawapan siap, tekan salin</span><img src="ikon/alat-balas.svg" alt="" width="104" height="104"></a>
   <a href="#jadual" class="petak-jadual"><i id="u-bil" hidden></i><span><b>Urus Konten</b>Idea hingga siap</span><img src="ikon/alat-jadual.svg" alt="" width="104" height="104"></a>
  </nav>
  <p class="malap">© Setempat 2026</p>
@@ -220,6 +221,18 @@
     </div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih fail lain</button></div>
   </div>
+</section>
+
+<!-- Balas Komen -->
+<section id="balas" class="alat" hidden>
+  <div id="bk-kosong"><p class="besar">Simpan jawapan yang selalu dipakai</p><p class="malap">Susun ikut app, kemudian tekan sekali untuk salin.</p><button type="button" class="btn" id="bk-mula">Tambah app</button><button type="button" class="btn dua" id="bk-importkosong">Import dari Balas Komen</button></div>
+  <div id="bk-alat"><input type="search" id="bk-cari" aria-label="Cari jawapan" placeholder="Cari jawapan" autocomplete="off" enterkeyhint="search"><button type="button" class="ikon-btn" id="bk-import" aria-label="Import atau salin data" title="Import atau salin data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4V18M4 14L8 18L12 14M16 20V6M12.5 9.5L16 6L19.5 9.5"/></svg></button></div>
+  <div id="bk-petak"></div>
+  <div id="bk-satu"><div id="bk-kepala"></div><button type="button" class="btn dua" id="bk-tambah">Tambah jawapan</button></div>
+  <p class="malap" id="bk-tiada" role="status"></p>
+  <ul id="bk-senarai"></ul>
+  <div id="bk-bawah"><button type="button" class="btn" id="bk-hantar"></button><p class="malap" id="bk-nota">Menggantikan semua jawapan dalam keyboard.</p></div>
+  <div id="bk-undur" role="status" hidden></div>
 </section>
 
 <!-- Buang Noise (Auphonic) -->
@@ -629,6 +642,29 @@
   <div id="p-bawah"><p class="malap" id="p-masa" role="status"></p><button type="button" id="p-semak" aria-label="Semak sekarang"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button></div>
   <button type="button" class="btn dua" id="p-tutup">Tutup</button>
 </dialog>
+<dialog id="bk-dapp" class="lembar" aria-labelledby="bk-kepalaapp"><form id="bk-borangapp" novalidate>
+  <div class="kepala-borang"><h2 id="bk-kepalaapp"></h2><button type="button" class="ikon-btn" id="bk-atasapp" aria-label="Letak paling atas" title="Letak paling atas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5H19M12 20V9M7 13.5L12 8.5L17 13.5"/></svg></button><button type="button" class="ikon-btn buang" id="bk-padamapp" aria-label="Padam app ini" title="Padam app ini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4.5H15V7M6.5 7L7.5 20H16.5L17.5 7M10.3 11V16M13.7 11V16"/></svg></button></div>
+  <div><label class="medan">Nama app<span><input id="bk-nama" type="text" maxlength="40" autocomplete="off" placeholder="Contoh: TNG eWallet"></span></label><div class="r-cip" id="bk-cip" role="group" aria-label="App dalam Referral"></div></div>
+  <div class="w-barisikon"><span id="bk-ikonkini"></span><button type="button" class="ikon-btn" id="bk-cariikon" aria-label="Cari ikon" title="Cari ikon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4A6.5 6.5 0 1 1 10.5 17A6.5 6.5 0 1 1 10.5 4ZM15.3 15.3L20.5 20.5"/></svg></button><button type="button" class="ikon-btn" id="bk-muat" aria-label="Muat naik" title="Muat naik"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4.5M7.5 9L12 4.5L16.5 9M4.5 15V18A1.5 1.5 0 0 0 6 19.5H18A1.5 1.5 0 0 0 19.5 18V15"/></svg></button><input type="file" id="bk-fail" accept="image/*" hidden><label id="bk-labelwarna">Warna<input type="color" id="bk-warna"></label></div>
+  <p class="malap" id="bk-status" role="status"></p><div id="bk-hasil" role="group" aria-label="Pilih ikon"></div>
+  <p class="salah" id="bk-salah" role="alert" hidden></p>
+  <div class="berdua"><button type="button" class="btn dua" id="bk-batalapp">Batal</button><button type="submit" class="btn">Simpan</button></div>
+</form></dialog>
+<dialog id="bk-djawab" class="lembar" aria-labelledby="bk-kepalajawab"><form id="bk-borangjawab" novalidate>
+  <div class="kepala-borang"><h2 id="bk-kepalajawab"></h2><button type="button" class="ikon-btn" id="bk-atasjawab" aria-label="Letak paling atas" title="Letak paling atas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5H19M12 20V9M7 13.5L12 8.5L17 13.5"/></svg></button><button type="button" class="ikon-btn buang" id="bk-padamjawab" aria-label="Padam jawapan ini" title="Padam jawapan ini"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4.5H15V7M6.5 7L7.5 20H16.5L17.5 7M10.3 11V16M13.7 11V16"/></svg></button></div>
+  <label class="medan">Jawapan<textarea id="bk-isi" rows="5" maxlength="2000"></textarea></label>
+  <label class="medan">App<select id="bk-app"></select></label>
+  <p class="salah" id="bk-salahjawab" role="alert" hidden></p>
+  <div class="berdua"><button type="button" class="btn dua" id="bk-bataljawab">Batal</button><button type="submit" class="btn">Simpan</button></div>
+</form></dialog>
+<dialog id="bk-dmasuk" class="lembar" aria-labelledby="bk-kepalamasuk"><form id="bk-borangmasuk" novalidate>
+  <h2 id="bk-kepalamasuk">Import dari Balas Komen</h2>
+  <p class="malap">Buka app Balas Komen, tekan Sandaran, salin, kemudian tampal di sini. Jawapan yang sudah ada tak dipadam.</p>
+  <label class="medan">Data Balas Komen<textarea id="bk-tampal" rows="4" autocapitalize="off" autocomplete="off" spellcheck="false"></textarea></label>
+  <p class="salah" id="bk-salahmasuk" role="alert" hidden></p>
+  <div class="berdua"><button type="button" class="btn dua" id="bk-batalmasuk">Batal</button><button type="submit" class="btn">Import</button></div>
+  <button type="button" class="pautan" id="bk-salindata">Salin data dari Setempat</button>
+</form></dialog>
 <dialog id="g-dialog" class="lembar" aria-labelledby="g-kepala">
   <div id="g-atas"></div>
   <div id="g-isi">

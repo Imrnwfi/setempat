@@ -7,9 +7,9 @@ const id = (a) => a.getAttribute('href').slice(1), ASAL = petak().map(id);
 const dalamMod = () => document.body.classList.contains('menyusun');
 let susunan = petak(), seret = null, masa = 0, mula = null, sudah = false;
 
-/** Dengan 16 petak, petak terakhir menjadi satu baris penuh. Dengan 14 petak, petak terakhir selebar dua lajur supaya ia memenuhi grid 3 x 5 dan 5 x 3. Semasa menyeret hanya `order` berubah, supaya sentuhan tak terputus. */
-function letak() { susunan.forEach((a, i) => { a.style.order = i; a.classList.toggle('lebar', susunan.length % 15 === 14 && i === susunan.length - 1); a.classList.toggle('penuh', susunan.length % 15 === 1 && i === susunan.length - 1); }); }
-function ikut(senarai) { const peta = new Map(petak().map((a) => [id(a), a])); susunan = [...new Set([...senarai.filter((k) => peta.has(k)), ...ASAL])]; if (senarai.length && !senarai.includes('berita')) { const i = susunan.indexOf('jadual'); susunan.splice(susunan.indexOf('berita'), 1); susunan.splice(i, 0, 'berita'); } susunan = susunan.map((k) => peta.get(k)); nav.append(...susunan); letak(); }
+/** Dengan 17 petak, petak terakhir selebar dua lajur. Dengan 14 petak, petak terakhir selebar dua lajur supaya ia memenuhi grid 3 x 5 dan 5 x 3. Semasa menyeret hanya `order` berubah, supaya sentuhan tak terputus. */
+function letak() { susunan.forEach((a, i) => { a.style.order = i; a.classList.toggle('lebar', [14, 17].includes(susunan.length) && i === susunan.length - 1); a.classList.toggle('penuh', susunan.length % 15 === 1 && i === susunan.length - 1); }); }
+function ikut(senarai) { const peta = new Map(petak().map((a) => [id(a), a])); susunan = [...new Set([...senarai.filter((k) => peta.has(k)), ...ASAL])]; if (senarai.length && !senarai.includes('berita')) { const i = susunan.indexOf('jadual'); susunan.splice(susunan.indexOf('berita'), 1); susunan.splice(i, 0, 'berita'); } if (senarai.length && !senarai.includes('balas')) { susunan.splice(susunan.indexOf('balas'), 1); susunan.splice(-1, 0, 'balas'); } susunan = susunan.map((k) => peta.get(k)); nav.append(...susunan); letak(); }
 function simpan() {
   nav.append(...susunan); const k = susunan.map(id);
   try { if (k.join() === ASAL.join() && !localStorage.getItem(KUNCI)) return; localStorage.setItem(KUNCI, JSON.stringify(k)); } catch { /* simpanan disekat */ }

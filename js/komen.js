@@ -2,6 +2,7 @@
 import { bahasa, t as tr } from './bahasa.js';
 import { $, bukaBorang, RalatPengguna } from './util.js';
 import { masukSisi, susunLembut } from './gerakan.js';
+import { siapUntuk } from './balas.js';
 import { salin } from './tag.js';
 import { bukaYouTube, dataKomen, dataVideo, kunciYouTube } from './youtube.js';
 
@@ -69,11 +70,11 @@ function tanda(x, j) { const d = objek(SELESAI), kini = Date.now(); for (const i
 const lepas = (t) => { const n = Math.floor((Date.now() - t) / 864e5); return n < 1 ? tr('hari ini') : n === 1 ? tr('semalam') : n < 60 ? tr('{0} hari lepas', n) : tr('{0} bulan lepas', Math.round(n / 30)); };
 let dibalas = null; // id komen yang ruang balasnya sedang dibuka
 function ruangBalas(x) {
-  const c = jawapanSerupa(x.teks, pasangan()), kotak = buat('textarea', { rows: 3, maxLength: 2000, value: c[0] || '', placeholder: tr('Tulis jawapan. App ingat untuk soalan serupa nanti.'), ariaLabel: tr('Jawapan') }), b = buat('button', { type: 'button', className: 'btn', disabled: !c.length }, tr('Salin dan buka komen'));
+  const dulu = jawapanSerupa(x.teks, pasangan()), c = [...new Set([...dulu, ...siapUntuk(x.teks, x.tajuk)])], kotak = buat('textarea', { rows: 3, maxLength: 2000, value: c[0] || '', placeholder: tr('Tulis jawapan. App ingat untuk soalan serupa nanti.'), ariaLabel: tr('Jawapan') }), b = buat('button', { type: 'button', className: 'btn', disabled: !c.length }, tr('Salin dan buka komen'));
   kotak.oninput = () => { b.disabled = !kotak.value.trim(); for (const y of cip) y.ariaPressed = String(y.teks === kotak.value); };
   const cip = c.length > 1 ? c.map((j, i) => Object.assign(buat('button', { type: 'button', ariaPressed: String(!i), onclick: () => { kotak.value = j; kotak.oninput(); } }, tr('Jawapan {0}', i + 1)), { teks: j })) : [];
   b.onclick = async () => { const j = kotak.value.trim(), buka = pautan(x); if (!j) return; if (!await salin(j)) { b.textContent = tr('Tak dapat disalin'); return; } ingatJawapan(x, j); dibalas = null; window.open(buka, '_blank', 'noopener'); papar(); };
-  return buat('div', { className: 'ko-balas' }, c.length > 0 && buat('small', {}, tr('Daripada jawapan awak sebelum ini')), cip.length > 0 && buat('span', { className: 'ko-cip' }, ...cip), kotak, b);
+  return buat('div', { className: 'ko-balas' }, c.length > 0 && buat('small', {}, dulu.length ? tr('Daripada jawapan awak sebelum ini') : tr('Daripada Balas Komen')), cip.length > 0 && buat('span', { className: 'ko-cip' }, ...cip), kotak, b);
 }
 const pautan = (x) => `https://www.youtube.com/watch?v=${encodeURIComponent(x.v)}&lc=${encodeURIComponent(x.id)}`;
 function kad(x) {

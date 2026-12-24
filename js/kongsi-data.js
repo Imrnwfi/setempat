@@ -7,7 +7,7 @@ import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { dari64, ke64, naikAset, turunAset } from './selaras.js';
 
 export const TETAPAN = ['thumbnail-default', 'poster-default', 'templat-app', 'poster-susunan', 'warna-terkini', 'huraian-tetap', 'tag-saluran', 'auphonic-tetapan', 'susunan-utama', 'jadual-ikon', 'telegram', 'hari-upload', 'suara-ai', 'huraian-draf', 'skrip'].map((k) => `setempat-${k}`);
-export const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist', 'setempat-ikon-kategori', 'setempat-skrip-senarai', 'setempat-suara-skrip', 'setempat-paid', 'setempat-syarikat', 'setempat-komen-selesai', 'setempat-betul', 'setempat-jawapan', 'setempat-berita-atur']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
+export const JADUAL = ['setempat-jadual', 'setempat-trend', 'setempat-reward', 'setempat-playlist', 'setempat-ikon-kategori', 'setempat-skrip-senarai', 'setempat-suara-skrip', 'setempat-paid', 'setempat-syarikat', 'setempat-komen-selesai', 'setempat-betul', 'setempat-jawapan', 'setempat-berita-atur', 'setempat-balas']; TETAPAN.push(...JADUAL); // senarai berkunci, digabung satu rekod demi satu rekod
 const SAMBUNGAN = ['setempat-ai', 'setempat-youtube-key', 'setempat-auphonic-key'], SUIS = 'setempat-selaras-kunci', DRAFTEKS = ['setempat-huraian-draf', 'setempat-skrip'];
 const REKOD = 'setempat-selaras-tetapan', KEDAI = ['templat', 'ikon', 'sejarah', 'draf'], SEJARAH = 'setempat-views-sejarah';
 const baca = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
