@@ -849,3 +849,4 @@ html:has(body[data-alat=jadual] #j-trend:not([hidden]) #r-ada:not([hidden])):has
 @media (max-width:859px){.petak-petak:has(a:nth-child(17)){grid-template-rows:repeat(6,minmax(58px,1fr))}.petak-petak a.lebar img{right:12px}}
 .bk-teks{position:relative}.bk-teks>.semak{position:absolute;right:6px;bottom:10px;margin:0;color:var(--naik)}
 #bk-kotakauto{max-width:520px;margin:4px auto 0;min-height:50px;text-align:left}#bk-kotakauto small{margin:0;font-size:14px}#balas:not([hidden]):has(#bk-bawah:not([hidden])){padding-bottom:calc(156px + env(safe-area-inset-bottom))}
+.bk-kotak,#bk-kepala{box-shadow:inset 0 0 0 1.5px light-dark(rgb(0 0 0/.13),rgb(255 255 255/.18))}:is(.bk-kotak,#bk-kepala) img.w-ikon{background:none}

@@ -142,18 +142,26 @@ async function gambarTerus(url) { // 'reload': salinan cache tanpa pengepala COR
   const u = URL.createObjectURL(b); try { return await kecilIkon(u); } finally { URL.revokeObjectURL(u); }
 }
 /** App tanpa ikon: guna ikon Referral yang senama, atau ikon rasmi dari App Store. Dicuba sekali setiap kali Setempat dibuka. */
+// Petak yang bukan app: lukisan sendiri. Warna kotak dikekalkan.
+const LUKISAN = {
+  'tutorial': '<rect x="8" y="16" width="84" height="60" rx="13" fill="#59301F"/><path d="M41 31L64 46L41 61Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/><path d="M32 89H68" stroke="#59301F" stroke-width="9" stroke-linecap="round"/>',
+  'kewangan': '<g stroke="#59301F" stroke-width="5" stroke-linejoin="round"><path d="M12 66V79A32 13 0 0 0 76 79V66Z" fill="#C98A12"/><ellipse cx="44" cy="66" rx="32" ry="13" fill="#FFC94D"/><path d="M12 47V60A32 13 0 0 0 76 60V47Z" fill="#C98A12"/><ellipse cx="44" cy="47" rx="32" ry="13" fill="#FFC94D"/><path d="M12 28V41A32 13 0 0 0 76 41V28Z" fill="#C98A12"/><ellipse cx="44" cy="28" rx="32" ry="13" fill="#FFC94D"/></g><circle cx="74" cy="66" r="21" fill="#4E9B5B" stroke="#59301F" stroke-width="5"/><path d="M74 56V76M64 66H84" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>',
+  'terima kasih': '<path d="M20 10H80A13 13 0 0 1 93 23V61A13 13 0 0 1 80 74H48L26 92V74H20A13 13 0 0 1 7 61V23A13 13 0 0 1 20 10Z" fill="#FFFFFF"/><path d="M50 62C36 53 29 46 29 37A11 11 0 0 1 50 32A11 11 0 0 1 71 37C71 46 64 53 50 62Z" fill="#F0463C"/>',
+  'awas scam': '<path d="M50 6L88 19V47C88 70 72 86 50 95C28 86 12 70 12 47V19Z" fill="#FFC94D"/><path d="M50 29V54" stroke="#59301F" stroke-width="11" stroke-linecap="round"/><circle cx="50" cy="73" r="6.500" fill="#59301F"/>',
+};
+const lukis = (nama) => { const k = nama.trim().toLowerCase(); return Object.hasOwn(LUKISAN, k) ? kecilIkon(`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 100 100">${LUKISAN[k]}</svg>`)}`).catch(() => '') : ''; };
 const gagalIkon = [], dicuba = new Set(); let sedangIsi = false;
 async function lengkapIkon() {
   if (sedangIsi) return; sedangIsi = true;
   for (let i = 0; i < 40; i++) {
     const a = senaraiApp().find(([id, x]) => !x.ikon && !dicuba.has(id + x.nama)); if (!a) break; const [id, x] = a; dicuba.add(id + x.nama); let baru = objek(REWARD)[x.nama.toLowerCase()]?.ikon; if (!IKONSAH.test(baru)) baru = '';
-    const n = nomborKedai(x.nama, x.l);
+    const lukisan = baru ? '' : await lukis(x.nama); baru ||= lukisan; const n = nomborKedai(x.nama, x.l);
     if (!baru && n && navigator.onLine) {
       try { const [p] = await kedaiTerus(`lookup?country=my&id=${n}`); if (p) baru = await gambarTerus(p.url); } catch (e) { console.warn('ikon terus', e); }
       if (!baru && adaPenghubung()) try { const p = (await ikonApp({ link: linkKedai(n) })).ikon.find((z) => z.pasti); if (p) baru = await ikonDaripada(p.url); } catch (e) { console.warn('ikon auto', e); }
       if (!baru) gagalIkon.push(id + x.nama);
     }
-    if (!baru) continue; const w = x.l?.own ? '' : await warnaLogo(baru).catch(() => ''), kini = objek(BALAS)[id];
+    if (!baru) continue; const w = x.l?.own || lukisan ? '' : await warnaLogo(baru).catch(() => ''), kini = objek(BALAS)[id];
     if (kini && !kini.padam && !kini.ikon && kini.nama === x.nama) { tahan = true; tulis({ [id]: { ...kini, ikon: baru, warna: w || kini.warna } }); } // tahan: tiada sentuhan pengguna, jadi app Balas Komen tak dibuka
   }
   for (const k of gagalIkon.splice(0)) dicuba.delete(k); sedangIsi = false; // yang gagal dicuba lagi bila Balas Komen dibuka semula
