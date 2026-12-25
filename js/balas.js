@@ -131,19 +131,32 @@ $('bk-cari').oninput = papar;
 /* ---------- Borang app ---------- */
 // Nombor app rasmi di App Store Malaysia, untuk ikon. STR tiada app sendiri, jadi ia guna ikon MyTax (LHDN).
 const KEDAI = { 'shopee': 959841113, 'myjpj': 6443821311, 'myasnb': 1456333347, 'mae': 1481028763, 'setel': 1441424081, 'tng ewallet': 1344696702, 'shopeepay': 6497068994, 'tabung haji': 1497670808, 'kwsp i-akaun': 1660153573, 'celcomdigi': 6482219793, 'bimb mobile': 6670779902, 'aeon bank': 6469771768, 'boost': 1235987570, 'mydigital id': 1435289143, 'mykasih': 6475543947, 'mybsn': 6449446936, 'hotlink': 920042643, 'cimb octo': 1591184221, 'wise': 612261027, 'myptptn': 1601433091, 'easybook': 668514565, 'lalamove': 735701965, 'rhb': 1440953606, 'wahed': 1440724971, str: 1632195676, mytax: 1632195676, lhdn: 1632195676 };
-const nomborKedai = (nama, l) => { const k = nama.trim().toLowerCase(); return Number(l?.store) || (Object.hasOwn(KEDAI, k) ? KEDAI[k] : 0); }, linkKedai = (n) => `https://apps.apple.com/my/app/id${n}`;
+const nomborKedai = (nama, l) => { const k = nama.trim().toLowerCase(); return Number(l?.store) || (Object.hasOwn(KEDAI, k) ? KEDAI[k] : /\b(str|lhdn|mytax)\b/.test(k) ? KEDAI.str : 0); }, linkKedai = (n) => `https://apps.apple.com/my/app/id${n}`;
+/** App Store membenarkan pelayar membacanya terus, jadi ikon tak perlukan Cloudflare. */
+async function kedaiTerus(tanya) {
+  const r = await fetch(`https://itunes.apple.com/${tanya}`, { signal: AbortSignal.timeout(12000), credentials: 'omit' }); if (!r.ok) throw new Error(`App Store ${r.status}`);
+  return ((await r.json()).results || []).filter((a) => /^https:\/\/[\w.-]+\.mzstatic\.com\//.test(a.artworkUrl100 || '')).map((a) => ({ nama: String(a.trackName || '').slice(0, 60), url: a.artworkUrl100 }));
+}
+async function gambarTerus(url) { // 'reload': salinan cache tanpa pengepala CORS akan ditolak
+  const r = await fetch(url, { cache: 'reload', signal: AbortSignal.timeout(12000), credentials: 'omit' }), b = await r.blob(); if (!r.ok || !b.type.startsWith('image/')) throw new Error(`gambar ${r.status}`);
+  const u = URL.createObjectURL(b); try { return await kecilIkon(u); } finally { URL.revokeObjectURL(u); }
+}
 /** App tanpa ikon: guna ikon Referral yang senama, atau ikon rasmi dari App Store. Dicuba sekali setiap kali Setempat dibuka. */
-const dicuba = new Set(); let sedangIsi = false;
+const gagalIkon = [], dicuba = new Set(); let sedangIsi = false;
 async function lengkapIkon() {
   if (sedangIsi) return; sedangIsi = true;
   for (let i = 0; i < 40; i++) {
     const a = senaraiApp().find(([id, x]) => !x.ikon && !dicuba.has(id + x.nama)); if (!a) break; const [id, x] = a; dicuba.add(id + x.nama); let baru = objek(REWARD)[x.nama.toLowerCase()]?.ikon; if (!IKONSAH.test(baru)) baru = '';
     const n = nomborKedai(x.nama, x.l);
-    if (!baru && n && adaPenghubung() && navigator.onLine) try { const p = (await ikonApp({ link: linkKedai(n) })).ikon.find((z) => z.pasti); if (p) baru = await ikonDaripada(p.url); } catch (e) { console.warn('ikon auto', e); }
+    if (!baru && n && navigator.onLine) {
+      try { const [p] = await kedaiTerus(`lookup?country=my&id=${n}`); if (p) baru = await gambarTerus(p.url); } catch (e) { console.warn('ikon terus', e); }
+      if (!baru && adaPenghubung()) try { const p = (await ikonApp({ link: linkKedai(n) })).ikon.find((z) => z.pasti); if (p) baru = await ikonDaripada(p.url); } catch (e) { console.warn('ikon auto', e); }
+      if (!baru) gagalIkon.push(id + x.nama);
+    }
     if (!baru) continue; const w = x.l?.own ? '' : await warnaLogo(baru).catch(() => ''), kini = objek(BALAS)[id];
     if (kini && !kini.padam && !kini.ikon && kini.nama === x.nama) { tahan = true; tulis({ [id]: { ...kini, ikon: baru, warna: w || kini.warna } }); } // tahan: tiada sentuhan pengguna, jadi app Balas Komen tak dibuka
   }
-  sedangIsi = false;
+  for (const k of gagalIkon.splice(0)) dicuba.delete(k); sedangIsi = false; // yang gagal dicuba lagi bila Balas Komen dibuka semula
 }
 let appKini = '', ikon = '', warnaIkut = true, noCari = 0; const status = (t) => { $('bk-status').textContent = t; $('bk-status').hidden = !t; }, salah = (e, t) => { e.textContent = t; e.hidden = !t; };
 const paparIkon = () => { $('bk-ikonkini').replaceChildren(jubin($('bk-nama').value, ikon)); for (const b of $('bk-hasil').children) b.setAttribute('aria-pressed', b.ikon === ikon); };
@@ -164,11 +177,14 @@ function bukaApp(id = '') {
 }
 const tamat = () => { $('bk-cariikon').disabled = false; rupaIkon($('bk-cariikon'), tr('Cari ikon')); };
 $('bk-cariikon').onclick = async () => {
-  const nama = $('bk-nama').value.trim(); if (!nama) { salah($('bk-salah'), tr('Tulis nama app dahulu.')); $('bk-nama').focus(); return; } if (!adaPenghubung()) { status(tr('Sambungkan Cloudflare dalam Tetapan dahulu, atau muat naik ikon sendiri.')); return; }
+  const nama = $('bk-nama').value.trim(); if (!nama) { salah($('bk-salah'), tr('Tulis nama app dahulu.')); $('bk-nama').focus(); return; }
   const no = ++noCari, kotak = $('bk-hasil'); let n = 0, gagal = false; $('bk-cariikon').disabled = true; rupaIkon($('bk-cariikon'), tr('Cari ikon'), tr('Mencari ikon')); status(''); kotak.replaceChildren();
   try {
-    const kedai = nomborKedai(nama), h = kedai ? await ikonApp({ link: linkKedai(kedai) }) : await ikonApp({ nama }); if (kedai && !h.ikon.length) h.ikon = (await ikonApp({ nama })).ikon; gagal = h.sebab.length > 0;
-    await Promise.all(h.ikon.map(async (x) => { let i; try { i = await ikonDaripada(x.url); } catch (e) { console.warn('gambar ikon', e); return; } if (no !== noCari) return; n++; const b = buat('button', { type: 'button', onclick: () => pakaiIkon(i) }, buat('img', { src: i, alt: '' }), buat('span', {}, x.nama)); b.ikon = i; kotak.append(b); }));
+    const kedai = nomborKedai(nama); let h, terus = true;
+    try { let a = kedai ? await kedaiTerus(`lookup?country=my&id=${kedai}`) : []; if (!a.length) a = await kedaiTerus(`search?${new URLSearchParams({ term: nama, country: 'my', entity: 'software', limit: 6 })}`); h = { ikon: a, sebab: [] }; }
+    catch (e) { if (!adaPenghubung()) throw e; terus = false; h = await ikonApp(kedai ? { link: linkKedai(kedai) } : { nama }); }
+    gagal = h.sebab.length > 0;
+    await Promise.all(h.ikon.map(async (x) => { let i; try { i = await (terus ? gambarTerus(x.url) : ikonDaripada(x.url)); } catch (e) { console.warn('gambar ikon', e); return; } if (no !== noCari) return; n++; const b = buat('button', { type: 'button', onclick: () => pakaiIkon(i) }, buat('img', { src: i, alt: '' }), buat('span', {}, x.nama)); b.ikon = i; kotak.append(b); }));
   } catch (e) { console.warn('ikon', e); gagal = true; }
   if (no !== noCari) return; tamat(); status(n ? tr('Tekan ikon yang betul.') : gagal ? tr('Ikon tak dapat dicari sekarang. Cuba lagi, atau muat naik sendiri.') : tr('Tiada ikon dijumpai. Cuba nama penuh app, atau muat naik sendiri.'));
 };
