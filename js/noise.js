@@ -1,5 +1,6 @@
 // Buang Noise: satu-satunya alat yang menghantar fail keluar. Audio dihantar ke Auphonic menggunakan API key pengguna sendiri.
 // Dokumen API: https://auphonic.com/help/api/
+import { pasangBalik } from './balik.js';
 import { t as tr } from './bahasa.js';
 import { $, RalatPengguna, keadaan, tunjukRalat, namaAsas, bersihNama, muatTurun, nombor } from './util.js';
 import { adaPenghubung, audioAuphonic } from './carian.js';
@@ -128,9 +129,9 @@ async function tungguHasil(uuid, nama, isyarat) {
 }
 $('a-batal').onclick = () => { henti?.abort(); henti = null; keadaan(seksyen, fail ? 'kemas' : 'mula'); segarSambung(); };
 const kerjaLama = () => { const k = objek(TUNGGU); return k.uuid && Date.now() - k.masa < 7 * 864e5 ? k : null; };
-function segarSambung() { const k = kunci && kerjaLama(); $('a-sambung').hidden = !k; if (k) $('a-namasambung').textContent = k.nama; }
+function segarSambung() { const k = kunci && kerjaLama(); $('a-sambung').hidden = !k || seksyen.dataset.tahan === 'kerja'; if (k) $('a-namasambung').textContent = k.nama; }
 $('a-teruskan').onclick = async () => {
-  const k = kerjaLama(); if (!k) return; const kerja = henti = new AbortController(); keadaan(seksyen, 'kerja');
+  const k = kerjaLama(); if (!k) return; henti?.abort(); const kerja = henti = new AbortController(); keadaan(seksyen, 'kerja');
   try { await tungguHasil(k.uuid, k.nama, kerja.signal); } catch (e) { gagal(e, kerja.signal); } finally { if (henti === kerja) henti = null; }
 };
 $('a-lupakan').onclick = () => { tulis(TUNGGU, ''); segarSambung(); };
@@ -175,5 +176,6 @@ $('a-turun').onclick = $('a-turun2').onclick = () => {
 
 /** Terima rakaman daripada Rakam Suara. Jika akaun belum disambung, audio dibuka selepas itu. */
 export function terimaAudio(f) { if (kunci) bukaAudio(f); else { lepas(); tunda = f; keadaan(seksyen, 'mula'); segarMula(); } }
+pasangBalik(['noise'], seksyen, () => { mainan.berhenti(); return false; });
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. */
 export function modNoise(buka) { if (!buka) { mainan.berhenti(); return; } segarMula(); segarSambung(); if (kunci && !akaun) muatAkaun(); }

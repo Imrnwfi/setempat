@@ -1,4 +1,5 @@
 // Auto Sensor: baca teks dalam screenshot, tandakan maklumat peribadi, kemudian kaburkan atau buang.
+import { pasangBalik } from './balik.js';
 import { t as tr } from './bahasa.js';
 import { dedah } from './gerakan.js';
 import { $, RalatPengguna, keadaan, tunjukRalat, namaAsas, muatTurun, keBlob } from './util.js';
@@ -54,7 +55,7 @@ function status(t, nota, maju) { $('s-status').textContent = t; $('s-nota').text
 export async function bukaSensor(f) {
   if (iaVideo(f)) { henti?.abort(); bukaSensorVideo(f); return; }
   batalVideo(); seksyen.dataset.fail = 'gambar'; henti?.abort(); const kerja = henti = new AbortController(), { signal } = kerja;
-  const dulu = seksyen.dataset.keadaan === 'hasil' ? 'hasil' : 'mula'; // dipulangkan jika crop dibatalkan
+  const dulu = seksyen.dataset.keadaan === 'hasil' || seksyen.dataset.tahan === 'hasil' ? 'hasil' : 'mula'; // dipulangkan jika crop dibatalkan
   status(tr('Membuka fail'), '', null); keadaan(seksyen, 'kerja');
   try {
     const penuh = await buka(f); signal.throwIfAborted();
@@ -191,3 +192,4 @@ $('s-turun').onclick = async () => { const h = await hasil(); muatTurun(h.blob, 
 $('s-batal').onclick = () => { if (batalVideo()) return; henti?.abort(); henti = null; keadaan(seksyen, 'mula'); };
 $('s-fail').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) bukaSensor(f); };
 for (const b of seksyen.querySelectorAll('[data-semula]')) b.onclick = () => $(seksyen.dataset.fail === 'video' ? 'sv-fail' : 's-fail').click();
+pasangBalik(['sensor'], seksyen);

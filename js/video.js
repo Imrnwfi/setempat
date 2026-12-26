@@ -1,3 +1,4 @@
+import { pasangBalik } from './balik.js';
 import { t as tr } from './bahasa.js';
 import { $, RalatPengguna, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, namaAsas, nombor, tunjukRalat } from './util.js';
 import { buatZip } from './zip.js';
@@ -95,3 +96,4 @@ for (const r of seksyen.querySelectorAll('input[name=jarak]')) r.onchange = () =
 for (const r of seksyen.querySelectorAll('input[name=format]')) r.onchange = segar;
 // Safari tak boleh menulis WebP: sorokkan pilihan itu.
 { const k = document.createElement('canvas'); k.width = k.height = 1; $('v-webp').hidden = !k.toDataURL('image/webp').startsWith('data:image/webp'); }
+pasangBalik(['video'], seksyen);

@@ -5,6 +5,7 @@ import { $, bersihNama, bukaBorang, keadaan, kekalHidup, muatTurun, RalatPenggun
 import { pasangKongsi } from './kongsi.js';
 import { buangRekod, letakRekod, semua } from './simpanan.js';
 import { terimaAudio } from './noise.js';
+import { pasangBalik } from './balik.js';
 import { aktifSkrip, baris, bukaSenarai, namaSkrip, satuSkrip, simpanSkrip, skripVideo, tarikhMasa, videoSkrip } from './skrip.js';
 import { bukaTelegram, channel, hantarTeks } from './telegram.js';
 
@@ -73,8 +74,9 @@ async function muatRakaman() {
     if (navigator.locks) await navigator.locks.request(`rakam-${sesi}`, { ifAvailable: true }, (l) => l && buatnya()); else await buatnya();
   }
   rakaman.sort((a, b) => b.masa - a.masa); segarLama();
-  if (selamat) { $('k-infolama').textContent = tr('Rakaman yang terputus berjaya diselamatkan, {0}.', jam(selamat.tempoh)); $('k-lama').hidden = false; $('k-buka').onclick = () => { $('k-lama').hidden = true; papar(selamat); }; }
+  if (selamat) tawar(selamat, tr('Rakaman yang terputus berjaya diselamatkan, {0}.', jam(selamat.tempoh)));
 }
+function tawar(r, teks) { $('k-infolama').textContent = teks; $('k-lama').hidden = false; $('k-buka').onclick = () => { $('k-lama').hidden = true; if (rakaman.includes(r)) papar(r); }; }
 export const mb = (n) => `${Math.max(0.1, n / 1048576).toFixed(n < 10485760 ? 1 : 0)} MB`;
 const dialogR = $('k-dialograkaman');
 function segarLama() { $('k-rakaman').textContent = `${tr('Rakaman')} ${rakaman.length}`; $('k-rakaman').hidden = !rakaman.length; }
@@ -100,6 +102,7 @@ $('k-mula').onclick = async () => {
       k.kini.push(data.isi); k.n += data.isi.length; k.kuat = Math.max(k.kuat, data.puncak); if (k.kini.length >= 60) simpanBahagian(k); // kira-kira setiap 5 saat
       $('k-masa').textContent = jam(k.n / ctx.sampleRate); ombak.tambah(data.puncak);
     };
+    $('k-lama').hidden = true;
     strim.getAudioTracks()[0].onended = () => { if (kerja === k) tamat(); }; // mikrofon diambil app lain atau dicabut
     bacaan.textContent = skrip.value.trim() || tr('Tiada skrip. Cakap sahaja.'); bacaan.classList.toggle('kosong', !skrip.value.trim()); $('k-alatskrip').hidden = !skrip.value.trim();
     $('k-masa').textContent = '0:00'; jeda(false); keadaan(seksyen, 'kerja'); ombak.kosong(); getar(); bacaan.scrollTop = 0; scrollTo(0, 0); hidup = await kekalHidup();
@@ -117,14 +120,16 @@ function simpanBahagian(k) {
   if (!k.kini.length) return; const b = new Blob(k.kini), n = k.bahagian.push(b); k.kini = [];
   k.tulis = k.tulis.then(() => letakRekod('rakaman', { id: `${SEMENTARA}${k.sesi}~${String(n).padStart(6, '0')}`, sesi: k.sesi, kadar: k.ctx.sampleRate, kuat: k.kuat, nama: k.nama, masa: k.masa, blob: b })).catch((e) => console.warn('bahagian', e));
 }
-async function tamat() {
+/** keMula: ditamatkan dengan butang back, jadi kembali ke skrin mula. Rakaman tetap disimpan. */
+async function tamat(keMula) {
   const k = kerja; if (!k) return; kerja = null; hidup(); hidup = () => {};
   k.strim.getTracks().forEach((t) => t.stop()); const kadar = k.ctx.sampleRate; k.ctx.close();
   if (!k.n) { k.lepas(); keadaan(seksyen, 'mula'); salah(tr('Tiada suara dirakam. Cuba lagi.')); return; }
   const r = { id: k.sesi, nama: k.nama, blob: wav([...k.bahagian, ...k.kini], kadar), tempoh: k.n / kadar, kuat: k.kuat, masa: k.masa };
-  papar(r); try { await letakRekod('rakaman', r); rakaman.unshift(r); segarLama(); await k.tulis; await buangBahagian(k.sesi); navigator.storage?.persist?.().catch(() => {}); } catch (e) { console.warn('rakaman', e); $('k-simpan').hidden = false; } k.lepas();
+  if (keMula === true) { keadaan(seksyen, 'mula'); scrollTo(0, 0); } else papar(r);
+  try { await letakRekod('rakaman', r); rakaman.unshift(r); segarLama(); if (keMula === true) tawar(r, tr('Rakaman disimpan, {0}.', jam(r.tempoh))); await k.tulis; await buangBahagian(k.sesi); navigator.storage?.persist?.().catch(() => {}); } catch (e) { console.warn('rakaman', e); if (keMula === true) papar(r); $('k-simpan').hidden = false; } k.lepas();
 }
-$('k-tamat').onclick = tamat;
+$('k-tamat').onclick = () => tamat();
 
 /* ---------- Skrip bergerak ---------- */
 let lalu = 0;
@@ -158,6 +163,8 @@ $('k-buang').onclick = async () => {
 };
 segarLama(); muatRakaman().catch((e) => console.warn('rakaman', e));
 addEventListener('beforeunload', (e) => { if (kerja) e.preventDefault(); });
+
+pasangBalik(['rakam'], seksyen, () => { if (kerja) tamat(true); else $('k-semula').onclick(); return true; }); // rakaman sentiasa disimpan dalam senarai
 
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. Rakaman yang ditinggalkan disimpan, tak dibuang. */
 export function modRakam(buka) { if (buka) { segarKotak(); dispatchEvent(new Event('setempat-ubah')); return; } $('k-main').pause(); tamat(); }

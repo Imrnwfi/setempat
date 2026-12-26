@@ -1,3 +1,4 @@
+import { pasangBalik } from './balik.js';
 import { t as tr } from './bahasa.js';
 import { getar, sapu } from './sentuhan.js';
 import { $, RalatPengguna, bakiMasa, bukaVideo, kekalHidup, keBlob, keMasa, keadaan, muatTurun, nafas, namaAsas, nombor, tunjukRalat } from './util.js';
@@ -238,6 +239,7 @@ async function jalankan(fn) {
 }
 
 let mod = 'gambar';
+pasangBalik(['latar', 'latar-video'], seksyen, (k) => { if (k !== 'kemas') return false; $('l-siap').onclick(); return true; }); // dari berus kembali ke hasil dahulu
 /** Petak gambar dan petak video berkongsi skrin ini. */
 export function modLatar(m) {
   if (m === mod) return;

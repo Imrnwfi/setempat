@@ -1,4 +1,5 @@
 // Suara AI: skrip dijadikan audio oleh ElevenLabs melalui penghubung Cloudflare milik pengguna. API key berada di Cloudflare, bukan dalam app ini.
+import { pasangBalik } from './balik.js';
 import { t as tr } from './bahasa.js';
 import { gelombangFail } from './sentuhan.js';
 import { $, bersihNama, bukaBorang, keadaan, kekalHidup, muatTurun, RalatPengguna, rupaIkon } from './util.js';
@@ -152,6 +153,7 @@ async function jana(t, isyarat, maju) {
   return { pcm, kadar: KADAR, tempoh: n / KADAR, kuat };
 }
 async function jalankan(t, selesai) {
+  if (kerja) { keadaan(seksyen, 'kerja'); return; } // ditinggalkan dengan butang back semasa masih menjana
   if (kerja || !suaraKini() || !t) return; henti(); $('sa-bunyi').pause(); salah(''); mesej(''); const c = kerja = new AbortController(); keadaan(seksyen, 'kerja'); scrollTo(0, 0); const maju = (p) => { $('sa-maju').value = p; $('sa-peratus').textContent = `${Math.round(p * 100)}%`; }; maju(0); const lepas = await kekalHidup();
   try { const h = await jana(t, c.signal, maju); kerja = null; keadaan(seksyen, 'mula'); await selesai(h); bahagian.clear(); tungguTolak(); } catch (e) { kerja = null; keadaan(seksyen, 'mula'); if (!c.signal.aborted) { if (!(e instanceof RalatPengguna)) console.warn(e); salah(e instanceof RalatPengguna ? e.message : tr('Tak menjadi. Cuba lagi.')); } }
   lepas(); segar(); terimaDraf(); if (!$('sa-salah').hidden) $('sa-salah').scrollIntoView({ block: 'center' });
@@ -187,5 +189,6 @@ semua('rakaman').then((s) => { audio = s.filter((x) => x.ai).sort((a, b) => b.ma
 
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && !seksyen.hidden && senarai && !kerja) ambilBaki(); }); // contohnya selepas menambah kredit di laman ElevenLabs
 
+pasangBalik(['suara'], seksyen, (k) => { if (k !== 'hasil') return false; $('sa-semula').onclick(); return true; }); // audio siap ada dalam senarai
 /** Dipanggil setiap kali skrin dibuka atau ditinggalkan. Penjanaan diteruskan walaupun pengguna buka fungsi lain. */
 export function modSuara(buka) { if (buka) { sediakan(); terimaDraf(); dispatchEvent(new Event('setempat-ubah')); return; } hantarDraf(); henti(); $('sa-bunyi').pause(); $('sa-main').pause(); }
