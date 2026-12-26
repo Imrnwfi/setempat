@@ -135,7 +135,7 @@ function kadPapan([id, x]) {
 function geser(luar, kad, id, status) {
   let m = null, dx = 0, sudah = false, masa = 0;
   const henti = () => { clearTimeout(masa); masa = 0; kad.classList.remove('ditekan'); }, lama = () => { henti(); if (sudah) return; sudah = true; m = null; navigator.vibrate?.(15); tanyaPadam(id); };
-  const siap = () => { m = null; kad.classList.add('balik'); kad.style.translate = ''; setTimeout(() => { kad.classList.remove('balik'); luar.classList.remove('kanan', 'kiri'); }, 190); };
+  const siap = () => { m = null; kad.classList.add('j-lepas'); kad.style.translate = ''; setTimeout(() => { kad.classList.remove('j-lepas'); luar.classList.remove('kanan', 'kiri'); }, 190); };
   kad.onpointerdown = (e) => { sudah = false; if (!e.button) { m = [e.clientX, e.clientY]; dx = 0; kad.classList.add('ditekan'); masa = setTimeout(lama, 500); } };
   kad.onpointermove = (e) => {
     if (!m) return; if (masa && Math.hypot(e.clientX - m[0], e.clientY - m[1]) > 10) henti(); const x = e.clientX - m[0]; if (!sudah && (Math.abs(x) < 12 || Math.abs(x) < Math.abs(e.clientY - m[1]))) return;
