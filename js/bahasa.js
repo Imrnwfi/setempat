@@ -1057,7 +1057,7 @@ const KAMUS = {
   'Import': 'Import',
   'Salin data dari Setempat': 'Copy data from Setempat',
   'Ubah jawapan': 'Edit reply',
-  'Tekan jawapan untuk salin.': 'Tap a reply to copy it.',
+  'Tekan untuk salin. Tekan lama dan seret untuk susun.': 'Tap to copy. Press and hold, then drag to reorder.',
   'Belum ada jawapan untuk app ini.': 'No replies for this app yet.',
   'Tiada jawapan yang sepadan.': 'No matching replies.',
   '{0} jawapan': '{0} replies',

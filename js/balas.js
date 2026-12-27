@@ -3,6 +3,7 @@ import { t as tr } from './bahasa.js';
 import { $, bukaBorang, perluPetua, rupaIkon, sudahPetua } from './util.js';
 import { getar } from './sentuhan.js';
 import { salin } from './tag.js';
+import { pasangSeret, sedangSeret } from './seret.js';
 import { adaPenghubung, ikonApp, IKONSAH } from './carian.js';
 import { ikonDaripada, jubin, kecilIkon } from './trend.js';
 
@@ -24,6 +25,17 @@ const susunU = (a, b) => (a[1].u || 0) - (b[1].u || 0) || (a[0] < b[0] ? -1 : 1)
 const senaraiApp = (d = objek(BALAS)) => Object.entries(d).filter(([, x]) => x?.j === 'a' && !x.padam).sort(susunU);
 /** Jawapan yang appnya sudah tiada (dipadam di device lain) masih ditunjukkan, di bawah app pertama. */
 const jawapanApp = (id, d = objek(BALAS)) => { const pertama = senaraiApp(d)[0]?.[0]; return Object.entries(d).filter(([, x]) => x?.j === 'b' && !x.padam && (x.app === id || (id === pertama && (d[x.app]?.j !== 'a' || d[x.app].padam)))).sort(susunU); };
+// GUNA (diselaraskan): id jawapan -> { n, m }. n: markah guna. Jawapan bermarkah tinggi naik ke atas; seri ikut susunan pengguna (u).
+// Susunan `u` tak berubah bila jawapan disalin, jadi keyboard tak perlu dihantar semula setiap kali.
+const GUNA = 'setempat-balas-guna', markah = (g, id) => Number(g[id]?.n) || 0;
+const ikutGuna = (s, g = objek(GUNA)) => s.map((x, i) => [x, markah(g, x[0]), i]).sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(([x]) => x);
+const tulisGuna = (g) => { try { localStorage.setItem(GUNA, JSON.stringify(g)); } catch { /* ruang penuh: susunan sahaja terjejas */ } };
+function catatGuna(id) { const g = objek(GUNA); g[id] = { n: markah(g, id) + 1, m: cap(g[id]) }; tulisGuna(g); dispatchEvent(new Event('setempat-ubah')); }
+/** Susunan yang diseret menjadi titik mula baharu: 10, 8, 6, 4, 2, 0, 0. Jadi satu dua kali guna tak terus merosakkannya, tetapi jawapan yang kerap dipakai tetap naik. */
+function susunJawapan(app, id) {
+  const d = objek(BALAS), g = objek(GUNA); id.forEach((k, i) => { g[k] = { n: Math.max(0, 10 - 2 * i), m: cap(g[k]) }; });
+  tulisGuna(g); return tulis({ ...Object.fromEntries(id.map((k, i) => [k, { ...d[k], u: i }])), ...(d[app]?.j === 'a' && { [app]: { ...d[app], s: Date.now() } }) }); // s: masa disusun, supaya keyboard tahu susunan ini baharu
+}
 /** Tulis perubahan { id: rekod baharu }. Memulangkan fungsi undur, atau null jika ruang penuh. */
 function tulis(ubah) {
   const d = objek(BALAS), dulu = {}; for (const [id, x] of Object.entries(ubah)) { dulu[id] = d[id]; d[id] = { ...x, m: cap(d[id]) }; }
@@ -62,7 +74,7 @@ function masukkan(h) {
 }
 function keKeyboard(ikon = (x) => x.ikon) {
   const d = objek(BALAS), app = senaraiApp(d);
-  return { v: 2, tiles: app.map(([id, x]) => ({ ...x.l, id, name: x.nama, color: x.warna, icon: ikon(x) || '' })), replies: app.flatMap(([id]) => jawapanApp(id, d).map(([k, x]) => ({ id: k, text: x.teks, tile: id }))) };
+  return { v: 2, tiles: app.map(([id, x]) => ({ ...x.l, ...(x.s && { order: x.s }), id, name: x.nama, color: x.warna, icon: ikon(x) || '' })), replies: app.flatMap(([id]) => jawapanApp(id, d).map(([k, x]) => ({ id: k, text: x.teks, tile: id }))) };
 }
 const ke64url = (o) => { const b = new TextEncoder().encode(JSON.stringify(o)); let s = ''; for (let i = 0; i < b.length; i += 8192) s += String.fromCharCode(...b.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
 // KUNCI (device ini sahaja, tak diselaraskan dan tak masuk salinan): app Balas Komen 1.8 ke atas ingat kunci ini bila pengguna pilih "Sentiasa", supaya hantaran seterusnya tak ditanya lagi.
@@ -73,8 +85,8 @@ async function kecilkan(src, n) { const i = new Image(); i.src = src; await i.de
 // HANTAR (device ini sahaja): tanda senarai terakhir yang dihantar. Keyboard tak boleh membaca data Setempat sendiri, jadi setiap perubahan perlu dihantar.
 const HANTAR = 'setempat-balas-hantar', tandaSenarai = () => { const t = JSON.stringify(keKeyboard()); let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return `${t.length}-${h}`; };
 // AUTO (device ini sahaja): buka app Balas Komen sebaik sahaja perubahan disimpan. App baharu yang belum ada jawapan tak dihantar.
-const AUTO = 'setempat-balas-auto'; let tahan = false, tundaAuto = 0;
-function hantarAuto() { const skip = tahan; tahan = false; if (skip || !android || localStorage.getItem(AUTO) !== '1') return; clearTimeout(tundaAuto); tundaAuto = setTimeout(() => { if (keKeyboard().replies.length && localStorage.getItem(HANTAR) !== tandaSenarai()) hantar(); }, 60); }
+const AUTO = 'setempat-balas-auto'; let tahan = false, tundaAuto = 0, lengah = 60;
+function hantarAuto() { const skip = tahan; tahan = false; if (skip || !android || localStorage.getItem(AUTO) !== '1') return; clearTimeout(tundaAuto); tundaAuto = setTimeout(() => { if (keKeyboard().replies.length && localStorage.getItem(HANTAR) !== tandaSenarai()) hantar(); }, lengah); lengah = 60; }
 $('bk-auto').checked = localStorage.getItem(AUTO) === '1'; $('bk-kotakauto').hidden = !android;
 $('bk-auto').onchange = (e) => { try { if (e.target.checked) localStorage.setItem(AUTO, '1'); else localStorage.removeItem(AUTO); } catch { /* simpanan disekat */ } };
 function paparHantar() {
@@ -92,7 +104,7 @@ export async function sediaLink() {
 /** Jawapan siap bagi app yang disebut dalam komen, atau dalam tajuk video jika komen tak menyebut mana-mana app. */
 export function siapUntuk(komen, tajuk = '') {
   const d = objek(BALAS), rapat = (t) => ` ${t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `, kena = (t) => senaraiApp(d).filter(([, x]) => rapat(x.nama).trim() && rapat(t).includes(rapat(x.nama))), a = kena(komen);
-  return (a.length ? a : kena(tajuk)).flatMap(([id]) => jawapanApp(id, d).map(([, x]) => x.teks)).slice(0, 6);
+  return (a.length ? a : kena(tajuk)).flatMap(([id]) => ikutGuna(jawapanApp(id, d)).map(([, x]) => x.teks)).slice(0, 6);
 }
 
 /* ---------- Paparan ---------- */
@@ -107,17 +119,17 @@ const butangIkon = (svg, nama, fn) => { const b = buat('button', { type: 'button
 
 function baris([id, x], app) {
   const tanda = buat('small', { ariaLive: 'polite' }, app || ''), tekan = buat('button', { type: 'button', className: 'bk-teks' }, buat('span', {}, x.teks), tanda); let t = 0; tanda.hidden = !app;
-  tekan.onclick = async () => { const ok = await salin(x.teks); if (ok) sudahPetua('balas-salin'); clearTimeout(t); tekan.classList.toggle('bk-ok', ok); tanda.hidden = false; tanda.textContent = tr(ok ? 'Disalin' : 'Tak dapat disalin'); t = setTimeout(() => { tekan.classList.remove('bk-ok'); tanda.textContent = app || ''; tanda.hidden = !app; }, 1800); };
+  tekan.onclick = async () => { const ok = await salin(x.teks); if (ok) catatGuna(id); clearTimeout(t); tekan.classList.toggle('bk-ok', ok); tanda.hidden = false; tanda.textContent = tr(ok ? 'Disalin' : 'Tak dapat disalin'); t = setTimeout(() => { tekan.classList.remove('bk-ok'); tanda.textContent = app || ''; tanda.hidden = !app; }, 1800); };
   const li = buat('li', {}, tekan, butangIkon(SVG.ubah, tr('Ubah jawapan'), () => bukaJawab(id))); li.dataset.id = id; return li;
 }
 function papar() {
-  if (seksyen.hidden) return; const d = objek(BALAS), app = senaraiApp(d), pilih = kini(), cari = pilih ? '' : $('bk-cari').value.trim().toLowerCase(), kira = app.reduce((n, [id]) => n + jawapanApp(id, d).length, 0);
+  if (seksyen.hidden || sedangSeret()) return; const d = objek(BALAS), app = senaraiApp(d), pilih = kini(), cari = pilih ? '' : $('bk-cari').value.trim().toLowerCase(), kira = app.reduce((n, [id]) => n + jawapanApp(id, d).length, 0);
   $('bk-kosong').hidden = !!app.length; $('bk-alat').hidden = !app.length || !!pilih; $('bk-petak').hidden = !app.length || !!pilih || !!cari; $('bk-satu').hidden = $('bk-tambah').hidden = !pilih; $('bk-bawah').hidden = !kira; paparHantar();
   if (pilih) {
-    const x = d[pilih], s = jawapanApp(pilih, d); $('bk-kepala').replaceChildren(jubin(x.nama, x.ikon), buat('div', {}, buat('h2', {}, x.nama), buat('p', {}, tr('{0} jawapan', s.length))), butangIkon(SVG.ubah, tr('Ubah app'), () => bukaApp(pilih))); warnai($('bk-kepala'), x.warna);
-    $('bk-senarai').replaceChildren(...s.map((r) => baris(r))); $('bk-tiada').textContent = s.length ? (perluPetua('balas-salin') ? tr('Tekan jawapan untuk salin.') : '') : tr('Belum ada jawapan untuk app ini.');
+    const x = d[pilih], s = ikutGuna(jawapanApp(pilih, d)); $('bk-kepala').replaceChildren(jubin(x.nama, x.ikon), buat('div', {}, buat('h2', {}, x.nama), buat('p', {}, tr('{0} jawapan', s.length))), butangIkon(SVG.ubah, tr('Ubah app'), () => bukaApp(pilih))); warnai($('bk-kepala'), x.warna);
+    $('bk-senarai').replaceChildren(...s.map((r) => baris(r))); $('bk-tiada').textContent = s.length ? (perluPetua('balas-susun') ? tr('Tekan untuk salin. Tekan lama dan seret untuk susun.') : '') : tr('Belum ada jawapan untuk app ini.');
   } else if (cari) {
-    const s = app.flatMap(([id, x]) => jawapanApp(id, d).filter(([, r]) => `${x.nama} ${r.teks}`.toLowerCase().includes(cari)).map((r) => [r, x.nama]));
+    const s = app.flatMap(([id, x]) => ikutGuna(jawapanApp(id, d)).filter(([, r]) => `${x.nama} ${r.teks}`.toLowerCase().includes(cari)).map((r) => [r, x.nama]));
     $('bk-senarai').replaceChildren(...s.map(([r, n]) => baris(r, n))); $('bk-tiada').textContent = s.length ? '' : tr('Tiada jawapan yang sepadan.');
   } else {
     $('bk-senarai').replaceChildren(); $('bk-tiada').textContent = '';
@@ -127,6 +139,10 @@ function papar() {
   }
 }
 $('bk-cari').oninput = papar;
+// Selepas menyeret, app Balas Komen dibuka lewat sedikit supaya beberapa item boleh disusun dahulu. Pelayar hanya membenarkannya dalam 5 saat selepas sentuhan.
+const mulaSeret = () => clearTimeout(tundaAuto), habisSeret = (fn) => (id) => { if (id) { sudahPetua('balas-susun'); lengah = 2500; fn(id); } else { papar(); hantarAuto(); } };
+pasangSeret($('bk-senarai'), { item: 'li', boleh: () => !!kini(), mula: mulaSeret, selesai: habisSeret((id) => susunJawapan(kini(), id)) });
+pasangSeret($('bk-petak'), { item: 'a', boleh: () => true, mula: mulaSeret, selesai: habisSeret((id) => { const d = objek(BALAS); tulis(Object.fromEntries(id.map((k, i) => [k, { ...d[k], u: i }]))); }) });
 
 /* ---------- Borang app ---------- */
 // Nombor app rasmi di App Store Malaysia, untuk ikon. STR tiada app sendiri, jadi ia guna ikon MyTax (LHDN).
@@ -223,7 +239,7 @@ $('bk-borangjawab').onsubmit = (e) => {
   e.preventDefault(); const teks = $('bk-isi').value.trim(), app = $('bk-app').value; if (!teks) { salah($('bk-salahjawab'), tr('Tulis jawapan dahulu.')); $('bk-isi').focus(); return; }
   const lama = jawabKini ? objek(BALAS)[jawabKini] : null; if (tulis({ [jawabKini || `b-${idBaharu()}`]: { j: 'b', teks, app, u: lama?.app === app ? lama.u : hujung(jawapanApp(app)) } })) dJawab.close();
 };
-$('bk-atasjawab').onclick = () => { const x = objek(BALAS)[jawabKini]; if (tulis({ [jawabKini]: { ...x, u: hujung(jawapanApp(x.app), true) } })) dJawab.close(); };
+$('bk-atasjawab').onclick = () => { const app = kini() || objek(BALAS)[jawabKini].app, s = ikutGuna(jawapanApp(app)).map(([k]) => k); if (susunJawapan(app, [jawabKini, ...s.filter((k) => k !== jawabKini)])) dJawab.close(); };
 $('bk-padamjawab').onclick = () => { const balik = tulis({ [jawabKini]: { padam: 1 } }); if (!balik) return; getar(); dJawab.close(); mesej(tr('Jawapan dipadam.'), balik); };
 
 /* ---------- Import dan hantar ---------- */
