@@ -347,6 +347,7 @@ details.blok>.malap{padding:4px 0 10px;font-size:15px}
 .alat[data-keadaan="kerja"] [class*="bila-"]:not(.bila-kerja),
 .alat[data-keadaan="hasil"] [class*="bila-"]:not(.bila-hasil),
 .alat[data-keadaan="filem"] [class*="bila-"]:not(.bila-filem),
+.alat[data-keadaan="potong"] [class*="bila-"]:not(.bila-potong),
 .alat[data-keadaan="kemas"] [class*="bila-"]:not(.bila-kemas),
 .alat[data-keadaan="luar"] [class*="bila-"]:not(.bila-luar),
 .alat[data-keadaan="ralat"] [class*="bila-"]:not(.bila-ralat){display:none!important}
@@ -852,3 +853,7 @@ html:has(body[data-alat=jadual] #j-trend:not([hidden]) #r-ada:not([hidden])):has
 .bk-kotak,#bk-kepala{box-shadow:inset 0 0 0 1.5px light-dark(rgb(0 0 0/.13),rgb(255 255 255/.18))}:is(.bk-kotak,#bk-kepala) img.w-ikon{background:none}
 .sambung-kerja:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:12px;border-radius:14px}.sambung-kerja p{margin:0}.sambung-kerja .pautan{flex:none}
 :is(#bk-senarai,#bk-petak){position:relative}:is(#bk-senarai li,#bk-petak a){-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#bk-tambahapp{order:9999}.menyeret .diseret{z-index:3;transition:none}#bk-senarai .diseret{box-shadow:0 10px 28px rgb(0 0 0/.35);outline:2px solid var(--butang)}#bk-petak .diseret{scale:1.08}#bk-petak .diseret .bk-kotak{box-shadow:0 10px 24px rgb(0 0 0/.4)}
+#v-pilihjalur{position:relative;height:64px;overflow:hidden;border-radius:12px;background:var(--kad2);container-type:inline-size;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}#v-pilihjalur:active{cursor:grabbing}#v-pilihjalur:has(:focus-visible){outline:3px solid var(--dakwat);outline-offset:2px}
+#v-filem{display:flex;height:100%}#v-filem canvas{flex:1 1 0;min-width:0;height:100%;object-fit:cover}#v-tetingkap{--w:max(52px,calc(var(--f,1)*100cqw));position:absolute;inset:0 auto 0 0;width:var(--w);box-sizing:border-box;translate:calc((100cqw - var(--w))*var(--p,0)) 0;border:4px solid #F2BE3A;border-radius:12px;box-shadow:0 0 0 9999px rgb(8 14 32/.6)}#v-tetingkap::after{content:'';position:absolute;inset:50% auto auto 50%;width:12px;height:18px;translate:-50% -50%;border:solid #F2BE3A;border-width:0 3px}
+#v-mula{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;pointer-events:none}.v-kawal{display:flex;align-items:center;justify-content:space-between;gap:12px}.v-kawal p{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}#v-panjang{margin-top:4px}#v-tukar[hidden]{display:none}
+#video #v-guna{white-space:nowrap}

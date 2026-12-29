@@ -122,16 +122,24 @@
 <section id="video" class="alat" data-keadaan="mula" hidden>
   <div class="pentas">
     <div class="bila-mula filem" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <video id="v-papar" class="bila-kerja bila-hasil" muted playsinline preload="auto"></video>
+    <video id="v-papar" class="bila-kerja bila-potong bila-hasil" muted playsinline preload="auto"></video>
     <div class="bila-hasil jalur" id="v-jalur"></div>
   </div>
   <div class="panel">
     <div class="bila-mula timbun">
-      <p class="besar">Ambil gambar daripada video hingga 20 saat.</p>
+      <p class="besar">Ambil gambar daripada video.</p>
+      <p>Jika lebih 20 saat, pilih bahagian yang nak digunakan.</p>
       <p class="malap">Fail diproses dalam pelayar ini dan tidak dimuat naik.</p>
       <label class="btn">Pilih video<input id="v-fail" type="file" accept="video/*"></label>
     </div>
     <div class="bila-kerja timbun"><p class="besar" id="v-status" role="status"></p><progress id="v-maju" max="1" value="0" aria-label="Kemajuan"></progress><button type="button" class="btn dua" id="v-batal">Batal</button></div>
+    <div class="bila-potong timbun">
+      <div><p class="besar">Pilih bahagian 20 saat</p><p class="malap" id="v-panjang"></p></div>
+      <div id="v-pilihjalur"><div id="v-filem" aria-hidden="true"></div><div id="v-tetingkap" aria-hidden="true"></div><input type="range" id="v-mula" min="0" step="0.5" aria-label="Mula bahagian"></div>
+      <div class="v-kawal"><button type="button" class="ikon-btn" id="v-undur" aria-label="Awal 1 saat" title="Awal 1 saat"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12L14.5 18.5"/></svg></button><p id="v-julat" role="status"></p><button type="button" class="ikon-btn" id="v-maju1" aria-label="Lewat 1 saat" title="Lewat 1 saat"><svg class="" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12L9.5 18.5"/></svg></button></div>
+      <div class="s-pautan"><button type="button" class="pautan" data-semula>Pilih video lain</button></div>
+      <div class="bawah berdua"><button type="button" class="btn dua" id="v-main"></button><button type="button" class="btn" id="v-guna">Guna bahagian ini</button></div>
+    </div>
     <div class="bila-hasil timbun">
       <div class="baris"><p id="v-kira" role="status"></p><button type="button" class="pautan kanan" id="v-semua">Pilih semua</button></div>
       <p class="malap" id="v-info"></p>
@@ -139,7 +147,7 @@
         <label><input type="radio" name="jarak" value="0.5"><span>0,5 saat</span></label><label><input type="radio" name="jarak" value="1" checked><span>1 saat</span></label><label><input type="radio" name="jarak" value="2"><span>2 saat</span></label></div></fieldset>
       <fieldset><legend>Simpan sebagai</legend><div class="pilih">
         <label><input type="radio" name="format" value="jpeg" checked><span>JPG</span></label><label><input type="radio" name="format" value="png"><span>PNG</span></label><label id="v-webp"><input type="radio" name="format" value="webp"><span>WebP</span></label></div></fieldset>
-      <div class="s-pautan"><button type="button" class="pautan" data-semula>Pilih video lain</button></div>
+      <div class="s-pautan"><button type="button" class="pautan" id="v-tukar">Tukar bahagian</button><button type="button" class="pautan" data-semula>Pilih video lain</button></div>
       <div class="bawah berdua"><button type="button" class="btn dua kongsi" id="v-kongsi" hidden>Kongsi</button><button type="button" class="btn" id="v-turun">Muat turun</button></div>
     </div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih video lain</button></div>
