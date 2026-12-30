@@ -237,7 +237,7 @@
   <div id="kl-bulan"><div id="kl-kawasan">
     <div id="kl-atas"><h2 id="kl-tajuk" aria-live="polite"><span id="kl-nama"></span> <small id="kl-tahun"></small></h2><button type="button" class="pautan" id="kl-kini" hidden>Hari ini</button><button type="button" class="kl-anak" id="kl-dulu" aria-label="Bulan sebelum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12L14.5 18.5"/></svg></button><button type="button" class="kl-anak" id="kl-depan" aria-label="Bulan berikut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12L9.5 18.5"/></svg></button></div>
     <div id="kl-namahari" aria-hidden="true"></div><div id="kl-grid" role="group" aria-labelledby="kl-tajuk"></div></div>
-    <div id="kl-hariini"><div class="kl-kepalahari"><h3 id="kl-tarikhpilih"></h3><span id="kl-jarak"></span></div><ul id="kl-senaraihari"></ul><p class="malap" id="kl-tiada">Belum ada catatan.</p><button type="button" class="pautan" id="kl-pilihnegeri" hidden>Pilih negeri untuk cuti umum</button></div>
+    <div id="kl-hariini"><div class="kl-kepalahari"><h3 id="kl-tarikhpilih"></h3><span id="kl-jarak"></span></div><ul id="kl-senaraihari"></ul><p class="malap" id="kl-tiada">Belum ada catatan.</p><p class="malap" id="kl-petua" hidden>Tekan lama dan seret ke hari lain.</p><button type="button" class="pautan" id="kl-pilihnegeri" hidden>Pilih negeri untuk cuti umum</button></div>
   </div>
   <div id="kl-senarai" hidden><div id="kl-akan"></div><p class="malap" id="kl-akantiada" hidden>Belum ada catatan.</p></div>
   <div id="kl-bawah"><button type="button" id="kl-tulis"><span></span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></i></button></div>
@@ -689,16 +689,18 @@
 </form></dialog>
 <dialog id="kl-dialog" class="lembar" aria-labelledby="kl-kepala"><form id="kl-borang" novalidate>
   <div class="kepala-borang"><h2 id="kl-kepala"></h2><button type="button" class="ikon-btn buang" id="kl-padam" aria-label="Padam catatan" title="Padam catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4.5H15V7M6.5 7L7.5 20H16.5L17.5 7M10.3 11V16M13.7 11V16"/></svg></button></div>
-  <div><input id="kl-teks" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Catatan" placeholder="Contoh: Bayar bil elektrik"><p class="salah" id="kl-salah" role="alert" hidden>Tulis catatan dahulu.</p></div>
+  <div><input id="kl-teks" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Catatan" placeholder="Bayar bil esok 3 petang"><p class="salah" id="kl-salah" role="alert" hidden>Tulis catatan dahulu.</p><div id="kl-baca" hidden><span id="kl-bacateks" role="status"></span><button type="button" class="pautan" id="kl-abai">Abaikan</button></div></div>
   <fieldset id="kl-label" aria-label="Label"><label class="kl-kerja"><input type="radio" name="kllabel" value="kerja"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Kerja</span></label><label class="kl-bil"><input type="radio" name="kllabel" value="bil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Bil</span></label><label class="kl-keluarga"><input type="radio" name="kllabel" value="keluarga"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Keluarga</span></label><label class="kl-peribadi"><input type="radio" name="kllabel" value="peribadi"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Peribadi</span></label><label class="kl-cuti"><input type="radio" name="kllabel" value="cuti"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Cuti</span></label></fieldset>
   <div class="t-baris"><b id="kl-labeltarikh">Tarikh</b><button type="button" class="t-buka" id="kl-bukatarikh" aria-labelledby="kl-labeltarikh kl-tekstarikh" aria-expanded="false" aria-controls="kl-pilihtarikh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5H19A1.5 1.5 0 0 1 20.5 8V18.5A1.5 1.5 0 0 1 19 20H5A1.5 1.5 0 0 1 3.5 18.5V8A1.5 1.5 0 0 1 5 6.5ZM3.5 11H20.5M8 3.8V6.5M16 3.8V6.5"/></svg><span id="kl-tekstarikh"></span></button><input id="kl-tarikh" type="hidden"></div>
   <div id="kl-pilihtarikh" class="t-panel" hidden></div>
   <div id="kl-butir"><label>Masa<input type="time" id="kl-masa"></label><label>Tempoh<select id="kl-hari"></select></label><label>Ulang<select id="kl-ulang"><option value="">Tidak</option><option value="minggu">Setiap minggu</option><option value="bulan">Setiap bulan</option><option value="tahun">Setiap tahun</option></select></label></div>
   <div class="berdua"><button type="button" class="btn dua" id="kl-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
+  <button type="submit" id="kl-telefon">Simpan dan hantar ke kalendar telefon</button>
 </form></dialog>
 <dialog id="kl-datur" class="lembar" aria-labelledby="kl-kepalaatur"><h2 id="kl-kepalaatur">Tunjuk dalam kalendar</h2>
   <label class="medan">Cuti umum<select id="kl-negeri"></select></label><p class="malap">Tarikh rasmi 2027. Cuti ganti tidak termasuk.</p>
   <label class="e-suis"><span><b>Video dari Urus Konten</b></span><input type="checkbox" id="kl-video" role="switch"></label>
+  <div id="kl-eksport"><button type="button" class="btn dua" id="kl-semua">Simpan fail kalendar</button><p class="malap" id="kl-nota" role="status"></p></div>
   <button type="button" class="btn" id="kl-siapatur">Siap</button>
 </dialog>
 <dialog id="g-dialog" class="lembar" aria-labelledby="g-kepala">
