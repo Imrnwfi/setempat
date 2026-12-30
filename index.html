@@ -20,7 +20,7 @@
 <header class="atas">
   <a class="balik" href="#utama" aria-label="Kembali ke semua alat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4L7 12L15 20"/></svg></a>
   <img class="logo" src="ikon/ikon.svg" alt="" width="34" height="34">
-  <h1 id="tajuk">Setempat</h1><div id="sa-baki" role="img" hidden><small><span>Baki kredit</span><span id="sa-tolak"></span></small><b>0</b></div><button type="button" id="ko-buka" aria-label="Idea dari komen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.4A7.6 7.6 0 0 1 8.9 18.2L4 19.6L5.5 15A7.6 7.6 0 1 1 20 11.4Z"/><path d="M10.2 9.4A2.2 2.2 0 1 1 12.6 11.8V12.6M12.6 15.1V15.2"/></svg><i id="ko-bil" hidden></i></button><button type="button" id="br-atur" aria-label="Pilih app untuk berita" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20M7 12H17M10 17H14"/></svg></button><button type="button" id="br-segar" aria-label="Cari berita sekarang" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button><button type="button" id="pr-buka" aria-label="Peringatan post"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11A6 6 0 0 1 18 11V16.5L19.5 18.5H4.5ZM10 21H14"/></svg></button><button type="button" id="be-buka" aria-label="Betulkan video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L5.8 15.4L15.6 5.6A1.8 1.8 0 0 1 18.2 5.6L18.4 5.8A1.8 1.8 0 0 1 18.4 8.4L8.6 18.2L5 19ZM13.4 7.8L16.2 10.6M13 19H19"/></svg><i id="be-bil" hidden></i></button><button type="button" id="r-segar" hidden><span id="r-masaviews"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button>
+  <h1 id="tajuk">Setempat</h1><div id="sa-baki" role="img" hidden><small><span>Baki kredit</span><span id="sa-tolak"></span></small><b>0</b></div><div id="kl-kepalaalat"><button type="button" id="kl-atur" aria-label="Tetapan kalendar" title="Tetapan kalendar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20M7 12H17M10 17H14"/></svg></button><div id="kl-suis" role="radiogroup" aria-label="Paparan"><label><input type="radio" name="klpapar" value="bulan" checked><span>Bulan</span></label><label><input type="radio" name="klpapar" value="senarai"><span>Senarai</span></label></div></div><button type="button" id="ko-buka" aria-label="Idea dari komen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.4A7.6 7.6 0 0 1 8.9 18.2L4 19.6L5.5 15A7.6 7.6 0 1 1 20 11.4Z"/><path d="M10.2 9.4A2.2 2.2 0 1 1 12.6 11.8V12.6M12.6 15.1V15.2"/></svg><i id="ko-bil" hidden></i></button><button type="button" id="br-atur" aria-label="Pilih app untuk berita" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7H20M7 12H17M10 17H14"/></svg></button><button type="button" id="br-segar" aria-label="Cari berita sekarang" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button><button type="button" id="pr-buka" aria-label="Peringatan post"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11A6 6 0 0 1 18 11V16.5L19.5 18.5H4.5ZM10 21H14"/></svg></button><button type="button" id="be-buka" aria-label="Betulkan video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L5.8 15.4L15.6 5.6A1.8 1.8 0 0 1 18.2 5.6L18.4 5.8A1.8 1.8 0 0 1 18.4 8.4L8.6 18.2L5 19ZM13.4 7.8L16.2 10.6M13 19H19"/></svg><i id="be-bil" hidden></i></button><button type="button" id="r-segar" hidden><span id="r-masaviews"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13.2A7.5 7.5 0 1 1 17.6 6.9L20 9.2M20 4.4V9.2H15.2"/></svg></button>
   <button type="button" id="u-selaras" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18.5H17A4.3 4.3 0 0 0 17.6 9.9A6 6 0 0 0 6.1 10.2A4.2 4.2 0 0 0 7 18.5Z"/><path class="u-siap" d="M9 13.6L11.3 15.8L15.2 11.6"/><path class="u-gagal" d="M12 10.4V13.2M12 15.8V15.9"/><path class="u-sedang" d="M8.6 14.2V14.3M12 14.2V14.3M15.4 14.2V14.3"/></svg></button>
   <a id="u-tetapan" href="#tetapan" aria-label="Tetapan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7H11M17 7H21M3 17H7M13 17H21"/><circle cx="14" cy="7" r="3"/><circle cx="10" cy="17" r="3"/></svg></a>
   <span id="langkah-kini" aria-hidden="true"></span>
@@ -50,6 +50,7 @@
   <a href="#invois" class="petak-invois"><span><b>Invoice</b>Buat, simpan, PDF</span><img src="ikon/alat-invois.svg" alt="" width="104" height="104"></a>
   <a href="#berita" class="petak-berita"><i id="u-berita" hidden></i><span><b>Berita</b>Tentang app dalam video</span><img src="ikon/alat-berita.svg" alt="" width="104" height="104"></a>
   <a href="#balas" class="petak-balas"><span><b>Balas Komen</b>Jawapan siap, tekan salin</span><img src="ikon/alat-balas.svg" alt="" width="104" height="104"></a>
+  <a href="#kalendar" class="petak-kalendar"><i id="u-bilkal" hidden></i><span><b>Kalendar</b>Hari penting dan kerja</span><img src="ikon/alat-kalendar.svg" alt="" width="104" height="104"></a>
   <a href="#jadual" class="petak-jadual"><i id="u-bil" hidden></i><span><b>Urus Konten</b>Idea hingga siap</span><img src="ikon/alat-jadual.svg" alt="" width="104" height="104"></a>
  </nav>
  <p class="malap">© Setempat 2026</p>
@@ -229,6 +230,18 @@
     </div>
     <div class="bila-ralat timbun" role="alert"><p class="besar" data-ralat></p><p data-cara></p><p class="malap butir" data-butir hidden></p><button type="button" class="btn" data-semula>Pilih fail lain</button></div>
   </div>
+</section>
+
+<!-- Kalendar -->
+<section id="kalendar" class="alat" hidden>
+  <div id="kl-bulan"><div id="kl-kawasan">
+    <div id="kl-atas"><h2 id="kl-tajuk" aria-live="polite"><span id="kl-nama"></span> <small id="kl-tahun"></small></h2><button type="button" class="pautan" id="kl-kini" hidden>Hari ini</button><button type="button" class="kl-anak" id="kl-dulu" aria-label="Bulan sebelum"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12L14.5 18.5"/></svg></button><button type="button" class="kl-anak" id="kl-depan" aria-label="Bulan berikut"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5L16 12L9.5 18.5"/></svg></button></div>
+    <div id="kl-namahari" aria-hidden="true"></div><div id="kl-grid" role="group" aria-labelledby="kl-tajuk"></div></div>
+    <div id="kl-hariini"><div class="kl-kepalahari"><h3 id="kl-tarikhpilih"></h3><span id="kl-jarak"></span></div><ul id="kl-senaraihari"></ul><p class="malap" id="kl-tiada">Belum ada catatan.</p><button type="button" class="pautan" id="kl-pilihnegeri" hidden>Pilih negeri untuk cuti umum</button></div>
+  </div>
+  <div id="kl-senarai" hidden><div id="kl-akan"></div><p class="malap" id="kl-akantiada" hidden>Belum ada catatan.</p></div>
+  <div id="kl-bawah"><button type="button" id="kl-tulis"><span></span><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V19M5 12H19"/></svg></i></button></div>
+  <div id="kl-undur" role="status" hidden></div>
 </section>
 
 <!-- Balas Komen -->
@@ -674,6 +687,20 @@
   <div class="berdua"><button type="button" class="btn dua" id="bk-batalmasuk">Batal</button><button type="submit" class="btn">Import</button></div>
   <button type="button" class="pautan" id="bk-salindata">Salin data dari Setempat</button>
 </form></dialog>
+<dialog id="kl-dialog" class="lembar" aria-labelledby="kl-kepala"><form id="kl-borang" novalidate>
+  <div class="kepala-borang"><h2 id="kl-kepala"></h2><button type="button" class="ikon-btn buang" id="kl-padam" aria-label="Padam catatan" title="Padam catatan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7H19.5M9 7V4.5H15V7M6.5 7L7.5 20H16.5L17.5 7M10.3 11V16M13.7 11V16"/></svg></button></div>
+  <div><input id="kl-teks" type="text" maxlength="200" autocomplete="off" enterkeyhint="done" aria-label="Catatan" placeholder="Contoh: Bayar bil elektrik"><p class="salah" id="kl-salah" role="alert" hidden>Tulis catatan dahulu.</p></div>
+  <fieldset id="kl-label" aria-label="Label"><label class="kl-kerja"><input type="radio" name="kllabel" value="kerja"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Kerja</span></label><label class="kl-bil"><input type="radio" name="kllabel" value="bil"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Bil</span></label><label class="kl-keluarga"><input type="radio" name="kllabel" value="keluarga"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Keluarga</span></label><label class="kl-peribadi"><input type="radio" name="kllabel" value="peribadi"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Peribadi</span></label><label class="kl-cuti"><input type="radio" name="kllabel" value="cuti"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>Cuti</span></label></fieldset>
+  <div class="t-baris"><b id="kl-labeltarikh">Tarikh</b><button type="button" class="t-buka" id="kl-bukatarikh" aria-labelledby="kl-labeltarikh kl-tekstarikh" aria-expanded="false" aria-controls="kl-pilihtarikh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6.5H19A1.5 1.5 0 0 1 20.5 8V18.5A1.5 1.5 0 0 1 19 20H5A1.5 1.5 0 0 1 3.5 18.5V8A1.5 1.5 0 0 1 5 6.5ZM3.5 11H20.5M8 3.8V6.5M16 3.8V6.5"/></svg><span id="kl-tekstarikh"></span></button><input id="kl-tarikh" type="hidden"></div>
+  <div id="kl-pilihtarikh" class="t-panel" hidden></div>
+  <div id="kl-butir"><label>Masa<input type="time" id="kl-masa"></label><label>Tempoh<select id="kl-hari"></select></label><label>Ulang<select id="kl-ulang"><option value="">Tidak</option><option value="minggu">Setiap minggu</option><option value="bulan">Setiap bulan</option><option value="tahun">Setiap tahun</option></select></label></div>
+  <div class="berdua"><button type="button" class="btn dua" id="kl-batal">Batal</button><button type="submit" class="btn">Simpan</button></div>
+</form></dialog>
+<dialog id="kl-datur" class="lembar" aria-labelledby="kl-kepalaatur"><h2 id="kl-kepalaatur">Tunjuk dalam kalendar</h2>
+  <label class="medan">Cuti umum<select id="kl-negeri"></select></label><p class="malap">Tarikh rasmi 2027. Cuti ganti tidak termasuk.</p>
+  <label class="e-suis"><span><b>Video dari Urus Konten</b></span><input type="checkbox" id="kl-video" role="switch"></label>
+  <button type="button" class="btn" id="kl-siapatur">Siap</button>
+</dialog>
 <dialog id="g-dialog" class="lembar" aria-labelledby="g-kepala">
   <div id="g-atas"></div>
   <div id="g-isi">

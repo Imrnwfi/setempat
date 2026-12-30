@@ -193,6 +193,9 @@ export function ringkasHari() {
   b.hidden = !n; b.textContent = n > 9 ? '9+' : n || ''; b.setAttribute('role', 'img'); b.ariaLabel = n ? tr('{0} perlu disiapkan', n === 1 ? tr('1 video') : tr('{0} video', n)) : '';
 }
 for (const n of ['setempat-jadual', 'setempat-ubah']) addEventListener(n, ringkasHari); document.addEventListener('visibilitychange', () => { if (!document.hidden) ringkasHari(); });
+/** Video yang ada tarikh, untuk Kalendar. */
+export const videoBertarikh = () => aktif().filter(([, x]) => x.tarikh).map(([id, x]) => ({ id, tajuk: x.tajuk, tarikh: x.tarikh, siap: x.status === 3 && !belumPost(x).length }));
+export function bukaVideo(id) { location.hash = 'jadual'; setTimeout(() => { if (baca()[id] && !baca()[id].padam) sunting(id); }, 380); }
 let jamUndur = 0;
 function undur(teks, fn, lagi) {
   getar();

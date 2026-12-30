@@ -19,6 +19,7 @@ import { ingatSalinan, modTetapan } from './tetapan.js';
 import { modJadual, ringkasHari } from './jadual.js';
 import { modBerita } from './berita.js';
 import { modBalas } from './balas.js';
+import { bilKalendar, modKalendar } from './kalendar.js';
 import { bukaSensor } from './sensor.js';
 import { modPenyunting } from './thumbnail.js';
 import './jaga.js';
@@ -42,6 +43,7 @@ const ALAT = {
   jadual: { tajuk: tr('Urus Konten'), seksyen: 'jadual', warna: '#FFFFFF' },
   berita: { tajuk: tr('Berita'), seksyen: 'berita', warna: '#A5E3EE' },
   balas: { tajuk: tr('Balas Komen'), seksyen: 'balas', warna: '#59301F' },
+  kalendar: { tajuk: tr('Kalendar'), seksyen: 'kalendar', warna: '#E4E7EC', malam: '#14161B' },
   tetapan: { tajuk: tr('Tetapan'), seksyen: 'tetapan', warna: '#D5D9E0' },
   tag: { tajuk: tr('Tag YouTube'), seksyen: 'tag', warna: '#C9352A' },
 };
@@ -55,10 +57,10 @@ function laluan() {
   document.body.dataset.alat = id;
   $('tajuk').textContent = a.tajuk;
   document.title = id === 'utama' ? tr('Setempat: alat fail dalam pelayar') : `${a.tajuk}, Setempat`;
-  document.querySelector('meta[name=theme-color]').content = a.warna === '#FFFFFF' && GELAP.matches ? '#0A1024' : a.warna;
+  document.querySelector('meta[name=theme-color]').content = GELAP.matches && (a.malam || a.warna === '#FFFFFF') ? a.malam || '#0A1024' : a.warna;
   if (a.seksyen === 'latar') modLatar(id === 'latar-video' ? 'video' : 'gambar');
   if (a.seksyen === 'thumbnail') modPenyunting(id, laluan.akhir === id);
-  if (id === 'utama') { ingatSalinan(); ringkasHari(); } modRakam(id === 'rakam'); modSuara(id === 'suara'); modJadual(id === 'jadual'); modBerita(id === 'berita'); modBalas(id === 'balas'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');
+  if (id === 'utama') { ingatSalinan(); ringkasHari(); bilKalendar(); } modRakam(id === 'rakam'); modSuara(id === 'suara'); modJadual(id === 'jadual'); modBerita(id === 'berita'); modBalas(id === 'balas'); modKalendar(id === 'kalendar'); modTetapan(id === 'tetapan'); modNoise(id === 'noise'); modInvois(id === 'invois');
   if (laluan.akhir === 'tetapan' && id !== 'tetapan') laluan.dari = id; else if (id !== laluan.dari) laluan.dari = ''; // dibuka dari Tetapan: butang kembali membawa ke sana semula
   document.querySelector('.balik').href = laluan.dari === id && id !== 'utama' ? '#tetapan' : location.hash.includes('/') && id !== 'utama' ? `#${id}` : '#utama';
   if (id !== laluan.akhir) scrollTo(0, 0);
