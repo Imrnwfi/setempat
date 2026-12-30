@@ -6,7 +6,6 @@ import { leretTab, tenang } from './gerakan.js';
 import { hariLain, ISNIN, namaHari, pasangTarikh, PENDEK, PENUH, tempatan } from './tarikh.js';
 import { cutiNegeri, NEGERI } from './cuti.js';
 import { bacaTarikh } from './bacatarikh.js';
-import { hantarTelefon, simpanIcs } from './kalendartelefon.js';
 import { pasangBawa, sedangBawa } from './bawa.js';
 import { bukaVideo, videoBertarikh } from './jadual.js';
 
@@ -134,17 +133,14 @@ const simpanAtur = (x) => { try { localStorage.setItem(ATUR, JSON.stringify({ ..
 $('kl-borang').onsubmit = (e) => {
   e.preventDefault(); const taip = $('kl-teks').value.trim(), teks = taip && dibaca ? dibaca.teks : taip, tarikh = $('kl-tarikh').value; if (!teks) { $('kl-salah').hidden = false; $('kl-teks').focus(); return; }
   const lama = idKini ? objek(CATATAN)[idKini] : null, ulang = $('kl-ulang').value, siap = lama && lama.tarikh === tarikh && (lama.ulang || '') === ulang ? lama.siap : undefined; simpanAtur({ akhir: nilai() }); keTarikh(tarikh);
-  const id = idKini || crypto.randomUUID(), x = { teks, label: nilai(), tarikh, hari: Number($('kl-hari').value) || 1, masa: $('kl-masa').value, ulang, ...(siap && { siap }) };
-  if (tulis({ [id]: x })) { dialog.close(); if (e.submitter?.id === 'kl-telefon') hantarTelefon(id, x); }
+  if (tulis({ [idKini || crypto.randomUUID()]: { teks, label: nilai(), tarikh, hari: Number($('kl-hari').value) || 1, masa: $('kl-masa').value, ulang, ...(siap && { siap }) } })) dialog.close();
 };
 $('kl-padam').onclick = () => { const x = objek(CATATAN)[idKini], balik = tulis({ [idKini]: { padam: 1 } }); if (!balik) return; getar(); dialog.close(); mesej(tr('{0} dipadam.', x.teks), balik); };
 let jam = 0; function mesej(teks, fn) { const b = $('kl-undur'); clearTimeout(jam); b.replaceChildren(buat('span', {}, teks), fn ? buat('button', { type: 'button', onclick: () => { b.hidden = true; fn(); } }, tr('Undur')) : ''); b.hidden = false; jam = setTimeout(() => { b.hidden = true; }, 8000); }
 
 /* ---------- Tetapan kalendar ---------- */
-const NOTAFAIL = tr('iPhone: buka fail itu untuk tambah. Google Calendar: import fail melalui komputer.');
 $('kl-negeri').append(buat('option', { value: '' }, tr('Seluruh negara sahaja')), ...Object.entries(NEGERI).map(([k, n]) => buat('option', { value: k }, n)), buat('option', { value: '-' }, tr('Jangan tunjuk')));
-$('kl-atur').onclick = () => { const s = atur(); $('kl-negeri').value = s.negeri; $('kl-video').checked = s.video; $('kl-nota').textContent = NOTAFAIL; bukaBorang(dAtur); };
-$('kl-semua').onclick = () => { const t = kini(), s = aktif().filter(([, x]) => x.ulang || (!x.siap?.[x.tarikh] && lagi(x.tarikh, (x.hari || 1) - 1) >= t)); if (s.length) simpanIcs(s, 'Kalendar-Setempat.ics'); $('kl-nota').textContent = s.length ? tr('{0} catatan disimpan dalam fail.', s.length) : tr('Tiada catatan akan datang.'); };
+$('kl-atur').onclick = () => { const s = atur(); $('kl-negeri').value = s.negeri; $('kl-video').checked = s.video; bukaBorang(dAtur); };
 $('kl-negeri').onchange = () => { simpanAtur({ negeri: $('kl-negeri').value }); papar(); }; $('kl-video').onchange = () => { simpanAtur({ video: $('kl-video').checked }); papar(); }; $('kl-siapatur').onclick = () => dAtur.close(); $('kl-pilihnegeri').onclick = () => $('kl-atur').click(); dAtur.addEventListener('close', () => { if (!('negeri' in objek(ATUR))) { simpanAtur({ negeri: $('kl-negeri').value }); papar(); } });
 for (const d of [dialog, dAtur]) d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
 
