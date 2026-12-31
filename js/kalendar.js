@@ -9,13 +9,13 @@ import { bacaTarikh } from './bacatarikh.js';
 import { pasangBawa, sedangBawa } from './bawa.js';
 import { bukaVideo, videoBertarikh } from './jadual.js';
 
-// CATATAN (diselaraskan satu rekod demi satu rekod): id -> { teks, label, tarikh, hari, masa, ulang, siap: { tarikh mula: 1 }, m } atau { padam: 1, m }.
+// CATATAN (diselaraskan satu rekod demi satu rekod): id -> { teks, jenis: 'ingat' (makluman, tak perlu ditanda) atau 'task', label, tarikh, hari, masa, ulang, siap: { tarikh mula: 1 }, m } atau { padam: 1, m }.
 const CATATAN = 'setempat-kalendar', ATUR = 'setempat-kalendar-atur', LABEL = ['kerja', 'bil', 'keluarga', 'peribadi', 'cuti'], ULANG = ['', 'minggu', 'bulan', 'tahun'];
 const NAMAULANG = { minggu: tr('Setiap minggu'), bulan: tr('Setiap bulan'), tahun: tr('Setiap tahun') };
 const buat = (n, sifat = {}, ...anak) => { const e = Object.assign(document.createElement(n), sifat); e.append(...anak.filter((x) => x || x === 0)); return e; };
 const objek = (k) => { try { const d = JSON.parse(localStorage.getItem(k)); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; } catch { return {}; } };
 const seksyen = $('kalendar'), dialog = $('kl-dialog'), dAtur = $('kl-datur'), SAH = /^\d{4}-\d{2}-\d{2}$/;
-const TANDA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>', MAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5L17.5 12L9 17.5Z"/></svg>';
+const LOCENG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 16.5V11A5.5 5.5 0 0 1 17.5 11V16.5L19 18H5ZM10 20.5H14"/></svg>', TANDA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.5L10 17L18.5 7.5"/></svg>', MAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5L17.5 12L9 17.5Z"/></svg>';
 const atur = () => ({ video: true, negeri: '', ...objek(ATUR) }), kini = () => tempatan(new Date()), tarikhnya = (t) => new Date(`${t}T12:00`), lagi = (t, n) => tempatan(hariLain(n, tarikhnya(t))), beza = (a, b) => Math.round((tarikhnya(a) - tarikhnya(b)) / 864e5);
 const cap = (x) => Math.max(Date.now(), (x?.m || 0) + 1);
 
@@ -40,7 +40,7 @@ export function kejadian(x, a, b) {
 const aktif = () => Object.entries(objek(CATATAN)).filter(([, x]) => x && !x.padam && x.teks && SAH.test(x.tarikh)), labelnya = (x) => (LABEL.includes(x.label) ? x.label : 'kerja');
 /** Semua acara antara a dan b: satu objek bagi setiap kejadian. siri: kejadian yang sama dicantum pada kalendar. */
 function acara(a, b) {
-  const h = []; for (const [id, x] of aktif()) for (const mula of kejadian(x, a, b)) h.push({ jenis: 'k', id, siri: `${id}${mula}`, teks: x.teks, label: labelnya(x), mula, hari: x.hari || 1, masa: x.masa || '', ulang: x.ulang || '', siap: !!x.siap?.[mula] });
+  const h = []; for (const [id, x] of aktif()) for (const mula of kejadian(x, a, b)) { const ingat = jenisnya(x) === 'ingat'; h.push({ jenis: 'k', ingat, id, siri: `${id}${mula}`, teks: x.teks, label: labelnya(x), mula, hari: x.hari || 1, masa: x.masa || '', ulang: x.ulang || '', siap: ingat ? lagi(mula, (x.hari || 1) - 1) < kini() : !!x.siap?.[mula] }); } // peringatan pudar sendiri selepas harinya
   const s = atur(); if (s.video) for (const v of videoBertarikh()) if (v.tarikh >= a && v.tarikh <= b) h.push({ jenis: 'v', id: v.id, siri: v.id, teks: v.tajuk, label: 'video', mula: v.tarikh, hari: 1, masa: '', ulang: '', siap: v.siap });
   if (s.negeri !== '-') for (const c of cutiNegeri(s.negeri)) if (c.tarikh <= b && lagi(c.tarikh, c.hari - 1) >= a) h.push({ jenis: 'c', id: c.tarikh, siri: c.nama, teks: c.nama, label: 'cuti', mula: c.tarikh, hari: c.hari, masa: '', ulang: '', siap: false, dijangka: c.dijangka });
   const turutan = { k: 0, v: 1, c: 2 }; return h.sort((p, q) => turutan[p.jenis] - turutan[q.jenis] || p.masa.localeCompare(q.masa) || q.hari - p.hari || (p.siri < q.siri ? -1 : 1));
@@ -48,12 +48,14 @@ function acara(a, b) {
 /* Bingkai pada kekunci: topi parti untuk hari jadi, butang main untuk hari pos konten. */
 const HARIJADI = /(^|[^a-z])(birthday|b'?day|besday|hbd|hari\s?jadi|ulang\s?tahun kelahiran)(?![a-z])/i, BUKANHARIJADI = /^(beli|cari|tempah|order|buy|buat|hantar|bayar)\s/i;
 const KONFETI = '<svg class="kl-konfeti" viewBox="0 0 48 34" preserveAspectRatio="none" aria-hidden="true"><circle cx="6" cy="4.6" r="1.2" fill="#FFC233"/><rect x="10.2" y="2.6" width="3.6" height="2" rx=".6" fill="#3D6BFF" transform="rotate(70 12 3.6)"/><rect x="16.7" y="3.6" width="3.6" height="2" rx=".6" fill="#1FA36B" transform="rotate(-20 18.5 4.6)"/><circle cx="25" cy="3.4" r="1.2" fill="#fff"/><rect x="3.4" y="10.0" width="3.6" height="2" rx=".6" fill="#E2453C" transform="rotate(-40 5.2 11)"/><circle cx="43" cy="21" r="1.2" fill="#FFC233"/><rect x="41.2" y="26.0" width="3.6" height="2" rx=".6" fill="#E2453C" transform="rotate(20 43 27)"/><circle cx="9" cy="30" r="1.2" fill="#fff"/><rect x="13.7" y="29.3" width="3.6" height="2" rx=".6" fill="#FFC233" transform="rotate(-30 15.5 30.3)"/><rect x="20.2" y="29.0" width="3.6" height="2" rx=".6" fill="#3D6BFF" transform="rotate(15 22 30)"/><circle cx="28.5" cy="30.4" r="1.2" fill="#1FA36B"/><rect x="33.2" y="29.0" width="3.6" height="2" rx=".6" fill="#FFC233" transform="rotate(-20 35 30)"/><rect x="38.2" y="29.5" width="3.6" height="2" rx=".6" fill="#3D6BFF" transform="rotate(35 40 30.5)"/></svg>', TOPI = '<svg class="kl-topi" viewBox="0 0 19 22" aria-hidden="true"><path d="M2 19L9.5 3.6 17 19Q9.5 22.4 2 19Z" fill="#3355F0"/><path d="M4.5 13.900Q9.5 16.5 14.5 13.900L12.7 10.200Q9.5 11.9 6.3 10.200Z" fill="#FFC233"/><path d="M2.3 18.900Q9.5 22.2 16.7 18.9" stroke="#fff" stroke-width="2.3" stroke-linecap="round" fill="none"/><circle cx="9.5" cy="3.5" r="2.5" fill="#E2453C"/><circle cx="8.7" cy="2.7" r=".8" fill="#fff" opacity=".8"/></svg>', PEMAIN = '<svg class="kl-main" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="8" fill="#E8142C"/><path d="M2.3 4.5A6.5 6.5 0 0 1 13.7 4.5" fill="none" stroke="#fff" stroke-opacity=".5"/><path d="M5.5 4.5Q5.5 3.6 6.400 4L11.800 7.3Q12.5 8 11.800 8.7L6.400 12Q5.5 12.400 5.5 11.5Z" fill="#fff"/></svg>';
-const bingkai = (x) => (x.jenis === 'v' ? 'video' : x.jenis === 'k' && HARIJADI.test(x.teks) && !BUKANHARIJADI.test(x.teks) ? 'jadi' : ''), lukis = (e, x) => { const j = bingkai(x); if (!j) return; e.classList.add(`kl-f-${j}`); e.prepend(buat('span', { className: 'kl-f', innerHTML: j === 'video' ? PEMAIN : KONFETI + TOPI })); };
+const bingkai = (x) => (x.jenis === 'v' ? 'video' : x.jenis === 'k' && iniJadi(x.teks) ? 'jadi' : ''), lukis = (e, x) => { const j = bingkai(x); if (!j) return; e.classList.add(`kl-f-${j}`); e.prepend(buat('span', { className: 'kl-f', innerHTML: j === 'video' ? PEMAIN : KONFETI + TOPI })); };
+/** Catatan lama tanpa jenis: hari jadi ialah peringatan, yang lain task. */
+const iniJadi = (t) => HARIJADI.test(t) && !BUKANHARIJADI.test(t), jenisnya = (x) => (x.jenis === 'ingat' || x.jenis === 'task' ? x.jenis : iniJadi(x.teks) ? 'ingat' : 'task');
 /** Acara yang menentukan rupa kekunci: hari jadi dahulu, kemudian yang belum siap. */
 const utamaHari = (s) => s.find((x) => !x.siap && bingkai(x) === 'jadi') || s.find((x) => !x.siap) || s[0];
 const pada = (s, t) => s.filter((x) => x.mula <= t && lagi(x.mula, x.hari - 1) >= t);
-/** Nombor pada petak skrin utama: catatan hari ini yang belum siap. */
-export function bilKalendar() { const t = kini(), n = pada(acara(t, t), t).filter((x) => x.jenis === 'k' && !x.siap).length, b = $('u-bilkal'); b.hidden = !n; b.textContent = n > 9 ? '9+' : n || ''; b.setAttribute('role', 'img'); b.ariaLabel = n ? tr('{0} catatan hari ini', n) : ''; }
+/** Nombor pada petak skrin utama: task hari ini yang belum siap, dan peringatan hari ini sehingga Kalendar dibuka. */
+export function bilKalendar() { const t = kini(), n = pada(acara(t, t), t).filter((x) => x.jenis === 'k' && !x.siap && !(x.ingat && objek(ATUR).lihat === t)).length, b = $('u-bilkal'); b.hidden = !n; b.textContent = n > 9 ? '9+' : n || ''; b.setAttribute('role', 'img'); b.ariaLabel = n ? tr('{0} catatan hari ini', n) : ''; }
 
 /* ---------- Teks ---------- */
 const tarikhTeks = (t) => { const d = tarikhnya(t); return `${namaHari(d)}, ${d.getDate()} ${PENUH[d.getMonth()]}${d.getFullYear() === new Date().getFullYear() ? '' : ` ${d.getFullYear()}`}`; };
@@ -78,8 +80,8 @@ function paparBulan() {
   $('kl-grid').replaceChildren(...hari.map((s, i) => { const e = sel(lagi(a, i), s, i + awal, hari); if (!i) e.style.gridColumnStart = awal + 1; return e; })); if (!sedangBawa()) paparHari();
 }
 function baris(x) {
-  const li = buat('li', { bawa: x.jenis === 'k' ? x : null,  className: `kl-${x.label}${x.siap ? ' siap' : ''}` }), kecil = butir(x);
-  if (x.jenis === 'k') { const k = buat('button', { type: 'button', className: 'kl-tanda', innerHTML: `<span>${TANDA}</span>`, onclick: () => tanda(x) }); k.setAttribute('role', 'checkbox'); k.setAttribute('aria-checked', String(x.siap)); k.ariaLabel = x.teks; li.append(k); } else li.append(buat('span', { className: `kl-tanda ${x.jenis === 'v' ? 'video' : 'penuh'}`, innerHTML: `<span>${x.jenis === 'v' ? MAIN : ''}</span>` }));
+  const li = buat('li', { bawa: x.jenis === 'k' ? x : null,  className: `kl-${x.label}${x.siap ? (x.ingat ? ' lalu' : ' siap') : ''}` }), kecil = butir(x);
+  if (x.jenis === 'k' && !x.ingat) { const k = buat('button', { type: 'button', className: 'kl-tanda', innerHTML: `<span>${TANDA}</span>`, onclick: () => tanda(x) }); k.setAttribute('role', 'checkbox'); k.setAttribute('aria-checked', String(x.siap)); k.ariaLabel = x.teks; li.append(k); } else li.append(buat('span', { className: `kl-tanda ${x.jenis === 'v' ? 'video' : 'penuh'}`, innerHTML: `<span>${x.jenis === 'v' ? MAIN : x.ingat ? LOCENG : ''}</span>` }));
   const isi = [buat('b', {}, x.teks), kecil && buat('small', {}, kecil)]; li.append(x.jenis === 'c' ? buat('div', { className: 'kl-isi' }, ...isi) : buat('button', { type: 'button', className: 'kl-isi', onclick: () => (x.jenis === 'v' ? bukaVideo(x.id) : sunting(x.id)) }, ...isi)); return li;
 }
 function paparHari() {
@@ -113,9 +115,9 @@ pasangBawa({
 function paparSenarai() {
   const t = kini(), hujung = lagi(t, 365), sudah = new Set(), lewat = acara(lagi(t, -30), lagi(t, -1)).filter((x) => x.jenis === 'k' && !x.siap && lagi(x.mula, x.hari - 1) < t).sort((a, b) => a.mula.localeCompare(b.mula));
   const s = acara(t, hujung).filter((x) => !x.siap).sort((a, b) => a.mula.localeCompare(b.mula)).filter((x) => { if (!x.ulang) return true; if (sudah.has(x.id)) return false; sudah.add(x.id); return true; }); // yang berulang: kejadian terdekat sahaja
-  const satu = (x) => { const d = tarikhnya(x.mula), n = beza(x.mula, t), e = buat('button', { type: 'button', className: `kl-a kl-${x.label}`, onclick: () => { keTarikh(x.mula); tukar('bulan'); } }, buat('span', { className: 'kl-n' }, buat('small', {}, PENDEK[d.getDay()]), String(d.getDate())), buat('span', { className: 'kl-t' }, buat('b', {}, x.teks), butir(x) && buat('small', {}, butir(x))), buat('em', { className: n < 8 ? 'dekat' : '' }, jarak(x.mula))); lukis(e.firstChild, x); return buat('li', {}, e); };
+  const satu = (x) => { const bawah = [x.jenis === 'k' && !x.ingat && tr('Task'), butir(x)].filter(Boolean).join(', '), d = tarikhnya(x.mula), n = beza(x.mula, t), e = buat('button', { type: 'button', className: `kl-a kl-${x.label}`, onclick: () => { keTarikh(x.mula); tukar('bulan'); } }, buat('span', { className: 'kl-n' }, buat('small', {}, PENDEK[d.getDay()]), String(d.getDate())), buat('span', { className: 'kl-t' }, buat('b', {}, x.teks), bawah && buat('small', {}, bawah)), buat('em', { className: n < 8 ? 'dekat' : '' }, jarak(x.mula))); lukis(e.firstChild, x); return buat('li', {}, e); };
   const kumpulan = []; if (lewat.length) kumpulan.push([tr('Belum siap'), lewat]); for (const x of s) { const d = tarikhnya(x.mula < t ? t : x.mula), nama = `${PENUH[d.getMonth()]}${d.getFullYear() === new Date().getFullYear() ? '' : ` ${d.getFullYear()}`}`; if (kumpulan.at(-1)?.[0] !== nama) kumpulan.push([nama, []]); kumpulan.at(-1)[1].push(x); }
-  $('kl-akan').replaceChildren(...kumpulan.flatMap(([nama, x]) => [buat('h2', {}, nama), buat('ul', {}, ...x.map(satu))])); $('kl-akantiada').hidden = !!kumpulan.length; $('kl-tulis').firstChild.textContent = tr('Tulis peringatan baharu');
+  $('kl-akan').replaceChildren(...kumpulan.flatMap(([nama, x]) => [buat('h2', {}, nama), buat('ul', {}, ...x.map(satu))])); $('kl-akantiada').hidden = !!kumpulan.length; $('kl-tulis').firstChild.textContent = tr('Tulis catatan baharu');
 }
 function papar() { if (seksyen.hidden || !bulan) return; $('kl-bulan').hidden = paparan !== 'bulan'; $('kl-senarai').hidden = paparan !== 'senarai'; if (paparan === 'bulan') paparBulan(); else paparSenarai(); }
 function tukar(p) { paparan = p; for (const r of document.getElementsByName('klpapar')) r.checked = r.value === p; papar(); scrollTo(0, 0); }
@@ -126,20 +128,23 @@ let idKini = ''; const nilai = () => dialog.querySelector('[name=kllabel]:checke
 for (let n = 1; n <= 30; n++) $('kl-hari').append(buat('option', { value: n }, tr('{0} hari', n)));
 function sunting(id = '') {
   const x = id ? objek(CATATAN)[id] : null; if (id && (!x || x.padam)) return; idKini = id; $('kl-kepala').textContent = id ? tr('Ubah catatan') : tr('Catatan baharu'); $('kl-teks').value = x?.teks || ''; $('kl-tarikh').value = x?.tarikh || (paparan === 'bulan' ? pilih : kini()); $('kl-hari').value = x?.hari || 1; $('kl-masa').value = x?.masa || ''; $('kl-ulang').value = ULANG.includes(x?.ulang) ? x.ulang : '';
-  const l = x ? labelnya(x) : LABEL.includes(objek(ATUR).akhir) ? objek(ATUR).akhir : 'kerja'; for (const r of dialog.querySelectorAll('[name=kllabel]')) r.checked = r.value === l; $('kl-padam').hidden = !id; $('kl-salah').hidden = true; asal = ambil(); dibaca = null; abai = false; usik.clear(); tunjukBaca(); kal.segar(); bukaBorang(dialog); if (!id) $('kl-teks').focus();
+  const l = x ? labelnya(x) : LABEL.includes(objek(ATUR).akhir) ? objek(ATUR).akhir : 'kerja'; for (const r of dialog.querySelectorAll('[name=kllabel]')) r.checked = r.value === l; $('kl-padam').hidden = !id; $('kl-salah').hidden = true; pilihJenis(x ? jenisnya(x) : objek(ATUR).akhirJenis === 'task' ? 'task' : 'ingat'); jenisAsal = jenisKini(); usikJenis = !!id; asal = ambil(); dibaca = null; abai = false; usik.clear(); tunjukBaca(); kal.segar(); bukaBorang(dialog); if (!id) $('kl-teks').focus();
 }
 $('kl-tulis').onclick = () => sunting(); $('kl-batal').onclick = () => dialog.close(); $('kl-teks').oninput = () => { $('kl-salah').hidden = true; bacaTeks(); };
+let jenisAsal = 'ingat', usikJenis = false; const jenisKini = () => dialog.querySelector('[name=kljenis]:checked').value;
+function pilihJenis(j) { for (const r of document.getElementsByName('kljenis')) r.checked = r.value === j; $('kl-terang').textContent = j === 'task' ? tr('Tanda kotaknya bila dah siap.') : tr('Untuk makluman sahaja, tak perlu ditanda.'); }
+for (const r of document.getElementsByName('kljenis')) r.onchange = () => { usikJenis = true; pilihJenis(r.value); };
 /* Tarikh dan masa dibaca semasa menaip catatan baharu. Medan yang diubah dengan tangan tak disentuh lagi. */
 let asal = null, dibaca = null, abai = false; const usik = new Set(), MEDAN = ['tarikh', 'masa', 'hari', 'ulang'], ambil = () => Object.fromEntries(MEDAN.map((k) => [k, $(`kl-${k}`).value]));
-function bacaTeks() { if (idKini) return; dibaca = abai ? null : bacaTarikh($('kl-teks').value, kini()); for (const k of MEDAN) if (!usik.has(k)) $(`kl-${k}`).value = String(dibaca?.[k] || asal[k]); kal.segar(); tunjukBaca(); }
+function bacaTeks() { if (idKini) return; if (!usikJenis) pilihJenis(iniJadi($('kl-teks').value) ? 'ingat' : jenisAsal); dibaca = abai ? null : bacaTarikh($('kl-teks').value, kini()); for (const k of MEDAN) if (!usik.has(k)) $(`kl-${k}`).value = String(dibaca?.[k] || asal[k]); kal.segar(); tunjukBaca(); }
 function tunjukBaca() { $('kl-baca').hidden = !dibaca; if (dibaca) $('kl-bacateks').textContent = [dibaca.tarikh && tarikhTeks(dibaca.tarikh), dibaca.hari > 1 && tr('{0} hari', dibaca.hari), dibaca.masa && masaTeks(dibaca.masa), NAMAULANG[dibaca.ulang]].filter(Boolean).join(', '); }
 $('kl-abai').onclick = () => { abai = true; bacaTeks(); $('kl-teks').focus(); };
 for (const k of MEDAN) $(`kl-${k}`).addEventListener('change', () => usik.add(k)); $('kl-pilihtarikh').addEventListener('click', () => { if (dibaca?.tarikh ? $('kl-tarikh').value !== dibaca.tarikh : $('kl-tarikh').value !== asal.tarikh) usik.add('tarikh'); });
 const simpanAtur = (x) => { try { localStorage.setItem(ATUR, JSON.stringify({ ...objek(ATUR), ...x })); } catch { /* simpanan disekat */ } dispatchEvent(new Event('setempat-ubah')); };
 $('kl-borang').onsubmit = (e) => {
   e.preventDefault(); const taip = $('kl-teks').value.trim(), teks = taip && dibaca ? dibaca.teks : taip, tarikh = $('kl-tarikh').value; if (!teks) { $('kl-salah').hidden = false; $('kl-teks').focus(); return; }
-  const lama = idKini ? objek(CATATAN)[idKini] : null, ulang = $('kl-ulang').value, siap = lama && lama.tarikh === tarikh && (lama.ulang || '') === ulang ? lama.siap : undefined; simpanAtur({ akhir: nilai() }); keTarikh(tarikh);
-  if (tulis({ [idKini || crypto.randomUUID()]: { teks, label: nilai(), tarikh, hari: Number($('kl-hari').value) || 1, masa: $('kl-masa').value, ulang, ...(siap && { siap }) } })) dialog.close();
+  const lama = idKini ? objek(CATATAN)[idKini] : null, ulang = $('kl-ulang').value, siap = lama && lama.tarikh === tarikh && (lama.ulang || '') === ulang ? lama.siap : undefined; simpanAtur({ akhir: nilai(), ...(usikJenis && !idKini && { akhirJenis: jenisKini() }) }); keTarikh(tarikh);
+  if (tulis({ [idKini || crypto.randomUUID()]: { teks, jenis: jenisKini(), label: nilai(), tarikh, hari: Number($('kl-hari').value) || 1, masa: $('kl-masa').value, ulang, ...(siap && { siap }) } })) dialog.close();
 };
 $('kl-padam').onclick = () => { const x = objek(CATATAN)[idKini], balik = tulis({ [idKini]: { padam: 1 } }); if (!balik) return; getar(); dialog.close(); mesej(tr('{0} dipadam.', x.teks), balik); };
 let jam = 0; function mesej(teks, fn) { const b = $('kl-undur'); clearTimeout(jam); b.replaceChildren(buat('span', {}, teks), fn ? buat('button', { type: 'button', onclick: () => { b.hidden = true; fn(); } }, tr('Undur')) : ''); b.hidden = false; jam = setTimeout(() => { b.hidden = true; }, 8000); }
@@ -154,4 +159,4 @@ $('kl-namahari').append(...ISNIN.map((n) => buat('small', {}, PENDEK[n]))); $('k
 leretTab($('kl-kawasan'), '.tiada', pergi);
 $('kl-grid').onkeydown = (e) => { const n = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], t = e.target.closest('[data-t]')?.dataset.t; if (!n || !t) return; e.preventDefault(); const ke = lagi(t, n); if (ke.slice(0, 7) !== t.slice(0, 7)) { keTarikh(ke); paparBulan(); } const b = $('kl-grid').querySelector(`[data-t="${ke}"]`); b.click(); b.focus(); };
 addEventListener('setempat-jadual', () => { papar(); bilKalendar(); }); document.addEventListener('visibilitychange', () => { if (!document.hidden) { papar(); bilKalendar(); } });
-export function modKalendar(buka) { if (!buka) { $('kl-undur').hidden = true; for (const d of [dialog, dAtur]) if (d.open) d.close(); return; } if (!bulan) keTarikh(kini()); papar(); }
+export function modKalendar(buka) { if (!buka) { $('kl-undur').hidden = true; for (const d of [dialog, dAtur]) if (d.open) d.close(); return; } if (!bulan) keTarikh(kini()); papar(); const t = kini(); if (objek(ATUR).lihat !== t && acara(t, t).some((x) => x.ingat)) { simpanAtur({ lihat: t }); bilKalendar(); } }
